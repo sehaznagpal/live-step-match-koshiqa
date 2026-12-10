@@ -1,7 +1,7 @@
 /* Mirrors the Figma variable collections "Colors" and "Player theme". */
 
 :root {
-  /* Figma Typography variables font/heading and font/body. */
+  /* Figma Typography variables font/heading (numbers) and font/body (all text). */
   --font-heading: 'Excon', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 

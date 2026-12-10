@@ -77,7 +77,7 @@ The sheet closes with ✕, a tap outside it, or a drag down.
 
 ## Fonts and motion
 
-- **Fonts:** headings and numbers use Excon (loaded from Fontshare), at semibold at most. Everything else uses the system Helvetica Neue, falling back to Helvetica and Arial. No font files are bundled.
+- **Fonts:** numbers and hero values use Excon (loaded from Fontshare), at semibold at most. Titles, labels and all other text uses the system Helvetica Neue, falling back to Helvetica and Arial. No font files are bundled.
 - **Reduced motion:** with `prefers-reduced-motion`, numbers show their final values, the flames are still and nothing loops.
 
 ## Notes on the prototype

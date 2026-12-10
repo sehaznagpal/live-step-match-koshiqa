@@ -39,17 +39,12 @@ svg {
 
 /* ---------- Type: Figma text styles ---------- */
 
-/* Excon: numbers and main headings. Semibold at most. */
+/* Excon: numbers and big hero values only. Everything else is Helvetica Neue. */
 .score-points,
-.takeover-title,
 .compact-player,
-.sheet-title h2,
-.breakdown-header h2,
-.overview-header h3,
-.top-bar h1,
 .points-value,
 .breakdown-total strong,
-.gap-text strong,
+.gap-text strong .count,
 .gap-pill,
 .count-badge,
 .hour-row > span:last-child {
@@ -57,19 +52,46 @@ svg {
 }
 
 /* Heading/Display */
-.score-points,
-.takeover-title {
+.score-points {
   font-size: 52px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 /* Heading/H1 */
-.compact-player,
-.sheet-title h2,
-.breakdown-header h2 {
+.compact-player {
   font-size: 24px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Section titles: Body/18 Bold */
+.breakdown-header h2,
+.overview-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--text-primary);
+}
+
+.section-subtitle {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+/* Other titles */
+.sheet-title h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.takeover-title {
+  font-size: 52px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -204,7 +226,8 @@ svg {
 .analytics {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  /* With the section padding, 24px sits above each section title. */
+  gap: 2px;
   width: 361px;
 }
 
@@ -753,7 +776,7 @@ svg {
 .top-bar h1 {
   color: var(--tone-ink);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -1266,15 +1289,12 @@ svg {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-size: 13px;
 }
 
 .breakdown-total strong {
   color: var(--side-strong);
-}
-
-.breakdown-total > span {
-  color: var(--text-secondary);
+  font-weight: 600;
+  line-height: 1;
 }
 
 .points-bar {
@@ -1360,25 +1380,13 @@ svg {
   flex-direction: column;
   gap: 14px;
   width: 361px;
-  padding: 8px 4px;
+  padding: 8px 0;
 }
 
 .overview-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.overview-header h3 {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.overview-header p {
-  margin-top: 2px;
-  color: var(--text-secondary);
-  font-size: 12px;
 }
 
 .day-chart {

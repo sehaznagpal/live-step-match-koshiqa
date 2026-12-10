@@ -108,7 +108,15 @@ export function ScoreBreakdown({ player: initial = 'You' }: { player?: Side }) {
   return (
     <section className="score-breakdown">
       <div className="breakdown-header">
-        <h2>Score breakdown</h2>
+        <div>
+          <h2>Score breakdown</h2>
+          <p className={`section-subtitle breakdown-total ${sideClass(player)}`} ref={totalRef}>
+            <strong>
+              <CountUp value={total} fromZero start={totalSeen} />
+            </strong>
+            <span>of 1,000 Match Points</span>
+          </p>
+        </div>
         <SegmentedToggle<Side>
           id="player-pill"
           options={[
@@ -119,12 +127,6 @@ export function ScoreBreakdown({ player: initial = 'You' }: { player?: Side }) {
           onChange={setPlayer}
         />
       </div>
-      <p className={`breakdown-total ${sideClass(player)}`} ref={totalRef}>
-        <strong>
-          <CountUp value={total} fromZero start={totalSeen} />
-        </strong>
-        <span>of 1,000 Match Points</span>
-      </p>
       <PointsBar player={player} kind="Steps" />
       <PointsBar player={player} kind="Spread" />
       <Button kind="Text" label="How points work ›" />
@@ -248,7 +250,7 @@ export function PointsOverview({ breakdown = 'Hidden' }: { breakdown?: 'Hidden' 
       <div className="overview-header">
         <div>
           <h3>Hour by hour</h3>
-          <p>How each hour played out</p>
+          <p className="section-subtitle">How each hour played out</p>
         </div>
         <SegmentedToggle<Metric>
           id="metric-pill"
