@@ -21,6 +21,228 @@
   --status-negative: #d64545;
 }
 
+/*
+ * Arena tone (Figma Tone=Light/Medium/Dark): used by the arena and the collapsed
+ * bar only. `.surface-solid` is the Dark treatment for a component on its own.
+ */
+.phone,
+[data-tone='light'],
+[data-tone='medium'] {
+  --tone-you-bg: var(--you-soft);
+  --tone-opp-bg: var(--opp-soft);
+  --tone-ink: var(--text-primary);
+  --tone-you-ink: var(--you-strong);
+  --tone-opp-ink: var(--opp-strong);
+  --tone-chip-bg: rgba(255, 255, 255, 0.64);
+  --tone-sync-bg: rgba(255, 255, 255, 0.55);
+  --tone-sync-ink: var(--text-secondary);
+  --tone-you-ring: var(--you-strong);
+  --tone-opp-ring: var(--opp-strong);
+  --tone-crown-line: #ffffff;
+  --tone-you-pill-bg: var(--you-strong);
+  --tone-you-pill-ink: var(--text-on-color);
+  --tone-opp-pill-bg: var(--opp-strong);
+  --tone-opp-pill-ink: var(--text-on-color);
+}
+
+[data-tone='medium'] {
+  --tone-you-bg: var(--you-mid);
+  --tone-opp-bg: var(--opp-mid);
+}
+
+[data-tone='dark'],
+.surface-solid {
+  --tone-you-bg: var(--you-strong);
+  --tone-opp-bg: var(--opp-strong);
+  --tone-ink: var(--text-on-color);
+  --tone-you-ink: var(--text-on-color);
+  --tone-opp-ink: var(--text-on-color);
+  --tone-chip-bg: rgba(255, 255, 255, 0.16);
+  --tone-sync-bg: rgba(255, 255, 255, 0.16);
+  --tone-sync-ink: var(--text-on-color);
+  --tone-you-ring: var(--bg-card);
+  --tone-opp-ring: var(--bg-card);
+  --tone-crown-line: var(--surface-inverse);
+  --tone-you-pill-bg: var(--bg-card);
+  --tone-you-pill-ink: var(--you-strong);
+  --tone-opp-pill-bg: var(--bg-card);
+  --tone-opp-pill-ink: var(--opp-strong);
+}
+
+/* Registered as colours so switching the pair or the tone cross-fades. */
+@property --you {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --you-strong {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --you-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --you-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --opp {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --opp-strong {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --opp-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --opp-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-you-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-opp-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-you-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-opp-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-chip-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-sync-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-sync-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-you-ring {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-opp-ring {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-crown-line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-you-pill-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-you-pill-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-opp-pill-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --tone-opp-pill-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.phone {
+  transition:
+    --you var(--theme-duration) var(--theme-ease),
+    --you-strong var(--theme-duration) var(--theme-ease),
+    --you-soft var(--theme-duration) var(--theme-ease),
+    --you-mid var(--theme-duration) var(--theme-ease),
+    --opp var(--theme-duration) var(--theme-ease),
+    --opp-strong var(--theme-duration) var(--theme-ease),
+    --opp-soft var(--theme-duration) var(--theme-ease),
+    --opp-mid var(--theme-duration) var(--theme-ease);
+}
+
+/*
+ * Only while the tone is what changed: during a pair switch the arena follows the
+ * fading pair colours directly, and a second transition here would lag behind them.
+ */
+[data-switching='tone'] :is(.arena, .arena-collapsed, .pinned-status)[data-tone] {
+  transition:
+    --tone-you-bg var(--theme-duration) var(--theme-ease),
+    --tone-opp-bg var(--theme-duration) var(--theme-ease),
+    --tone-ink var(--theme-duration) var(--theme-ease),
+    --tone-you-ink var(--theme-duration) var(--theme-ease),
+    --tone-opp-ink var(--theme-duration) var(--theme-ease),
+    --tone-chip-bg var(--theme-duration) var(--theme-ease),
+    --tone-sync-bg var(--theme-duration) var(--theme-ease),
+    --tone-sync-ink var(--theme-duration) var(--theme-ease),
+    --tone-you-ring var(--theme-duration) var(--theme-ease),
+    --tone-opp-ring var(--theme-duration) var(--theme-ease),
+    --tone-crown-line var(--theme-duration) var(--theme-ease),
+    --tone-you-pill-bg var(--theme-duration) var(--theme-ease),
+    --tone-you-pill-ink var(--theme-duration) var(--theme-ease),
+    --tone-opp-pill-bg var(--theme-duration) var(--theme-ease),
+    --tone-opp-pill-ink var(--theme-duration) var(--theme-ease);
+}
+
 /* Player theme: 4 modes. Switching the pair swaps these and nothing else. */
 :root,
 [data-pair='green-plum'] {

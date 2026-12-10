@@ -83,12 +83,20 @@ svg {
   --side: var(--you);
   --side-strong: var(--you-strong);
   --side-soft: var(--you-soft);
+  --side-ink: var(--tone-you-ink);
+  --side-ring: var(--tone-you-ring);
+  --side-pill-bg: var(--tone-you-pill-bg);
+  --side-pill-ink: var(--tone-you-pill-ink);
 }
 
 .side-opp {
   --side: var(--opp);
   --side-strong: var(--opp-strong);
   --side-soft: var(--opp-soft);
+  --side-ink: var(--tone-opp-ink);
+  --side-ring: var(--tone-opp-ring);
+  --side-pill-bg: var(--tone-opp-pill-bg);
+  --side-pill-ink: var(--tone-opp-pill-ink);
 }
 
 /* ---------- Page ---------- */
@@ -128,6 +136,10 @@ svg {
 .controls p {
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.control-heading {
+  margin-top: 12px;
 }
 
 .control {
@@ -221,14 +233,14 @@ svg {
 .split {
   position: absolute;
   inset: 0;
-  background: var(--opp-soft);
+  background: var(--tone-opp-bg);
 }
 
 .split::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--you-soft);
+  background: var(--tone-you-bg);
 }
 
 .arena > .split::before,
@@ -250,11 +262,7 @@ svg {
   padding: 14px 10px 6px 14px;
   font-size: 15px;
   font-weight: 500;
-  color: var(--text-primary);
-}
-
-.status-bar.surface-solid {
-  color: var(--text-on-color);
+  color: var(--tone-ink);
 }
 
 .glyph {
@@ -385,17 +393,11 @@ svg {
 .stat-chip {
   padding: 4px 10px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.64);
-  color: var(--side-strong);
+  background: var(--tone-chip-bg);
+  color: var(--side-ink);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-}
-
-.stat-chip.surface-solid,
-.sync-label.surface-solid {
-  background: rgba(255, 255, 255, 0.16);
-  color: var(--text-on-color);
 }
 
 .sync-label {
@@ -405,8 +407,8 @@ svg {
   height: 19px;
   padding: 2px 7px 2px 6px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--text-secondary);
+  background: var(--tone-sync-bg);
+  color: var(--tone-sync-ink);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -495,11 +497,7 @@ svg {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: var(--ring) solid var(--side-strong);
-}
-
-.avatar.surface-solid .avatar-ring {
-  border-color: var(--bg-card);
+  border: var(--ring) solid var(--side-ring);
 }
 
 .avatar.boosted {
@@ -511,7 +509,8 @@ svg {
   top: -8px;
   left: 64.5px;
   overflow: visible;
-  --crown: var(--side-strong);
+  --crown: var(--side-ring);
+  --crown-line: var(--tone-crown-line);
 }
 
 .button {
@@ -644,11 +643,7 @@ svg {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  color: var(--side-strong);
-}
-
-.score-block.surface-solid {
-  color: var(--text-on-color);
+  color: var(--side-ink);
 }
 
 .score-name {
@@ -745,13 +740,10 @@ svg {
 }
 
 .top-bar h1 {
+  color: var(--tone-ink);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-
-.top-bar.surface-solid h1 {
-  color: var(--text-on-color);
 }
 
 /* ---------- Arena ---------- */
@@ -806,8 +798,8 @@ svg {
 .boost-pill {
   padding: 4px 10px;
   border-radius: 99px;
-  background: var(--side-strong);
-  color: var(--text-on-color);
+  background: var(--side-pill-bg);
+  color: var(--side-pill-ink);
   font-size: 11px;
   font-weight: 700;
 }
@@ -843,14 +835,14 @@ svg {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--side-strong);
+  color: var(--side-ink);
 }
 
 .gap-pill {
   padding: 4px 10px;
   border-radius: 99px;
-  background: var(--you-strong);
-  color: var(--text-on-color);
+  background: var(--tone-you-pill-bg);
+  color: var(--tone-you-pill-ink);
   font-size: 12px;
   font-weight: 600;
 }

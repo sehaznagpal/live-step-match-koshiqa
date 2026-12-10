@@ -35,7 +35,7 @@ Vercel detects Vite on its own, so there is no config file.
 | `src/data.ts` | Match numbers, before and after Refresh |
 | `src/components/animated.tsx` | Count-up numbers and fade-ups |
 | `src/styles.css` | All component and layout styles |
-| `src/App.tsx` | White page, phone frame, control bar (colour pair, Reset) |
+| `src/App.tsx` | White page, phone frame, control bar (colour pair, arena tone, Reset) |
 | `src/screens/LiveScreen.tsx` | The live screen and its state (boosted, sheet, collapse) |
 | `src/screens/Takeover.tsx` | The 2× takeover |
 | `public/assets/` | Avatars, Torty, shoe and flame, crown, icons |
@@ -48,7 +48,7 @@ Names and props follow the Figma components.
 | --- | --- |
 | `components/atoms.tsx` | StatusBar, IconButton, ShoeIcon, CountBadge, LeadBar (Hallway), StatChip, SyncLabel, VSBadge, TimePill, Glyph |
 | `components/molecules.tsx` | Avatar (Crown, Boosted), Button, Note, SwipeHint, TortyTip (Bubble), ScoreBlock, GapCard, TopBar |
-| `components/arena.tsx` | Arena (Light, all 8 states), ArenaCollapsed |
+| `components/arena.tsx` | Arena (3 tones, all 8 states), ArenaCollapsed |
 | `components/shoe.tsx` | ShoeButton (Raised, all 5 states), BottomBar, ShoeRow, SlotOption, Tabs, SheetHeader, ShoeSheet (all 6 states) |
 | `components/analytics.tsx` | PointsBar, ScoreBreakdown, PointsOverview, HourRow, Legend, SegmentedToggle |
 
@@ -61,6 +61,7 @@ Names and props follow the Figma components.
 | Live (home), you lead 794 vs 647 | Load, or Reset | `LiveScreen`, `Arena state="Leading"` |
 | Scrolled: collapsed bar, Score breakdown, Hour by hour | Scroll, or tap the swipe hint or the peek | `ArenaCollapsed` in `LiveScreen` |
 | Refresh: Saksham syncs (647 → 668) | Refresh button, once per run | `LiveScreen`, `data.ts` |
+| Arena tone: Light / Medium / Dark, with any colour pair | Control bar | `Arena tone`, `ArenaCollapsed tone`, tone tokens in `theme.css` |
 | Back to the top | Tap the collapsed bar | `LiveScreen` |
 | Breakdown: You / Saksham | Toggle in Score breakdown | `ScoreBreakdown` |
 | Chart toggle: Steps / Spread | Toggle in Hour by hour | `PointsOverview` |

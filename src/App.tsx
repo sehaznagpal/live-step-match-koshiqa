@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Pressable } from './components/atoms';
+import type { ArenaTone } from './components/arena';
+import { themeSwitch } from './motion';
 import { LiveScreen } from './screens/LiveScreen';
 
 const pairs = [
@@ -9,6 +11,14 @@ const pairs = [
   { id: 'green-plum', name: 'Green × Plum' },
   { id: 'blue-red', name: 'Blue × Red' },
 ] as const;
+
+const tones: ArenaTone[] = ['Light', 'Medium', 'Dark'];
+
+// Hands the cross-fade timing from motion.ts to the CSS transitions.
+const themeTiming = {
+  '--theme-duration': `${themeSwitch.duration}s`,
+  '--theme-ease': `cubic-bezier(${themeSwitch.ease.join(',')})`,
+};
 
 const PHONE = { width: 393, height: 852 };
 
@@ -28,23 +38,47 @@ function usePhoneScale() {
 export function App() {
   const [pair, setPair] = useState<string>('green-plum');
   const [run, setRun] = useState(0);
+  const [tone, setTone] = useState<ArenaTone>('Light');
+  const [switching, setSwitching] = useState<'pair' | 'tone'>('pair');
   const scale = usePhoneScale();
 
   return (
     <MotionConfig reducedMotion="user">
       <main className="page">
         <div className="phone-slot" style={{ width: PHONE.width * scale, height: PHONE.height * scale }}>
-          <div className="phone" data-pair={pair} style={{ transform: `scale(${scale})` }}>
+          <div className="phone" data-pair={pair} data-switching={switching} style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}>
             {/* A new key remounts the screen: the flow starts over, the colour pair stays. */}
-            <LiveScreen key={run} />
+            <LiveScreen key={run} tone={tone} />
           </div>
         </div>
 
         <aside className="controls">
           <p>Colour pair</p>
           {pairs.map(({ id, name }) => (
-            <Pressable key={id} className="control" aria-pressed={pair === id} onClick={() => setPair(id)}>
+            <Pressable
+              key={id}
+              className="control"
+              aria-pressed={pair === id}
+              onClick={() => {
+                setSwitching('pair');
+                setPair(id);
+              }}
+            >
               <span className="swatch" data-pair={id} />
+              {name}
+            </Pressable>
+          ))}
+          <p className="control-heading">Arena tone</p>
+          {tones.map((name) => (
+            <Pressable
+              key={name}
+              className="control"
+              aria-pressed={tone === name}
+              onClick={() => {
+                setSwitching('tone');
+                setTone(name);
+              }}
+            >
               {name}
             </Pressable>
           ))}

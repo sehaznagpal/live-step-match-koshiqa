@@ -4,6 +4,8 @@ import { CountUp, SyncContext } from './animated';
 import { LeadBar, Pressable, StatusBar, VSBadge, type Leader, type Side } from './atoms';
 import { Avatar, GapCard, ScoreBlock, TopBar, type Gap, type ScoreData } from './molecules';
 
+export type ArenaTone = 'Light' | 'Medium' | 'Dark';
+
 export type ArenaState =
   | 'Leading'
   | 'Behind'
@@ -94,11 +96,12 @@ function applySync(data: ArenaData): ArenaData {
 }
 
 export function Arena({
+  tone = 'Light',
   state = 'Leading',
   onRefresh,
   spins,
 }: {
-  tone?: 'Light';
+  tone?: ArenaTone;
   state?: ArenaState;
   onRefresh?: () => void;
   spins?: number;
@@ -106,7 +109,7 @@ export function Arena({
   const { synced } = useContext(SyncContext);
   const data = synced ? applySync(states[state]) : states[state];
   return (
-    <section className={`arena${data.boosted ? ' arena-boosted' : ''}`}>
+    <section className={`arena${data.boosted ? ' arena-boosted' : ''}`} data-tone={tone.toLowerCase()}>
       <div className="split" />
       <div className="arena-fade" />
       <StatusBar />
@@ -126,10 +129,11 @@ export function Arena({
 const aheadLabel = (n: number) => `Ahead by ${n}`;
 
 export function ArenaCollapsed({
+  tone = 'Light',
   shown = true,
   onClick,
 }: {
-  tone?: 'Light';
+  tone?: ArenaTone;
   /** Whether the bar is on screen, so it fills and counts at that moment. */
   shown?: boolean;
   onClick?: () => void;
@@ -137,7 +141,7 @@ export function ArenaCollapsed({
   const { synced } = useContext(SyncContext);
   const them = synced ? opponent.after : opponent.before;
   return (
-    <section className="arena-collapsed" onClick={onClick}>
+    <section className="arena-collapsed" data-tone={tone.toLowerCase()} onClick={onClick}>
       <div className="split" />
       <StatusBar />
       <Pressable className="compact-bar" aria-label="Back to the top">

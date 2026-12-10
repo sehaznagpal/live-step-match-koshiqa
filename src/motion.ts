@@ -103,6 +103,9 @@ export const refresh = {
   shimmer: { duration: 0.6, ease: 'linear' as const },
 };
 
+/** Cross-fade when the colour pair or the arena tone changes. */
+export const themeSwitch = { duration: 0.3, ease: ease.inOut };
+
 /** Arena → ArenaCollapsed, tied to scroll position. */
 export const collapse = {
   /** Scroll distance over which the bar fades in, ending where the arena leaves. */

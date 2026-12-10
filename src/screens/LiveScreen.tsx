@@ -3,7 +3,7 @@ import { AnimatePresence, useMotionValueEvent, useReducedMotion, useScroll, useT
 import { collapse, refresh as refreshMotion } from '../motion';
 import { SyncContext } from '../components/animated';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
-import { Arena, ArenaCollapsed } from '../components/arena';
+import { Arena, ArenaCollapsed, type ArenaTone } from '../components/arena';
 import { SwipeHint, TortyTip } from '../components/molecules';
 import { BottomBar, ShoeSheet, type ShoeSheetState } from '../components/shoe';
 import { PointsOverview, ScoreBreakdown } from '../components/analytics';
@@ -11,7 +11,7 @@ import { Takeover } from './Takeover';
 
 const COLLAPSED_HEIGHT = 118;
 
-export function LiveScreen() {
+export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [boosted, setBoosted] = useState(false);
   const [takingOver, setTakingOver] = useState(false);
@@ -77,7 +77,7 @@ export function LiveScreen() {
       <SyncContext.Provider value={{ syncing, synced }}>
       <div className="screen">
         <div className="scroller" ref={scroller}>
-          <Arena state={boosted ? 'You boosted' : 'Leading'} onRefresh={refresh} spins={spins} />
+          <Arena tone={tone} state={boosted ? 'You boosted' : 'Leading'} onRefresh={refresh} spins={spins} />
           <div className="below-arena">
             <TortyTip />
             <SwipeHint onClick={scrollToStats} />
@@ -95,7 +95,7 @@ export function LiveScreen() {
           </div>
         </div>
 
-        <div className="pinned-status">
+        <div className="pinned-status" data-tone={tone.toLowerCase()}>
           <div className="split" />
           <StatusBar />
         </div>
@@ -105,7 +105,7 @@ export function LiveScreen() {
           style={{ opacity: progress, y, pointerEvents: collapsed ? 'auto' : 'none' }}
           inert={!collapsed}
         >
-          <ArenaCollapsed shown={collapsed} onClick={scrollToTop} />
+          <ArenaCollapsed tone={tone} shown={collapsed} onClick={scrollToTop} />
         </motion.div>
 
         <BottomBar shoeState={boosted ? 'Live' : 'Ready'} onShoe={openSheet} />
