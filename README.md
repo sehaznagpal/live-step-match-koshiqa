@@ -1,0 +1,80 @@
+# Step Match · Live
+
+Clickable prototype of the Step Match live screen, built from the Figma page "live step match" (Components v2 and Screens v2).
+
+Vite, React, TypeScript, Framer Motion and plain CSS.
+
+## Run
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+## Build and deploy
+
+```bash
+npm run build
+```
+
+```bash
+vercel deploy
+```
+
+Vercel detects Vite on its own, so there is no config file.
+
+## Where things live
+
+| File | What is in it |
+| --- | --- |
+| `src/theme.css` | Colour tokens, the 4 player colour pairs, `--font-heading` and `--font-body` |
+| `src/motion.ts` | Every duration, easing and spring |
+| `src/styles.css` | All component and layout styles |
+| `src/App.tsx` | White page, phone frame, control bar (colour pair, Reset) |
+| `src/screens/LiveScreen.tsx` | The live screen and its state (boosted, sheet, collapse) |
+| `src/screens/Takeover.tsx` | The 2× takeover |
+| `public/assets/` | Avatars, Torty, shoe and flame, crown, icons |
+
+## Components
+
+Names and props follow the Figma components.
+
+| File | Components |
+| --- | --- |
+| `components/atoms.tsx` | StatusBar, IconButton, ShoeIcon, CountBadge, LeadBar (Hallway), StatChip, SyncLabel, VSBadge, TimePill, Glyph |
+| `components/molecules.tsx` | Avatar (Crown, Boosted), Button, Note, SwipeHint, TortyTip (Bubble), ScoreBlock, GapCard, TopBar |
+| `components/arena.tsx` | Arena (Light, all 8 states), ArenaCollapsed |
+| `components/shoe.tsx` | ShoeButton (Raised, all 5 states), BottomBar, ShoeRow, SlotOption, Tabs, SheetHeader, ShoeSheet (all 6 states) |
+| `components/analytics.tsx` | PointsBar, ScoreBreakdown, PointsOverview, HourRow, Legend, SegmentedToggle |
+
+`Pressable` (the 96% tap) is the one helper with no Figma counterpart.
+
+## Screens and states
+
+| Screen or state | How to get there | Code |
+| --- | --- | --- |
+| Live (home), you lead 794 vs 647 | Load, or Reset | `LiveScreen`, `Arena state="Leading"` |
+| Scrolled: collapsed bar, Score breakdown, Hour by hour | Scroll, or tap the swipe hint or the peek | `ArenaCollapsed` in `LiveScreen` |
+| Back to the top | Tap the collapsed bar | `LiveScreen` |
+| Breakdown: You / Saksham | Toggle in Score breakdown | `ScoreBreakdown` |
+| Chart toggle: Steps / Spread | Toggle in Hour by hour | `PointsOverview` |
+| Hourly breakdown open / closed | Show / Hide | `PointsOverview` |
+| Shoe sheet, ready | Tap the Shoe button | `ShoeSheet state="You · Ready"` |
+| Shoe sheet, Saksham's Shoes | Saksham tab | `ShoeSheet state="Opponent"` |
+| Slot picker (Now / Next) | Use | `ShoeSheet state="You · Pick slot"` |
+| 2× takeover (about 1.2 s) | Activate | `Takeover` |
+| Boosted live screen, Shoe button Live, badge 1 | After the takeover | `Arena state="You boosted"`, `ShoeButton state="Live"` |
+| Shoe sheet, live | Tap the Shoe button while boosted | `ShoeSheet state="You · Live"` |
+
+The sheet closes with ✕, a tap outside it, or a drag down.
+
+## Notes on the prototype
+
+- **Spread chart:** Figma has only one day chart, so the Spread toggle switches but the drawing stays the same.
+- **Next slot:** Activate goes to the boosted screen for either slot. The Scheduled state exists in the components but is not part of this flow.
+- **Sheet shadow:** there is no dark backdrop, so the sheet has a soft top shadow to separate it from the screen.
+- **Inert controls:** back, refresh, help, chat, rewards, the tip's ✕ and the "How … work" links press down but do nothing.
+- **Static values:** timers and step counts do not tick.

@@ -1,0 +1,10 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Chat">
+<rect width="48" height="48" rx="24" fill="#EFEFF1"/>
+<g id="icon">
+<path id="Vector" d="M16 18.5C16 17.837 16.2634 17.2011 16.7322 16.7322C17.2011 16.2634 17.837 16 18.5 16H29.5C30.163 16 30.7989 16.2634 31.2678 16.7322C31.7366 17.2011 32 17.837 32 18.5V26.5C32 27.163 31.7366 27.7989 31.2678 28.2678C30.7989 28.7366 30.163 29 29.5 29H22L18 32.5V29H18.5C17.837 29 17.2011 28.7366 16.7322 28.2678C16.2634 27.7989 16 27.163 16 26.5V18.5Z" stroke-width="2" stroke-linejoin="round" stroke="#1D1D1F"/>
+<path id="Vector_2" d="M20.5 22.5H27.5" stroke-width="2" stroke-linecap="round" stroke="#1D1D1F"/>
+</g>
+<circle id="dot" cx="40" cy="10" r="5" fill="#1D1D1F" stroke-width="2" stroke="white"/>
+</g>
+</svg>

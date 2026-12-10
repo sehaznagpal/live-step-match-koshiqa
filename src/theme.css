@@ -1,0 +1,67 @@
+/* Mirrors the Figma variable collections "Colors" and "Player theme". */
+
+:root {
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --bg-card: #ffffff;
+  --bg-sunken: #efeff1;
+  --border-subtle: #e4e4e8;
+  --text-primary: #1d1d1f;
+  --text-secondary: #48484b;
+  --text-muted: #76767b;
+  --text-disabled: #aaaaaf;
+  --text-on-color: #ffffff;
+  --surface-inverse: #1d1d1f;
+  --surface-tip: #ffffff;
+  --accent-flame: #ff6b1a;
+  --status-live: #21a16b;
+  --status-stale: #f5b830;
+  --status-negative: #d64545;
+}
+
+/* Player theme: 4 modes. Switching the pair swaps these and nothing else. */
+:root,
+[data-pair='green-plum'] {
+  --you: #0e986a;
+  --you-strong: #0a7050;
+  --you-soft: #e7f6ef;
+  --you-mid: #8dd5b8;
+  --opp: #9c3d96;
+  --opp-strong: #772b73;
+  --opp-soft: #f7eaf6;
+  --opp-mid: #d7a3d3;
+}
+
+[data-pair='violet-tangerine'] {
+  --you: #8b5cf6;
+  --you-strong: #6d3fd9;
+  --you-soft: #f1ebfe;
+  --you-mid: #d8c8fc;
+  --opp: #ff7a2f;
+  --opp-strong: #c2410c;
+  --opp-soft: #fff0e6;
+  --opp-mid: #ffcdb0;
+}
+
+[data-pair='green-raspberry'] {
+  --you: #0e986a;
+  --you-strong: #0a7050;
+  --you-soft: #e7f6ef;
+  --you-mid: #8dd5b8;
+  --opp: #ad1d55;
+  --opp-strong: #86174a;
+  --opp-soft: #fce8ef;
+  --opp-mid: #e9a1bc;
+}
+
+[data-pair='blue-red'] {
+  --you: #2563eb;
+  --you-strong: #1d4ed8;
+  --you-soft: #eaf1fe;
+  --you-mid: #c3d5fb;
+  --opp: #dc2626;
+  --opp-strong: #b01c1c;
+  --opp-soft: #feefef;
+  --opp-mid: #fac9c9;
+}
