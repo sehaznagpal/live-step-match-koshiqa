@@ -38,7 +38,7 @@ Vercel detects Vite on its own, so there is no config file.
 | `src/App.tsx` | White page, phone frame, control bar (colour pair, arena tone, Reset) |
 | `src/screens/LiveScreen.tsx` | The live screen and its state (boosted, sheet, collapse) |
 | `src/screens/Takeover.tsx` | The 2× takeover |
-| `public/assets/` | Avatars, Torty, shoe and flame, crown, icons |
+| `public/assets/` | Avatars, Torty, shoe and flame, icons |
 
 ## Components
 

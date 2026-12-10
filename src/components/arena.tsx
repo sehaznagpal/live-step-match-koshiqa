@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { opponent, you as youData } from '../data';
 import { CountUp, SyncContext } from './animated';
 import { LeadBar, Pressable, StatusBar, VSBadge, type Leader, type Side } from './atoms';
@@ -71,12 +71,17 @@ const states: Record<ArenaState, ArenaData> = {
   'Final hour': { ...leading, time: 'Urgent' },
 };
 
-function Player({ side, data }: { side: Side; data: ArenaData }) {
+function Player({ side, data, crownFrom }: { side: Side; data: ArenaData; crownFrom?: Side }) {
   const score = side === 'You' ? data.you : data.opp;
   const boosted = data.boosted === side;
   return (
     <div className="arena-player">
-      <Avatar side={side} crown={data.crown === side} status={boosted ? 'Boosted' : 'Default'} />
+      <Avatar
+        side={side}
+        crown={data.crown === side}
+        crownFrom={crownFrom}
+        status={boosted ? 'Boosted' : 'Default'}
+      />
       <ScoreBlock side={side} data={score} />
       {boosted && (
         <span className={`boost-pill ${side === 'You' ? 'side-you' : 'side-opp'}`}>2× live · 18m left</span>
@@ -108,6 +113,9 @@ export function Arena({
 }) {
   const { synced } = useContext(SyncContext);
   const data = synced ? applySync(states[state]) : states[state];
+  // Remember who held the crown before, so it can recolour when the lead changes.
+  const [held, setHeld] = useState<{ by?: Side; from?: Side }>({ by: data.crown });
+  if (held.by !== data.crown) setHeld({ by: data.crown, from: held.by });
   return (
     <section className={`arena${data.boosted ? ' arena-boosted' : ''}`} data-tone={tone.toLowerCase()}>
       <div className="split" />
@@ -115,11 +123,11 @@ export function Arena({
       <StatusBar />
       <TopBar title={data.title} onRefresh={onRefresh} spins={spins} />
       <div className="arena-players">
-        <Player side="You" data={data} />
+        <Player side="You" data={data} crownFrom={held.from} />
         <div className="arena-vs">
           <VSBadge />
         </div>
-        <Player side="Opponent" data={data} />
+        <Player side="Opponent" data={data} crownFrom={held.from} />
       </div>
       <GapCard leader={data.leader} gap={data.gap} time={data.time} timeLabel={data.timeLabel} />
     </section>

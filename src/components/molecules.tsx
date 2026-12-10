@@ -24,12 +24,15 @@ export function Avatar({
   status = 'Default',
   surface = 'Tint',
   crown = false,
+  crownFrom,
 }: {
   size?: 'L' | 'S';
   side?: Side;
   status?: 'Default' | 'Boosted';
   surface?: Surface;
   crown?: boolean;
+  /** Previous leader, when the crown has just moved. */
+  crownFrom?: Side;
 }) {
   const cls = [
     'avatar',
@@ -42,14 +45,24 @@ export function Avatar({
     <span className={cls}>
       <img src={`/assets/avatar-${side === 'You' ? 'you' : 'opp'}.jpg`} alt="" />
       <span className="avatar-ring" />
-      {crown && <Crown />}
+      {crown && <Crown from={crownFrom} />}
     </span>
   );
 }
 
-function Crown() {
+// Figma v2 / Avatar (Size=L), "Crown" layer: 24.2 × 17.6, turned 15° and placed on the 96px photo.
+const CROWN_PATH = 'M0 4.4 L6.05 9.9 L12.1 0 L18.15 9.9 L24.2 4.4 L21.45 17.6 L2.75 17.6 Z';
+const CROWN_PLACE = 'matrix(0.965926 0.258819 -0.258819 0.965926 69.59 -6)';
+/** Bottom centre of the shape, where it wobbles from. */
+const CROWN_BASE = { x: 12.1, y: 17.6 };
+
+/**
+ * It hops in on whoever leads. After a lead change, `from` is the previous
+ * leader: the crown arrives in their colour and takes the new one as it lands.
+ */
+function Crown({ from }: { from?: Side }) {
   const reduced = useReducedMotion();
-  const { drop, wobble } = crownMotion;
+  const { drop, wobble, recolour } = crownMotion;
   return (
     <motion.span
       className="avatar-crown"
@@ -57,18 +70,30 @@ function Crown() {
       animate={{ y: 0, opacity: 1 }}
       transition={drop.spring}
     >
-      <motion.svg
-        viewBox="0 0 29 24"
-        width="29"
-        height="24"
-        aria-label="Leader"
-        overflow="visible"
-        style={{ originX: 0.5, originY: 1 }}
-        animate={reduced ? undefined : { rotate: [0, wobble.angle, 0, -wobble.angle, 0] }}
-        transition={{ duration: wobble.duration, delay: wobble.delay, ease: wobble.ease, repeat: Infinity }}
-      >
-        <use href="/assets/crown.svg#crown" width="29" height="24" />
-      </motion.svg>
+      <svg viewBox="0 0 96 96" width="96" height="96" overflow="visible" aria-label="Leader">
+        <g transform={CROWN_PLACE}>
+          <g transform={`translate(${CROWN_BASE.x} ${CROWN_BASE.y})`}>
+            <motion.g
+              style={{ transformBox: 'view-box', originX: '0px', originY: '0px' }}
+              animate={reduced ? undefined : { rotate: [0, wobble.angle, 0, -wobble.angle, 0] }}
+              transition={{ duration: wobble.duration, delay: wobble.delay, ease: wobble.ease, repeat: Infinity }}
+            >
+              <g transform={`translate(${-CROWN_BASE.x} ${-CROWN_BASE.y})`}>
+                <path className="crown-shape" d={CROWN_PATH} />
+                {from && !reduced && (
+                  <motion.path
+                    d={CROWN_PATH}
+                    style={{ fill: `var(--tone-${from === 'You' ? 'you' : 'opp'}-ring)` }}
+                    initial={{ opacity: 1 }}
+                    animate={{ opacity: 0 }}
+                    transition={recolour}
+                  />
+                )}
+              </g>
+            </motion.g>
+          </g>
+        </g>
+      </svg>
     </motion.span>
   );
 }

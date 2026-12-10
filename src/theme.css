@@ -38,7 +38,7 @@
   --tone-sync-ink: var(--text-secondary);
   --tone-you-ring: var(--you-strong);
   --tone-opp-ring: var(--opp-strong);
-  --tone-crown-line: #ffffff;
+  --tone-crown-line: var(--bg-card);
   --tone-you-pill-bg: var(--you-strong);
   --tone-you-pill-ink: var(--text-on-color);
   --tone-opp-pill-bg: var(--opp-strong);

@@ -86,6 +86,8 @@ export const vsBadge = {
 export const crown = {
   drop: { from: -18, spring: { type: 'spring' as const, stiffness: 420, damping: 11, delay: 0.3 } },
   wobble: { angle: 3, duration: 2, delay: 1, ease: 'easeInOut' as const },
+  /** After a lead change: the old colour fades as the crown first touches down. */
+  recolour: { delay: 0.4, duration: 0.15 },
 };
 
 /** Halo around the live dot. */

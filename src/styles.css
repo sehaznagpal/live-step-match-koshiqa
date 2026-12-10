@@ -504,13 +504,24 @@ svg {
   --ring: 5px;
 }
 
+/* Covers the 96px avatar, so the crown uses Figma's own coordinates. */
 .avatar-crown {
   position: absolute;
-  top: -8px;
-  left: 64.5px;
+  inset: 0;
+  pointer-events: none;
+}
+
+.avatar-crown svg {
   overflow: visible;
-  --crown: var(--side-ring);
-  --crown-line: var(--tone-crown-line);
+}
+
+/* The stroke is painted under the fill: 2px of the 4px shows, all of it outside. */
+.crown-shape {
+  fill: var(--side-ring);
+  stroke: var(--tone-crown-line);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .button {
