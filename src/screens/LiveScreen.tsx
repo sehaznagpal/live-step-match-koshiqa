@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, useMotionValueEvent, useScroll, useTransform, motion } from 'framer-motion';
-import { collapse } from '../motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, useMotionValueEvent, useReducedMotion, useScroll, useTransform, motion } from 'framer-motion';
+import { collapse, refresh as refreshMotion } from '../motion';
+import { SyncContext } from '../components/animated';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { Arena, ArenaCollapsed } from '../components/arena';
 import { SwipeHint, TortyTip } from '../components/molecules';
@@ -17,6 +18,29 @@ export function LiveScreen() {
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick'>('closed');
   const [tab, setTab] = useState<Side>('You');
   const [collapsed, setCollapsed] = useState(false);
+  const [spins, setSpins] = useState(0);
+  const [syncing, setSyncing] = useState(false);
+  const [synced, setSynced] = useState(false);
+  const reduced = useReducedMotion();
+
+  // Fake sync: spin and shimmer, then the opponent's new numbers arrive.
+  const refresh = () => {
+    if (syncing) return;
+    if (reduced) {
+      setSynced(true);
+      return;
+    }
+    setSpins((n) => n + 1);
+    setSyncing(true);
+  };
+  useEffect(() => {
+    if (!syncing) return;
+    const timer = setTimeout(() => {
+      setSyncing(false);
+      setSynced(true);
+    }, refreshMotion.shimmer.duration * 1000);
+    return () => clearTimeout(timer);
+  }, [syncing]);
 
   // The collapse follows the scroll position: it completes as the arena leaves.
   const { scrollY } = useScroll({ container: scroller });
@@ -50,9 +74,10 @@ export function LiveScreen() {
 
   return (
     <ScrollRootContext.Provider value={scroller}>
+      <SyncContext.Provider value={{ syncing, synced }}>
       <div className="screen">
         <div className="scroller" ref={scroller}>
-          <Arena state={boosted ? 'You boosted' : 'Leading'} />
+          <Arena state={boosted ? 'You boosted' : 'Leading'} onRefresh={refresh} spins={spins} />
           <div className="below-arena">
             <TortyTip />
             <SwipeHint onClick={scrollToStats} />
@@ -115,6 +140,7 @@ export function LiveScreen() {
           />
         )}
       </div>
+      </SyncContext.Provider>
     </ScrollRootContext.Provider>
   );
 }

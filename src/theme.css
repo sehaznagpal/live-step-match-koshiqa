@@ -1,8 +1,9 @@
 /* Mirrors the Figma variable collections "Colors" and "Player theme". */
 
 :root {
-  --font-heading: 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  /* Figma Typography variables font/heading and font/body. */
+  --font-heading: 'Excon', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   --bg-card: #ffffff;
   --bg-sunken: #efeff1;

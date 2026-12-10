@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { sheet, toggle } from '../motion';
+import { useContext, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { liveFire, sheet, toggle } from '../motion';
+import { opponent } from '../data';
+import { FadeUp, SyncContext } from './animated';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeOwner, type Side } from './atoms';
 import { Button, Note } from './molecules';
 
@@ -13,6 +15,39 @@ const shoeButtons: Record<ShoeButtonState, { label: string; count?: number; ring
   Live: { label: 'LIVE 18:22', count: 1, ring: 0.6, glow: true },
   'Used up': { label: '0 left' },
 };
+
+// Same soft flame shape as the Figma "Flame glow", painted orange.
+const FIRE =
+  'M75 0C82.5 32.5 110 50 127.5 82.5C145 115 147.5 152.5 130 175C115 192.5 97.5 200 75 200C52.5 200 35 192.5 20 175C2.5 152.5 5 117.5 22.5 90C32.5 75 45 67.5 50 47.5C60 62.5 62.5 72.5 65 82.5C72.5 55 77.5 30 75 0Z';
+
+/** Fire flickering behind the Shoe button. Only while a Shoe is live. */
+function LiveFire() {
+  const reduced = useReducedMotion();
+  const layer = (key: 'outer' | 'inner') => {
+    const { times, duration, ...keyframes } = liveFire[key];
+    return {
+      animate: reduced ? undefined : keyframes,
+      transition: { duration, times, ease: liveFire.ease, repeat: Infinity },
+      style: { originX: 0.5, originY: 1 },
+    };
+  };
+  return (
+    <motion.svg
+      className="live-fire"
+      viewBox="0 0 150 200"
+      preserveAspectRatio="none"
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={liveFire.fadeIn}
+      aria-hidden
+    >
+      <motion.path d={FIRE} fill="var(--accent-flame)" fillOpacity={0.55} {...layer('outer')} />
+      <g transform="translate(18 36) scale(0.76 0.82)">
+        <motion.path d={FIRE} fill="#ff7a2f" fillOpacity={0.9} {...layer('inner')} />
+      </g>
+    </motion.svg>
+  );
+}
 
 export function ShoeButton({
   state = 'Ready',
@@ -29,6 +64,7 @@ export function ShoeButton({
       aria-label={`2× Shoe, ${label}`}
       onClick={onClick}
     >
+      {state === 'Live' && <LiveFire />}
       <span className={`fab${glow ? ' glow' : ''}`}>
         {ring !== undefined && (
           <svg className="fab-ring" viewBox="0 0 76 76" width="76" height="76" aria-hidden>
@@ -228,6 +264,15 @@ const youLeft: Record<ShoeSheetState, number> = {
   'You · Capped': 0,
 };
 
+function Item({ order, children }: { order: number; children: ReactNode }) {
+  const { distance, duration, delay, stagger } = sheet.items;
+  return (
+    <FadeUp className="sheet-item" distance={distance} duration={duration} delay={delay + order * stagger}>
+      {children}
+    </FadeUp>
+  );
+}
+
 export function ShoeSheet({
   state,
   shoesLeft = youLeft[state],
@@ -247,6 +292,11 @@ export function ShoeSheet({
   onActivate?: (slot: Slot) => void;
 }) {
   const [slot, setSlot] = useState<Slot>('Now');
+  const { synced } = useContext(SyncContext);
+  const note =
+    state === 'Opponent' && synced
+      ? notes[state].replace('2h ago', opponent.after.syncLabel.replace('synced ', ''))
+      : notes[state];
 
   return (
     <motion.div
@@ -266,67 +316,101 @@ export function ShoeSheet({
       }}
     >
       <span className="handle" />
-      <SheetHeader onClose={onClose} />
-      <Tabs
-        active={state === 'Opponent' ? 'Opponent' : 'You'}
-        youCount={`${shoesLeft} left`}
-        oppCount="1 left"
-        onChange={onTab}
-      />
+      <Item order={0}>
+        <SheetHeader onClose={onClose} />
+      </Item>
+      <Item order={1}>
+        <Tabs
+          active={state === 'Opponent' ? 'Opponent' : 'You'}
+          youCount={`${shoesLeft} left`}
+          oppCount="1 left"
+          onChange={onTab}
+        />
+      </Item>
 
       {state === 'You · Ready' && (
         <>
-          <ShoeRow state="Ready" onUse={onUse} />
-          <ShoeRow state="Locked" />
+          <Item order={2}>
+            <ShoeRow state="Ready" onUse={onUse} />
+          </Item>
+          <Item order={3}>
+            <ShoeRow state="Locked" />
+          </Item>
         </>
       )}
       {state === 'You · Pick slot' && (
-        <div className="slot-list" role="radiogroup">
-          {(Object.keys(slots) as Slot[]).map((key) => (
-            <SlotOption
-              key={key}
-              selected={slot === key}
-              title={`${key} · ${slots[key].time}`}
-              body={slots[key].body}
-              onClick={() => setSlot(key)}
-            />
-          ))}
-        </div>
+        <Item order={2}>
+          <div className="slot-list" role="radiogroup">
+            {(Object.keys(slots) as Slot[]).map((key) => (
+              <SlotOption
+                key={key}
+                selected={slot === key}
+                title={`${key} · ${slots[key].time}`}
+                body={slots[key].body}
+                onClick={() => setSlot(key)}
+              />
+            ))}
+          </div>
+        </Item>
       )}
       {state === 'You · Scheduled' && (
         <>
-          <ShoeRow state="Scheduled" />
-          <ShoeRow state="Locked" />
+          <Item order={2}>
+            <ShoeRow state="Scheduled" />
+          </Item>
+          <Item order={3}>
+            <ShoeRow state="Locked" />
+          </Item>
         </>
       )}
       {state === 'You · Live' && (
         <>
-          <ShoeRow state="Live" />
-          <ShoeRow state="Locked" body="Unlocks at 7:30 PM" />
+          <Item order={2}>
+            <ShoeRow state="Live" />
+          </Item>
+          <Item order={3}>
+            <ShoeRow state="Locked" body="Unlocks at 7:30 PM" />
+          </Item>
         </>
       )}
       {state === 'Opponent' && (
         <>
-          <ShoeRow state="Opponent used" />
-          <ShoeRow state="Opponent idle" />
+          <Item order={2}>
+            <ShoeRow state="Opponent used" />
+          </Item>
+          <Item order={3}>
+            <ShoeRow state="Opponent idle" />
+          </Item>
         </>
       )}
       {state === 'You · Capped' && (
         <>
-          <ShoeRow state="Used" />
-          <ShoeRow state="Missed" />
+          <Item order={2}>
+            <ShoeRow state="Used" />
+          </Item>
+          <Item order={3}>
+            <ShoeRow state="Missed" />
+          </Item>
         </>
       )}
 
-      <Note text={notes[state]} />
+      <Item order={4}>
+        <Note text={note} />
+      </Item>
 
       {state === 'You · Pick slot' && (
         <>
-          <Button label={`Activate for ${slots[slot].time}`} onClick={() => onActivate?.(slot)} />
-          <Button kind="Text" label="Cancel" onClick={onCancel} />
+          <Item order={5}>
+            <Button label={`Activate for ${slots[slot].time}`} onClick={() => onActivate?.(slot)} />
+          </Item>
+          <Item order={6}>
+            <Button kind="Text" label="Cancel" onClick={onCancel} />
+          </Item>
         </>
       )}
-      <Button kind="Text" label="How 2× Shoes work" />
+      <Item order={5}>
+        <Button kind="Text" label="How 2× Shoes work" />
+      </Item>
     </motion.div>
   );
 }

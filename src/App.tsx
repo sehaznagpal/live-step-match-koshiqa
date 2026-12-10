@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Pressable } from './components/atoms';
 import { LiveScreen } from './screens/LiveScreen';
 
@@ -30,26 +31,28 @@ export function App() {
   const scale = usePhoneScale();
 
   return (
-    <main className="page">
-      <div className="phone-slot" style={{ width: PHONE.width * scale, height: PHONE.height * scale }}>
-        <div className="phone" data-pair={pair} style={{ transform: `scale(${scale})` }}>
-          {/* A new key remounts the screen: the flow starts over, the colour pair stays. */}
-          <LiveScreen key={run} />
+    <MotionConfig reducedMotion="user">
+      <main className="page">
+        <div className="phone-slot" style={{ width: PHONE.width * scale, height: PHONE.height * scale }}>
+          <div className="phone" data-pair={pair} style={{ transform: `scale(${scale})` }}>
+            {/* A new key remounts the screen: the flow starts over, the colour pair stays. */}
+            <LiveScreen key={run} />
+          </div>
         </div>
-      </div>
 
-      <aside className="controls">
-        <p>Colour pair</p>
-        {pairs.map(({ id, name }) => (
-          <Pressable key={id} className="control" aria-pressed={pair === id} onClick={() => setPair(id)}>
-            <span className="swatch" data-pair={id} />
-            {name}
+        <aside className="controls">
+          <p>Colour pair</p>
+          {pairs.map(({ id, name }) => (
+            <Pressable key={id} className="control" aria-pressed={pair === id} onClick={() => setPair(id)}>
+              <span className="swatch" data-pair={id} />
+              {name}
+            </Pressable>
+          ))}
+          <Pressable className="control control-reset" onClick={() => setRun(run + 1)}>
+            Reset
           </Pressable>
-        ))}
-        <Pressable className="control control-reset" onClick={() => setRun(run + 1)}>
-          Reset
-        </Pressable>
-      </aside>
-    </main>
+        </aside>
+      </main>
+    </MotionConfig>
   );
 }

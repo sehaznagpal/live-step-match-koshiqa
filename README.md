@@ -32,6 +32,8 @@ Vercel detects Vite on its own, so there is no config file.
 | --- | --- |
 | `src/theme.css` | Colour tokens, the 4 player colour pairs, `--font-heading` and `--font-body` |
 | `src/motion.ts` | Every duration, easing and spring |
+| `src/data.ts` | Match numbers, before and after Refresh |
+| `src/components/animated.tsx` | Count-up numbers and fade-ups |
 | `src/styles.css` | All component and layout styles |
 | `src/App.tsx` | White page, phone frame, control bar (colour pair, Reset) |
 | `src/screens/LiveScreen.tsx` | The live screen and its state (boosted, sheet, collapse) |
@@ -50,7 +52,7 @@ Names and props follow the Figma components.
 | `components/shoe.tsx` | ShoeButton (Raised, all 5 states), BottomBar, ShoeRow, SlotOption, Tabs, SheetHeader, ShoeSheet (all 6 states) |
 | `components/analytics.tsx` | PointsBar, ScoreBreakdown, PointsOverview, HourRow, Legend, SegmentedToggle |
 
-`Pressable` (the 96% tap) is the one helper with no Figma counterpart.
+`Pressable` (the 96% tap), `CountUp` and `FadeUp` are helpers with no Figma counterpart.
 
 ## Screens and states
 
@@ -58,6 +60,7 @@ Names and props follow the Figma components.
 | --- | --- | --- |
 | Live (home), you lead 794 vs 647 | Load, or Reset | `LiveScreen`, `Arena state="Leading"` |
 | Scrolled: collapsed bar, Score breakdown, Hour by hour | Scroll, or tap the swipe hint or the peek | `ArenaCollapsed` in `LiveScreen` |
+| Refresh: Saksham syncs (647 → 668) | Refresh button, once per run | `LiveScreen`, `data.ts` |
 | Back to the top | Tap the collapsed bar | `LiveScreen` |
 | Breakdown: You / Saksham | Toggle in Score breakdown | `ScoreBreakdown` |
 | Chart toggle: Steps / Spread | Toggle in Hour by hour | `PointsOverview` |
@@ -71,10 +74,15 @@ Names and props follow the Figma components.
 
 The sheet closes with ✕, a tap outside it, or a drag down.
 
+## Fonts and motion
+
+- **Fonts:** headings and numbers use Excon (loaded from Fontshare), at semibold at most. Everything else uses the system Helvetica Neue, falling back to Helvetica and Arial. No font files are bundled.
+- **Reduced motion:** with `prefers-reduced-motion`, numbers show their final values, the flames are still and nothing loops.
+
 ## Notes on the prototype
 
 - **Spread chart:** Figma has only one day chart, so the Spread toggle switches but the drawing stays the same.
 - **Next slot:** Activate goes to the boosted screen for either slot. The Scheduled state exists in the components but is not part of this flow.
 - **Sheet shadow:** there is no dark backdrop, so the sheet has a soft top shadow to separate it from the screen.
-- **Inert controls:** back, refresh, help, chat, rewards, the tip's ✕ and the "How … work" links press down but do nothing.
-- **Static values:** timers and step counts do not tick.
+- **Inert controls:** back, help, chat, rewards, the tip's ✕ and the "How … work" links press down but do nothing.
+- **Static values:** timers do not tick, and the Hour by hour chart and table do not change on Refresh.

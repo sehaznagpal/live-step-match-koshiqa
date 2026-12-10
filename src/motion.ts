@@ -1,5 +1,5 @@
 // Every duration and easing in the prototype. Tune here.
-// Times are in seconds, distances in px.
+// Times are in seconds, distances in px, angles in degrees.
 
 type Bezier = [number, number, number, number];
 
@@ -14,15 +14,54 @@ export const tap = {
   transition: { duration: 0.12, ease: ease.out },
 };
 
-/** Always-on flicker on the ShoeIcon flame: scale, tilt and height. */
+/**
+ * ShoeIcon flame: breathes from its base. No vertical movement.
+ * The keyframes are uneven on purpose so the loop never looks mechanical.
+ */
 export const flame = {
-  animate: {
-    scaleX: [1, 1.04, 0.97, 1],
-    scaleY: [1, 1.09, 0.95, 1],
-    rotate: [0, 3, -2.5, 0],
-  },
-  transition: { duration: 0.6, ease: 'easeInOut' as const, repeat: Infinity },
+  scaleY: [1, 1.08, 0.91, 1.1, 0.96, 1],
+  scaleX: [1, 0.98, 1.03, 0.97, 1.01, 1],
+  rotate: [0, 1.5, -2, 2, -1, 0],
+  times: [0, 0.17, 0.38, 0.6, 0.83, 1],
+  duration: 1.4,
+  ease: 'easeInOut' as const,
+  /** The small lick above the main flame runs out of step. */
+  spark: { duration: 1.25, delay: 0.4 },
 };
+
+/** Fire behind the Shoe button while a Shoe is live. */
+export const liveFire = {
+  fadeIn: { duration: 0.4, ease: ease.out },
+  outer: {
+    scaleY: [1, 1.1, 0.95, 1.07, 1],
+    scaleX: [1, 0.96, 1.03, 0.98, 1],
+    rotate: [0, -2.5, 1.5, -1, 0],
+    y: [0, -3, -1, -4, 0],
+    times: [0, 0.22, 0.47, 0.74, 1],
+    duration: 1.6,
+  },
+  inner: {
+    scaleY: [1, 0.93, 1.09, 0.97, 1],
+    scaleX: [1, 1.03, 0.96, 1.01, 1],
+    rotate: [0, 2, -2, 1, 0],
+    y: [0, -1, -4, -2, 0],
+    times: [0, 0.28, 0.52, 0.79, 1],
+    duration: 1.3,
+  },
+  ease: 'easeInOut' as const,
+};
+
+/** Numbers count up when they first appear, and to new values when they change. */
+export const countUp = {
+  duration: 0.9,
+  ease: ease.out,
+  /** Steps and Spread chips start this long after the Match Points, then one by one. */
+  chipDelay: 0.15,
+  chipStagger: 0.06,
+};
+
+/** Chips and sync tags fade up on load, one after another. */
+export const fadeUp = { distance: 6, duration: 0.3, stagger: 0.04, ease: ease.out };
 
 /** Points bars and the lead bar fill when they come into view. */
 export const barFill = { duration: 0.9, delay: 0.1, ease: ease.out };
@@ -33,6 +72,35 @@ export const sheet = {
   /** Drag down further or faster than this to close. */
   closeOffset: 100,
   closeVelocity: 500,
+  /** Header, tabs and rows fade up one after another as it opens. */
+  items: { distance: 8, duration: 0.3, delay: 0.08, stagger: 0.06, ease: ease.out },
+};
+
+/** VS badge: always breathing, with a shine every few seconds. */
+export const vsBadge = {
+  pulse: { scale: [1, 1.05, 1], duration: 2.4, ease: 'easeInOut' as const },
+  shine: { duration: 0.8, pause: 3.2, ease: ease.inOut },
+};
+
+/** Crown drops in with a bounce, then wobbles. */
+export const crown = {
+  drop: { from: -18, spring: { type: 'spring' as const, stiffness: 420, damping: 11, delay: 0.3 } },
+  wobble: { angle: 3, duration: 2, delay: 1, ease: 'easeInOut' as const },
+};
+
+/** Halo around the live dot. */
+export const halo = { scale: 2.6, opacity: 0.5, duration: 1.6, ease: 'easeOut' as const };
+
+/** Torty bobs and blinks. */
+export const torty = {
+  bob: { distance: 2.5, duration: 3, ease: 'easeInOut' as const },
+  blink: { duration: 0.18, pause: 4.3 },
+};
+
+/** Refresh: the icon spins, numbers shimmer, then the new data arrives. */
+export const refresh = {
+  spin: { duration: 0.5, ease: ease.inOut },
+  shimmer: { duration: 0.6, ease: 'linear' as const },
 };
 
 /** Arena → ArenaCollapsed, tied to scroll position. */

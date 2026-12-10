@@ -1,4 +1,7 @@
-import { LeadBar, StatusBar, VSBadge, type Leader, type Side } from './atoms';
+import { useContext } from 'react';
+import { opponent, you as youData } from '../data';
+import { CountUp, SyncContext } from './animated';
+import { LeadBar, Pressable, StatusBar, VSBadge, type Leader, type Side } from './atoms';
 import { Avatar, GapCard, ScoreBlock, TopBar, type Gap, type ScoreData } from './molecules';
 
 export type ArenaState =
@@ -23,34 +26,34 @@ type ArenaData = {
   timeLabel?: string;
 };
 
-const you: ScoreData = { name: 'You', sync: 'Live', points: '794', steps: '12,832 steps', spread: 'Spread 52' };
-const opp: ScoreData = { name: 'Saksham', sync: 'Stale', points: '647', steps: '10,650 steps', spread: 'Spread 40' };
+const you: ScoreData = { name: 'You', sync: 'Live', ...youData };
+const opp: ScoreData = { name: 'Saksham', sync: 'Stale', ...opponent.before };
 const leading: ArenaData = {
   you,
   opp,
   leader: 'You',
-  gap: { text: "You're ahead by", value: '147 pts', side: 'You' },
+  gap: { text: "You're ahead by", value: youData.points - opponent.before.points, side: 'You' },
   crown: 'You',
 };
 
 const states: Record<ArenaState, ArenaData> = {
   Leading: leading,
   Behind: {
-    you: { ...you, points: '612', steps: '9,870 steps', spread: 'Spread 38' },
-    opp: { ...opp, points: '747', steps: '12,210 steps', spread: 'Spread 49' },
+    you: { ...you, points: 612, steps: 9870, spread: 38 },
+    opp: { ...opp, points: 747, steps: 12210, spread: 49 },
     leader: 'Opponent',
-    gap: { text: "You're behind by", value: '135 pts', side: 'Opponent' },
+    gap: { text: "You're behind by", value: 135, side: 'Opponent' },
     crown: 'Opponent',
   },
   Tied: {
-    you: { ...you, points: '700' },
-    opp: { ...opp, points: '700' },
+    you: { ...you, points: 700 },
+    opp: { ...opp, points: 700 },
     leader: 'Even',
-    gap: { text: 'All square at', value: '700 pts' },
+    gap: { text: 'All square at', value: 700 },
   },
   Zero: {
-    you: { ...you, points: '0', steps: '0 steps', spread: 'Spread 0' },
-    opp: { ...opp, sync: 'Not synced', points: '0', steps: '0 steps', spread: 'Spread 0' },
+    you: { ...you, points: 0, steps: 0, spread: 0 },
+    opp: { ...opp, sync: 'Not synced', points: 0, steps: 0, spread: 0 },
     leader: 'Even',
     gap: { text: 'No steps yet.', value: 'First to move leads' },
     timeLabel: '23h 58m left',
@@ -61,7 +64,7 @@ const states: Record<ArenaState, ArenaData> = {
     ...leading,
     title: 'Watching live',
     you: { ...you, name: 'Mrinal', sync: 'Stale', syncLabel: 'synced 4m ago' },
-    gap: { text: 'Mrinal leads by', value: '147 pts', side: 'You' },
+    gap: { text: 'Mrinal leads by', value: 147, side: 'You' },
   },
   'Final hour': { ...leading, time: 'Urgent' },
 };
@@ -80,14 +83,34 @@ function Player({ side, data }: { side: Side; data: ArenaData }) {
   );
 }
 
-export function Arena({ state = 'Leading' }: { tone?: 'Light'; state?: ArenaState }) {
-  const data = states[state];
+/** After a refresh the opponent's new numbers replace the old ones. */
+function applySync(data: ArenaData): ArenaData {
+  if (data.opp !== opp) return data;
+  return {
+    ...data,
+    opp: { ...opp, ...opponent.after },
+    gap: { ...data.gap, value: data.you.points - opponent.after.points },
+  };
+}
+
+export function Arena({
+  state = 'Leading',
+  onRefresh,
+  spins,
+}: {
+  tone?: 'Light';
+  state?: ArenaState;
+  onRefresh?: () => void;
+  spins?: number;
+}) {
+  const { synced } = useContext(SyncContext);
+  const data = synced ? applySync(states[state]) : states[state];
   return (
     <section className={`arena${data.boosted ? ' arena-boosted' : ''}`}>
       <div className="split" />
       <div className="arena-fade" />
       <StatusBar />
-      <TopBar title={data.title} />
+      <TopBar title={data.title} onRefresh={onRefresh} spins={spins} />
       <div className="arena-players">
         <Player side="You" data={data} />
         <div className="arena-vs">
@@ -100,33 +123,39 @@ export function Arena({ state = 'Leading' }: { tone?: 'Light'; state?: ArenaStat
   );
 }
 
+const aheadLabel = (n: number) => `Ahead by ${n}`;
+
 export function ArenaCollapsed({
   shown = true,
   onClick,
 }: {
   tone?: 'Light';
-  /** Whether the bar is on screen, so its lead bar fills at that moment. */
+  /** Whether the bar is on screen, so it fills and counts at that moment. */
   shown?: boolean;
   onClick?: () => void;
 }) {
+  const { synced } = useContext(SyncContext);
+  const them = synced ? opponent.after : opponent.before;
   return (
     <section className="arena-collapsed" onClick={onClick}>
       <div className="split" />
       <StatusBar />
-      <button type="button" className="compact-bar" aria-label="Back to the top">
+      <Pressable className="compact-bar" aria-label="Back to the top">
         <span className="compact-scores">
           <span className="compact-player side-you">
             <Avatar size="S" side="You" />
-            794
+            <CountUp value={youData.points} fromZero start={shown} />
           </span>
-          <span className="gap-pill">Ahead by 147</span>
+          <span className="gap-pill">
+            <CountUp value={youData.points - them.points} format={aheadLabel} />
+          </span>
           <span className="compact-player side-opp">
-            647
+            <CountUp value={them.points} fromZero start={shown} />
             <Avatar size="S" side="Opponent" />
           </span>
         </span>
         <LeadBar shown={shown} />
-      </button>
+      </Pressable>
     </section>
   );
 }

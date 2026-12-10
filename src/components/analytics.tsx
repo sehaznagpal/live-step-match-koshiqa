@@ -1,25 +1,23 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useContext, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { barFill, disclose, toggle } from '../motion';
-import { Glyph, Pressable, ShoeIcon, sideClass, useFillInView, type Side } from './atoms';
+import { opponent, you } from '../data';
+import { CountUp, SyncContext } from './animated';
+import { Glyph, Pressable, ShoeIcon, sideClass, useFillInView, useSeen, type Side } from './atoms';
 import { Button } from './molecules';
 
-type Points = { value: number; caption: string };
-
-const players: Record<Side, { total: string; Steps: Points; Spread: Points }> = {
-  You: {
-    total: '794',
-    Steps: { value: 599, caption: '+101 at 15,000' },
-    Spread: { value: 195, caption: '+105 still open' },
-  },
-  Opponent: {
-    total: '647',
-    Steps: { value: 497, caption: '+203 at 15,000' },
-    Spread: { value: 150, caption: '+150 still open' },
-  },
-};
-
 const max = { Steps: 700, Spread: 300 };
+
+function usePlayer(side: Side) {
+  const { synced } = useContext(SyncContext);
+  const data = side === 'You' ? you : synced ? opponent.after : opponent.before;
+  return { total: data.points, Steps: data.stepPoints, Spread: data.spreadPoints };
+}
+
+const captions = {
+  Steps: (n: number) => `+${n} at 15,000`,
+  Spread: (n: number) => `+${n} still open`,
+};
 
 export function PointsBar({
   player = 'You',
@@ -31,8 +29,12 @@ export function PointsBar({
   state?: 'Filling' | 'Maxed';
 }) {
   const [ref, inView] = useFillInView<HTMLDivElement>();
+  const reduced = useReducedMotion();
+  const points = usePlayer(player);
+  // Each number counts up the first time it scrolls into view.
+  const [valueRef, valueSeen] = useSeen<HTMLElement>();
   const maxed = state === 'Maxed';
-  const value = maxed ? max[kind] : players[player][kind].value;
+  const value = maxed ? max[kind] : points[kind];
   const width = `${(value / max[kind]) * 100}%`;
   return (
     <div className={`points-bar ${sideClass(player)}`}>
@@ -41,7 +43,9 @@ export function PointsBar({
         <span className="points-label">{kind === 'Steps' ? 'Step Points' : 'Spread Points'}</span>
         {maxed && <span className="maxed">MAXED</span>}
         <span className="points-value">
-          <strong>{value}</strong>
+          <strong ref={valueRef}>
+            <CountUp value={value} fromZero start={valueSeen} />
+          </strong>
           <span>/ {max[kind]}</span>
         </span>
       </div>
@@ -51,11 +55,13 @@ export function PointsBar({
           key={player}
           className="points-fill"
           initial={{ width: '0%' }}
-          animate={{ width: inView ? width : '0%' }}
-          transition={barFill}
+          animate={{ width: inView || reduced ? width : '0%' }}
+          transition={reduced ? { duration: 0 } : barFill}
         />
       </div>
-      <p className="points-caption">{maxed ? "extra steps don't score" : players[player][kind].caption}</p>
+      <p className="points-caption">
+        {maxed ? "extra steps don't score" : <CountUp value={max[kind] - value} format={captions[kind]} />}
+      </p>
     </div>
   );
 }
@@ -97,6 +103,8 @@ export function SegmentedToggle<T extends string>({
 
 export function ScoreBreakdown({ player: initial = 'You' }: { player?: Side }) {
   const [player, setPlayer] = useState<Side>(initial);
+  const { total } = usePlayer(player);
+  const [totalRef, totalSeen] = useSeen<HTMLParagraphElement>();
   return (
     <section className="score-breakdown">
       <div className="breakdown-header">
@@ -111,8 +119,10 @@ export function ScoreBreakdown({ player: initial = 'You' }: { player?: Side }) {
           onChange={setPlayer}
         />
       </div>
-      <p className={`breakdown-total ${sideClass(player)}`}>
-        <strong>{players[player].total}</strong>
+      <p className={`breakdown-total ${sideClass(player)}`} ref={totalRef}>
+        <strong>
+          <CountUp value={total} fromZero start={totalSeen} />
+        </strong>
         <span>of 1,000 Match Points</span>
       </p>
       <PointsBar player={player} kind="Steps" />
@@ -254,7 +264,7 @@ export function PointsOverview({ breakdown = 'Hidden' }: { breakdown?: 'Hidden' 
       <DayChart />
       <Legend />
       <Pressable className="breakdown-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>Hourly breakdown</span>
+        <span className="breakdown-label">Hourly breakdown</span>
         <span className="breakdown-action">
           {open ? 'Hide' : 'Show'}
           <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />

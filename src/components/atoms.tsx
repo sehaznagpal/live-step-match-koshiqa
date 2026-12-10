@@ -1,6 +1,8 @@
-import { createContext, useContext, useRef, type CSSProperties, type RefObject } from 'react';
-import { motion, useInView, type HTMLMotionProps } from 'framer-motion';
-import { barFill, flame, tap } from '../motion';
+import { createContext, useContext, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { motion, useInView, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { barFill, fadeUp, flame, halo, refresh, tap, vsBadge } from '../motion';
+import { youShare } from '../data';
+import { SyncContext } from './animated';
 
 export type Side = 'You' | 'Opponent';
 export type Surface = 'Tint' | 'Solid';
@@ -16,6 +18,14 @@ export function useFillInView<T extends Element>() {
   const root = useContext(ScrollRootContext);
   const inView = useInView(ref, { root, once: true, amount: 'all', margin: '0px 0px -122px 0px' });
   return [ref, inView] as const;
+}
+
+/** True once the element has been on screen at all, including the peek on load. */
+export function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const root = useContext(ScrollRootContext);
+  const seen = useInView(ref, { root, once: true });
+  return [ref, seen] as const;
 }
 
 /** Any tappable element. Presses down to 96%. */
@@ -65,12 +75,31 @@ export function Glyph({ icon }: { icon: GlyphIcon }) {
 
 export type IconButtonIcon = 'Back' | 'Refresh' | 'Help' | 'Chat unread' | 'Rewards' | 'Close';
 
-export function IconButton({ icon, onClick }: { icon: IconButtonIcon; onClick?: () => void }) {
+export function IconButton({
+  icon,
+  onClick,
+  spins = 0,
+}: {
+  icon: IconButtonIcon;
+  onClick?: () => void;
+  /** Each increment turns the Refresh icon once. */
+  spins?: number;
+}) {
   const kind = icon.toLowerCase().replace(' ', '-');
   return (
     <Pressable className={`icon-button icon-button-${kind}`} aria-label={icon} onClick={onClick}>
       {icon === 'Back' && <img src="/assets/icons/back.svg" width={20} height={20} alt="" />}
-      {icon === 'Refresh' && <img src="/assets/icons/refresh.svg" width={20} height={20} alt="" />}
+      {icon === 'Refresh' && (
+        <motion.img
+          src="/assets/icons/refresh.svg"
+          width={20}
+          height={20}
+          alt=""
+          initial={false}
+          animate={{ rotate: spins * 360 }}
+          transition={refresh.spin}
+        />
+      )}
       {icon === 'Help' && '?'}
       {icon === 'Chat unread' && <img src="/assets/icons/chat-unread.svg" width={48} height={48} alt="" />}
       {icon === 'Rewards' && <img src="/assets/icons/rewards.svg" width={24} height={24} alt="" />}
@@ -87,6 +116,24 @@ const shoeBody: Record<ShoeOwner, string> = {
   Locked: 'var(--text-disabled)',
 };
 
+/** One flame shape breathing from its bottom centre (x, y in the 145px artboard). */
+function Lick({ id, x, y, duration, delay = 0 }: { id: string; x: number; y: number; duration: number; delay?: number }) {
+  const reduced = useReducedMotion();
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <motion.g
+        animate={reduced ? undefined : { scaleX: flame.scaleX, scaleY: flame.scaleY, rotate: flame.rotate }}
+        transition={{ duration, delay, times: flame.times, ease: flame.ease, repeat: Infinity }}
+        style={{ transformBox: 'view-box', originX: '0px', originY: '0px' }}
+      >
+        <g transform={`translate(${-x} ${-y})`}>
+          <use href={`/assets/shoe.svg#${id}`} width="145" height="145" />
+        </g>
+      </motion.g>
+    </g>
+  );
+}
+
 /** Shoe illustration. The flame is its own layer and always flickers. */
 export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size?: number }) {
   const style = {
@@ -97,13 +144,8 @@ export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size
   return (
     <svg className="shoe-icon" width={size} height={size} viewBox="0 0 145 145" style={style} aria-hidden>
       <use href="/assets/shoe.svg#base" width="145" height="145" />
-      <motion.g
-        animate={flame.animate}
-        transition={flame.transition}
-        style={{ originX: 0.6, originY: 1 }}
-      >
-        <use href="/assets/shoe.svg#flame" width="145" height="145" />
-      </motion.g>
+      <Lick id="flame" x={92.7} y={92.8} duration={flame.duration} />
+      <Lick id="spark" x={94} y={36.7} duration={flame.spark.duration} delay={flame.spark.delay} />
     </svg>
   );
 }
@@ -113,8 +155,6 @@ export function CountBadge({ count }: { count: string | number }) {
 }
 
 export type Leader = 'You' | 'Opponent' | 'Even';
-
-const youShare: Record<Leader, number> = { You: 58.05, Opponent: 41.95, Even: 50 };
 
 /** Hallway style: one track, colours meet at the share point, centre tick marks even. */
 export function LeadBar({
@@ -127,24 +167,65 @@ export function LeadBar({
   shown?: boolean;
 }) {
   const [ref, observed] = useFillInView<HTMLDivElement>();
-  const inView = shown ?? observed;
-  const share = `${youShare[leader]}%`;
+  const reduced = useReducedMotion();
+  const { synced } = useContext(SyncContext);
+  const filled = reduced || (shown ?? observed);
+  const lead = synced ? youShare.after : youShare.before;
+  const share = { You: lead, Opponent: 100 - lead, Even: 50 }[leader];
+  const transition = reduced ? { duration: 0 } : barFill;
+  const closed = 'inset(0% 50% 0% 50% round 4px)';
+  const open = 'inset(0% 0% 0% 0% round 4px)';
   return (
     <div className="lead-bar" ref={ref}>
-      <div className="lead-bar-track" />
+      {/* Opens out from the centre while the split slides to its place. */}
       <motion.div
-        className="lead-bar-you"
-        initial={{ width: '0%' }}
-        animate={{ width: inView ? share : '0%' }}
-        transition={barFill}
-      />
+        className="lead-bar-fill"
+        initial={{ clipPath: closed }}
+        animate={{ clipPath: filled ? open : closed }}
+        transition={transition}
+      >
+        <div className="lead-bar-track" />
+        <motion.div
+          className="lead-bar-you"
+          initial={{ width: '50%' }}
+          animate={{ width: filled ? `${share}%` : '50%' }}
+          transition={transition}
+        />
+      </motion.div>
       <div className="lead-bar-centre" />
     </div>
   );
 }
 
-export function StatChip({ side, surface = 'Tint', label }: { side: Side; surface?: Surface; label: string }) {
-  return <span className={`stat-chip ${sideClass(side)} surface-${surface.toLowerCase()}`}>{label}</span>;
+/** Starting state and timing for the chips and sync tags that fade up on load. */
+function useFadeUp(order?: number) {
+  const reduced = useReducedMotion();
+  if (order === undefined || reduced) return {};
+  return {
+    initial: { opacity: 0, y: fadeUp.distance },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: fadeUp.duration, delay: order * fadeUp.stagger, ease: fadeUp.ease },
+  };
+}
+
+export function StatChip({
+  side,
+  surface = 'Tint',
+  label,
+  order,
+}: {
+  side: Side;
+  surface?: Surface;
+  label: ReactNode;
+  /** Position in the load-in sequence. */
+  order?: number;
+}) {
+  const enter = useFadeUp(order);
+  return (
+    <motion.span className={`stat-chip ${sideClass(side)} surface-${surface.toLowerCase()}`} {...enter}>
+      {label}
+    </motion.span>
+  );
 }
 
 export type SyncStatus = 'Live' | 'Stale' | 'Not synced';
@@ -159,21 +240,51 @@ export function SyncLabel({
   status,
   surface = 'Tint',
   label = syncCopy[status],
+  order,
 }: {
   status: SyncStatus;
   surface?: Surface;
   label?: string;
+  order?: number;
 }) {
+  const enter = useFadeUp(order);
+  const reduced = useReducedMotion();
   return (
-    <span className={`sync-label surface-${surface.toLowerCase()}`}>
-      <span className={`sync-dot sync-${status.toLowerCase().replace(' ', '-')}`} />
+    <motion.span className={`sync-label surface-${surface.toLowerCase()}`} {...enter}>
+      <span className={`sync-dot sync-${status.toLowerCase().replace(' ', '-')}`}>
+        {status === 'Live' && !reduced && (
+          <motion.span
+            className="sync-halo"
+            animate={{ scale: [1, halo.scale], opacity: [halo.opacity, 0] }}
+            transition={{ duration: halo.duration, ease: halo.ease, repeat: Infinity }}
+          />
+        )}
+      </span>
       {label}
-    </span>
+    </motion.span>
   );
 }
 
 export function VSBadge() {
-  return <span className="vs-badge">VS</span>;
+  const reduced = useReducedMotion();
+  const { pulse, shine } = vsBadge;
+  return (
+    <motion.span
+      className="vs-badge"
+      animate={reduced ? undefined : { scale: pulse.scale }}
+      transition={{ duration: pulse.duration, ease: pulse.ease, repeat: Infinity }}
+    >
+      {!reduced && (
+        <motion.span
+          className="vs-shine"
+          initial={{ x: '-100%' }}
+          animate={{ x: '100%' }}
+          transition={{ duration: shine.duration, ease: shine.ease, repeat: Infinity, repeatDelay: shine.pause }}
+        />
+      )}
+      <span className="vs-text">VS</span>
+    </motion.span>
+  );
 }
 
 export function TimePill({ status = 'Default', label }: { status?: 'Default' | 'Urgent'; label?: string }) {
