@@ -1593,7 +1593,8 @@ svg {
 
 .tile-live {
   border-color: var(--accent-flame);
-  box-shadow: 0 0 24px var(--accent-flame);
+  /* Half the strength of the glow on the sheet's live row. */
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent-flame) 50%, transparent);
 }
 
 .shoe-tile-title {
