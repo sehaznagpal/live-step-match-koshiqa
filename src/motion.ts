@@ -132,3 +132,43 @@ export const disclose = { duration: 0.35, ease: ease.out };
 
 /** Active pill sliding in the toggles and tabs. */
 export const toggle = { duration: 0.25, ease: ease.out };
+
+// ---------- v3 ----------
+
+/** v3 screen enter and live updates. Delays are measured from the screen appearing. */
+export const v3 = {
+  heroFade: { duration: 0.3, ease: ease.out },
+  /** Bars grow up out of the curve; the leader goes first. */
+  bar: { spring: { type: 'spring' as const, stiffness: 170, damping: 22 }, leader: 0.15, other: 0.25 },
+  /** Name and sync line fade up just before the avatar lands. Offset from the bar. */
+  meta: { after: 0.3, distance: 6, duration: 0.25, ease: ease.out },
+  /** Avatar drops onto the top face as its bar finishes, with a slight squash. */
+  avatar: {
+    after: 0.4,
+    from: -24,
+    duration: 0.45,
+    y: [-24, 0, 0, 0],
+    scaleY: [1, 0.9, 1.04, 1],
+    scaleX: [1, 1.07, 0.98, 1],
+    times: [0, 0.55, 0.8, 1],
+    ease: 'easeOut' as const,
+  },
+  vs: { delay: 1.15, from: { scale: 0.6, rotate: -14 }, spring: { type: 'spring' as const, stiffness: 420, damping: 18 } },
+  /** Crown drops once the count has finished, bounces once, then shines once. */
+  crown: {
+    delay: 1.2,
+    drop: { y: [-24, 0, -7, 0], times: [0, 0.55, 0.78, 1], duration: 0.6, ease: 'easeOut' as const },
+    shine: { delay: 1.85, duration: 0.6, ease: ease.inOut },
+    /** Arc to the new leader when the lead changes. */
+    hop: { height: 56, duration: 0.7, ease: ease.inOut },
+  },
+  /** Lead pill, then prize line, then Match summary. */
+  content: { delay: 0.5, stagger: 0.06, distance: 8, duration: 0.35, ease: ease.out },
+  /** Lead pill text and colour when the lead changes. */
+  leadSwap: { duration: 0.3, ease: ease.inOut },
+  press: { scale: 0.97 },
+  /** Torty tip: appears once per visit, then fades. */
+  tip: { delay: 1.2, hold: 5, duration: 0.3, rise: 8, ease: ease.out },
+  /** Label under a live Shoe alternates. */
+  shoeLabel: { every: 2.5, duration: 0.3, slide: 4, ease: ease.inOut },
+};
