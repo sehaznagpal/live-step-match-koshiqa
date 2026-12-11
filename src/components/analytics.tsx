@@ -1,70 +1,7 @@
-import { useContext, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { barFill, disclose, toggle } from '../motion';
-import { opponent, you } from '../data';
-import { CountUp, SyncContext } from './animated';
-import { Glyph, Pressable, ShoeIcon, sideClass, useFillInView, useSeen, type Side } from './atoms';
-import { Button } from './molecules';
-
-const max = { Steps: 700, Spread: 300 };
-
-function usePlayer(side: Side) {
-  const { synced } = useContext(SyncContext);
-  const data = side === 'You' ? you : synced ? opponent.after : opponent.before;
-  return { total: data.points, Steps: data.stepPoints, Spread: data.spreadPoints };
-}
-
-const captions = {
-  Steps: (n: number) => `+${n} at 15,000`,
-  Spread: (n: number) => `+${n} still open`,
-};
-
-export function PointsBar({
-  player = 'You',
-  kind = 'Steps',
-  state = 'Filling',
-}: {
-  player?: Side;
-  kind?: 'Steps' | 'Spread';
-  state?: 'Filling' | 'Maxed';
-}) {
-  const [ref, inView] = useFillInView<HTMLDivElement>();
-  const reduced = useReducedMotion();
-  const points = usePlayer(player);
-  // Each number counts up the first time it scrolls into view.
-  const [valueRef, valueSeen] = useSeen<HTMLElement>();
-  const maxed = state === 'Maxed';
-  const value = maxed ? max[kind] : points[kind];
-  const width = `${(value / max[kind]) * 100}%`;
-  return (
-    <div className={`points-bar ${sideClass(player)}`}>
-      <div className="points-top">
-        {kind === 'Steps' ? <ShoeIcon owner={player} size={18} /> : <Glyph icon="Clock" />}
-        <span className="points-label">{kind === 'Steps' ? 'Step Points' : 'Spread Points'}</span>
-        {maxed && <span className="maxed">MAXED</span>}
-        <span className="points-value">
-          <strong ref={valueRef}>
-            <CountUp value={value} fromZero start={valueSeen} />
-          </strong>
-          <span>/ {max[kind]}</span>
-        </span>
-      </div>
-      <div className="points-track" ref={ref}>
-        <motion.div
-          // A new key per player restarts the fill from empty.
-          key={player}
-          className="points-fill"
-          initial={{ width: '0%' }}
-          animate={{ width: inView || reduced ? width : '0%' }}
-          transition={reduced ? { duration: 0 } : barFill}
-        />
-      </div>
-      <p className="points-caption">
-        {maxed ? "extra steps don't score" : <CountUp value={max[kind] - value} format={captions[kind]} />}
-      </p>
-    </div>
-  );
-}
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { disclose, toggle } from '../motion';
+import { Glyph, Pressable } from './atoms';
 
 export function SegmentedToggle<T extends string>({
   options,
@@ -98,39 +35,6 @@ export function SegmentedToggle<T extends string>({
         </Pressable>
       ))}
     </div>
-  );
-}
-
-export function ScoreBreakdown({ player: initial = 'You' }: { player?: Side }) {
-  const [player, setPlayer] = useState<Side>(initial);
-  const { total } = usePlayer(player);
-  const [totalRef, totalSeen] = useSeen<HTMLParagraphElement>();
-  return (
-    <section className="score-breakdown">
-      <div className="breakdown-header">
-        <div>
-          <h2>Score breakdown</h2>
-          <p className={`section-subtitle breakdown-total ${sideClass(player)}`} ref={totalRef}>
-            <strong>
-              <CountUp value={total} fromZero start={totalSeen} />
-            </strong>
-            <span>of 1,000 Match Points</span>
-          </p>
-        </div>
-        <SegmentedToggle<Side>
-          id="player-pill"
-          options={[
-            { value: 'You', label: 'You' },
-            { value: 'Opponent', label: 'Saksham' },
-          ]}
-          active={player}
-          onChange={setPlayer}
-        />
-      </div>
-      <PointsBar player={player} kind="Steps" />
-      <PointsBar player={player} kind="Spread" />
-      <Button kind="Text" label="How points work ›" />
-    </section>
   );
 }
 

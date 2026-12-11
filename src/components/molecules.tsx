@@ -102,13 +102,19 @@ export function Button({
   kind = 'Primary',
   label,
   onClick,
+  disabled,
 }: {
   kind?: 'Primary' | 'Pill primary' | 'Pill ghost' | 'Pill dark' | 'Text';
   label: string;
   onClick?: () => void;
+  disabled?: boolean;
 }) {
   return (
-    <Pressable className={`button button-${kind.toLowerCase().replace(' ', '-')}`} onClick={onClick}>
+    <Pressable
+      className={`button button-${kind.toLowerCase().replace(' ', '-')}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
       {label}
     </Pressable>
   );
@@ -183,14 +189,14 @@ function Torty() {
   );
 }
 
-export function TortyTip(_props: { type?: 'Bubble' }) {
+export function TortyTip({ onClose }: { type?: 'Bubble'; onClose?: () => void }) {
   return (
     <div className="torty-tip">
       <Torty />
       <div className="torty-bubble">
         <p className="torty-title">Keep your lead safe</p>
         <p className="torty-body">Walk 1,240 more steps to stay ahead.</p>
-        <Pressable className="torty-close" aria-label="Close tip">
+        <Pressable className="torty-close" aria-label="Close tip" onClick={onClose}>
           <img src="/assets/icons/tip-close.svg" width={18} height={18} alt="" />
         </Pressable>
       </div>

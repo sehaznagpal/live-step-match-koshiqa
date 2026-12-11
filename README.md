@@ -49,8 +49,8 @@ Names and props follow the Figma components.
 | `components/atoms.tsx` | StatusBar, IconButton, ShoeIcon, CountBadge, LeadBar (Hallway), StatChip, SyncLabel, VSBadge, TimePill, Glyph |
 | `components/molecules.tsx` | Avatar (Crown, Boosted), Button, Note, SwipeHint, TortyTip (Bubble), ScoreBlock, GapCard, TopBar |
 | `components/arena.tsx` | Arena (3 tones, all 8 states), ArenaCollapsed |
-| `components/shoe.tsx` | ShoeButton (Raised, all 5 states), BottomBar, ShoeRow, SlotOption, Tabs, SheetHeader, ShoeSheet (all 6 states) |
-| `components/analytics.tsx` | PointsBar, ScoreBreakdown, PointsOverview, HourRow, Legend, SegmentedToggle |
+| `components/shoe.tsx` | ShoeButton (Raised, all 5 states), BottomBar, ShoeRow, SlotOption, Tabs, SheetHeader, ShoeSheet (all 6 states), ShoesCard (V1 "2x Shoes card" in v2 style) |
+| `components/analytics.tsx` | PointsOverview, HourRow, Legend, SegmentedToggle |
 
 `Pressable` (the 96% tap), `CountUp` and `FadeUp` are helpers with no Figma counterpart.
 
@@ -59,11 +59,13 @@ Names and props follow the Figma components.
 | Screen or state | How to get there | Code |
 | --- | --- | --- |
 | Live (home), you lead 794 vs 647 | Load, or Reset | `LiveScreen`, `Arena state="Leading"` |
-| Scrolled: collapsed bar, Score breakdown, Hour by hour | Scroll, or tap the swipe hint or the peek | `ArenaCollapsed` in `LiveScreen` |
+| Scrolled: collapsed bar, Hour by hour, 2× Shoes | Scroll, or tap the swipe hint or the peek | `ArenaCollapsed` in `LiveScreen` |
+| 2× Shoes card: You / Saksham | Toggle in the card | `ShoesCard` |
+| Slot picker from the card | Activate on Shoe 1 | `LiveScreen` |
+| Torty tip dismissed | Its ✕; Reset brings it back | `LiveScreen` |
 | Refresh: Saksham syncs (647 → 668) | Refresh button, once per run | `LiveScreen`, `data.ts` |
 | Arena tone: Light / Medium / Dark, with any colour pair | Control bar | `Arena tone`, `ArenaCollapsed tone`, tone tokens in `theme.css` |
 | Back to the top | Tap the collapsed bar | `LiveScreen` |
-| Breakdown: You / Saksham | Toggle in Score breakdown | `ScoreBreakdown` |
 | Chart toggle: Steps / Spread | Toggle in Hour by hour | `PointsOverview` |
 | Hourly breakdown open / closed | Show / Hide | `PointsOverview` |
 | Shoe sheet, ready | Tap the Shoe button | `ShoeSheet state="You · Ready"` |
@@ -85,5 +87,5 @@ The sheet closes with ✕, a tap outside it, or a drag down.
 - **Spread chart:** Figma has only one day chart, so the Spread toggle switches but the drawing stays the same.
 - **Next slot:** Activate goes to the boosted screen for either slot. The Scheduled state exists in the components but is not part of this flow.
 - **Sheet shadow:** there is no dark backdrop, so the sheet has a soft top shadow to separate it from the screen.
-- **Inert controls:** back, help, chat, rewards, the tip's ✕ and the "How … work" links press down but do nothing.
+- **Inert controls:** back, help, chat, rewards and the "How 2× Shoes work" link press down but do nothing.
 - **Static values:** timers do not tick, and the Hour by hour chart and table do not change on Refresh.

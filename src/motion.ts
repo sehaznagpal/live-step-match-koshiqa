@@ -99,6 +99,9 @@ export const torty = {
   blink: { duration: 0.18, pause: 4.3 },
 };
 
+/** Closing the Torty tip: it fades and slides out while its space closes up. */
+export const tipDismiss = { duration: 0.25, slide: 24, ease: ease.inOut };
+
 /** Refresh: the icon spins, numbers shimmer, then the new data arrives. */
 export const refresh = {
   spin: { duration: 0.5, ease: ease.inOut },

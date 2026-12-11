@@ -20,14 +20,6 @@ export function useFillInView<T extends Element>() {
   return [ref, inView] as const;
 }
 
-/** True once the element has been on screen at all, including the peek on load. */
-export function useSeen<T extends Element>() {
-  const ref = useRef<T>(null);
-  const root = useContext(ScrollRootContext);
-  const seen = useInView(ref, { root, once: true });
-  return [ref, seen] as const;
-}
-
 /** Any tappable element. Presses down to 96%. */
 export function Pressable({ type = 'button', ...props }: HTMLMotionProps<'button'>) {
   return <motion.button type={type} {...tap} {...props} />;

@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, useMotionValueEvent, useReducedMotion, useScroll, useTransform, motion } from 'framer-motion';
-import { collapse, refresh as refreshMotion } from '../motion';
+import { collapse, refresh as refreshMotion, tipDismiss } from '../motion';
 import { SyncContext } from '../components/animated';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { Arena, ArenaCollapsed, type ArenaTone } from '../components/arena';
 import { SwipeHint, TortyTip } from '../components/molecules';
-import { BottomBar, ShoeSheet, type ShoeSheetState } from '../components/shoe';
-import { PointsOverview, ScoreBreakdown } from '../components/analytics';
+import { BottomBar, ShoeSheet, ShoesCard, type ShoeSheetState } from '../components/shoe';
+import { PointsOverview } from '../components/analytics';
 import { Takeover } from './Takeover';
 
 const COLLAPSED_HEIGHT = 118;
@@ -18,6 +18,8 @@ export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick'>('closed');
   const [tab, setTab] = useState<Side>('You');
   const [collapsed, setCollapsed] = useState(false);
+  // Stays closed until Reset remounts the screen.
+  const [tipShown, setTipShown] = useState(true);
   const [spins, setSpins] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [synced, setSynced] = useState(false);
@@ -52,8 +54,8 @@ export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
 
   const scrollToStats = () => {
     const el = scroller.current;
-    const stats = el?.querySelector<HTMLElement>('.score-breakdown');
-    // 132px is where Score breakdown sits under the collapsed bar in Figma.
+    const stats = el?.querySelector<HTMLElement>('.points-overview');
+    // 132px leaves the first section just under the collapsed bar.
     if (el && stats) el.scrollTo({ top: stats.offsetTop - 132, behavior: 'smooth' });
   };
   const scrollToTop = () => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -67,6 +69,12 @@ export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
     setSheet('open');
   };
   const closeSheet = () => setSheet('closed');
+  const openSlotPicker = () => {
+    setTab('You');
+    setSheet('pick');
+  };
+  // One source for the bottom bar's Shoe button and the 2× Shoes card.
+  const shoeState = boosted ? 'Live' : 'Ready';
 
   let sheetState: ShoeSheetState = boosted ? 'You · Live' : 'You · Ready';
   if (sheet === 'pick') sheetState = 'You · Pick slot';
@@ -79,7 +87,24 @@ export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
         <div className="scroller" ref={scroller}>
           <Arena tone={tone} state={boosted ? 'You boosted' : 'Leading'} onRefresh={refresh} spins={spins} />
           <div className="below-arena">
-            <TortyTip />
+            <AnimatePresence initial={false}>
+              {tipShown && (
+                <motion.div
+                  className="tip-slot"
+                  exit={{
+                    opacity: 0,
+                    x: tipDismiss.slide,
+                    height: 0,
+                    // Takes the column gap with it, so nothing jumps at the end.
+                    marginBottom: -16,
+                    overflow: 'hidden',
+                  }}
+                  transition={tipDismiss}
+                >
+                  <TortyTip onClose={() => setTipShown(false)} />
+                </motion.div>
+              )}
+            </AnimatePresence>
             <SwipeHint onClick={scrollToStats} />
             <div className="analytics">
               <div
@@ -88,9 +113,9 @@ export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
                   if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
                 }}
               >
-                <ScoreBreakdown />
+                <PointsOverview />
               </div>
-              <PointsOverview />
+              <ShoesCard shoeState={shoeState} onActivate={openSlotPicker} />
             </div>
           </div>
         </div>
@@ -108,7 +133,7 @@ export function LiveScreen({ tone = 'Light' }: { tone?: ArenaTone }) {
           <ArenaCollapsed tone={tone} shown={collapsed} onClick={scrollToTop} />
         </motion.div>
 
-        <BottomBar shoeState={boosted ? 'Live' : 'Ready'} onShoe={openSheet} />
+        <BottomBar shoeState={shoeState} onShoe={openSheet} />
 
         {/* Catches taps outside the sheet. Transparent: no dark backdrop. */}
         {sheet !== 'closed' && <div className="sheet-outside" onClick={closeSheet} />}

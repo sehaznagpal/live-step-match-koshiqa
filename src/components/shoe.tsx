@@ -4,6 +4,7 @@ import { liveFire, sheet, toggle } from '../motion';
 import { opponent } from '../data';
 import { FadeUp, SyncContext } from './animated';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeOwner, type Side } from './atoms';
+import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
 
 export type ShoeButtonState = 'Ready' | 'Recommended' | 'Scheduled' | 'Live' | 'Used up';
@@ -412,5 +413,84 @@ export function ShoeSheet({
         <Button kind="Text" label="How 2× Shoes work" />
       </Item>
     </motion.div>
+  );
+}
+
+type Tile = {
+  title: string;
+  body: string;
+  owner: ShoeOwner;
+  live?: boolean;
+  action?: 'Activate' | 'Locked';
+};
+
+const locked: Tile = { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', owner: 'Locked', action: 'Locked' };
+
+// Your tiles for each state of the bottom bar's Shoe button.
+const yourTiles: Record<'Ready' | 'Live' | 'Used up', Tile[]> = {
+  Ready: [
+    { title: 'Shoe 1', body: 'Doubles every step you take for 30 minutes.', owner: 'You', action: 'Activate' },
+    locked,
+  ],
+  Live: [{ title: 'Shoe 1', body: 'LIVE · 18m left', owner: 'You', live: true }, locked],
+  'Used up': [
+    { title: 'Shoe 1', body: shoeRows.Used.body, owner: 'Locked' },
+    { title: 'Shoe 2', body: shoeRows.Missed.body, owner: 'Locked' },
+  ],
+};
+
+const theirTiles: Tile[] = [
+  { title: 'Shoe 1', body: shoeRows['Opponent used'].body, owner: 'Opponent' },
+  { title: 'Shoe 2', body: shoeRows['Opponent idle'].body, owner: 'Opponent' },
+];
+
+function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate?: () => void }) {
+  const kind = tile.live ? 'live' : tile.owner.toLowerCase();
+  return (
+    <div className={`shoe-tile tile-${kind}`}>
+      <ShoeIcon owner={tile.owner} size={56} />
+      <p className="shoe-tile-title">{tile.title}</p>
+      <p className="shoe-tile-body">{tile.body}</p>
+      {tile.live && (
+        <span className="shoe-tile-progress">
+          <span />
+        </span>
+      )}
+      {tile.action === 'Activate' && <Button kind="Pill primary" label="Activate" onClick={onActivate} />}
+      {tile.action === 'Locked' && <Button kind="Pill ghost" label="Locked" disabled />}
+    </div>
+  );
+}
+
+/** "2× Shoes" section: both Shoes for you, or Saksham's, read-only. */
+export function ShoesCard({
+  shoeState = 'Ready',
+  onActivate,
+}: {
+  shoeState?: 'Ready' | 'Live' | 'Used up';
+  onActivate?: () => void;
+}) {
+  const [side, setSide] = useState<Side>('You');
+  const tiles = side === 'You' ? yourTiles[shoeState] : theirTiles;
+  return (
+    <section className="shoes-card">
+      <div className="shoes-header">
+        <h3>2× Shoes</h3>
+        <SegmentedToggle<Side>
+          id="shoes-pill"
+          options={[
+            { value: 'You', label: 'You' },
+            { value: 'Opponent', label: 'Saksham' },
+          ]}
+          active={side}
+          onChange={setSide}
+        />
+      </div>
+      <div className="shoe-tiles">
+        {tiles.map((tile) => (
+          <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} />
+        ))}
+      </div>
+    </section>
   );
 }
