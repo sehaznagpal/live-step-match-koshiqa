@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:fonts": "node scripts/check-fonts.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",

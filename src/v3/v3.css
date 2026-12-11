@@ -1,5 +1,24 @@
 /* v3 only. Everything is scoped to .version-switch or .v3, so v2 is untouched. */
 
+/* Headings and numbers that only v3 has. */
+.v3-summary-header > span:first-child,
+.v3-stat > .side-you,
+.v3-stat > .side-opp,
+.v3-points-head strong,
+.v3-shoe-pill > span {
+  font-family: var(--font-heading);
+}
+
+.v3-summary-header > span:first-child,
+.v3-shoe-pill > span {
+  line-height: 1.2;
+}
+
+.v3-stat > .side-you,
+.v3-stat > .side-opp {
+  line-height: 22px;
+}
+
 .version-switch {
   position: fixed;
   top: 12px;
@@ -24,10 +43,25 @@
   overflow: hidden;
 }
 
-.v3-hero-bg {
+/*
+ * The tint and the bars stop 40px above the hero's bottom edge. The curve already
+ * covers everything below 48px, so only white ever meets white at the seam.
+ */
+.v3-hero-bg,
+.v3-stage {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, var(--you-soft) 81%, var(--you-mid));
+  top: 0;
+  right: 0;
+  bottom: 40px;
+  left: 0;
+}
+
+.v3-stage {
+  overflow: hidden;
+}
+
+.v3-hero-bg {
+  background: linear-gradient(to bottom, var(--you-soft) 325px, var(--you-mid) 415px);
 }
 
 .v3-pinned {
@@ -43,7 +77,8 @@
 
 .v3-player {
   position: absolute;
-  bottom: 0;
+  /* Cancels the stage's inset, so bars keep their Figma heights. */
+  bottom: -40px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -157,10 +192,13 @@
   z-index: 2;
 }
 
-/* Above the bars, so each one rises out from under it. */
+/*
+ * Above the bars, so each one rises out from under it. Its lowest point is 48px
+ * above the hero's bottom edge; the page behind it below that is the same white.
+ */
 .v3-curve {
   position: absolute;
-  bottom: -11px;
+  bottom: 16px;
   left: 0;
   z-index: 2;
   pointer-events: none;

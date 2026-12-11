@@ -172,8 +172,11 @@ export function Hero({
       <StatusBar />
       <TopBar onRefresh={onRefresh} spins={spins} />
 
-      <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={onOpen} />
-      <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={onOpen} />
+      {/* Ends above the hero's edge, so nothing coloured meets it. */}
+      <div className="v3-stage">
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={onOpen} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={onOpen} />
+      </div>
       <Crown side={leader} points={leader === 'You' ? data.you.points : data.opp.points} />
 
       {/* Stays centred between the two avatars as the bars move. */}
@@ -192,8 +195,9 @@ export function Hero({
         </motion.div>
       </motion.div>
 
-      <svg className="v3-curve" viewBox="0 0 393 56" width="393" height="56" aria-hidden>
-        <path d="M0 4 C120 34 273 34 393 4 L393 56 L0 56 Z" fill="var(--bg-card)" />
+      {/* Static: the bars grow up from behind it. */}
+      <svg className="v3-curve" viewBox="0 0 393 80" width="100%" height="80" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 0 C 110 64 283 64 393 0 L393 80 L0 80 Z" fill="var(--bg-card)" />
       </svg>
     </section>
   );

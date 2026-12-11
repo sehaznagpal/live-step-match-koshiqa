@@ -79,7 +79,9 @@ The sheet closes with ✕, a tap outside it, or a drag down.
 
 ## Fonts and motion
 
-- **Fonts:** numbers and hero values use Excon (loaded from Fontshare), at semibold at most. Titles, labels and all other text uses the system Helvetica Neue, falling back to Helvetica and Arial. No font files are bundled.
+- **Fonts:** headings, numbers and scores use Excon (`--font-heading`, the variable file from Fontshare). All other text uses Helvetica Neue (`--font-body`), falling back to Helvetica and Arial.
+- **Helvetica Neue is not self-hosted:** there is no licensed font file in the repo, so it comes from the visitor's system. Devices without it (most Windows and Android) show Helvetica or Arial.
+- **Font check:** `npm run check:fonts` opens every screen and state of both versions in headless Chrome and fails if any text asks for, or is drawn in, another face.
 - **Reduced motion:** with `prefers-reduced-motion`, numbers show their final values, the flames are still and nothing loops.
 
 ## Notes on the prototype

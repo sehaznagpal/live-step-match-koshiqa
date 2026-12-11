@@ -39,14 +39,49 @@ svg {
 
 /* ---------- Type: Figma text styles ---------- */
 
-/* Excon: numbers and big hero values only. Everything else is Helvetica Neue. */
+/* Excon: headings, numbers and scores. Everything else inherits Helvetica Neue. */
+.top-bar h1,
+.overview-header h3,
+.shoes-header h3,
+.sheet-title h2,
+.takeover-title,
 .score-points,
+.stat-chip,
 .compact-player,
 .gap-text strong .count,
 .gap-pill,
 .count-badge,
-.hour-row > span:last-child {
+.hour-row > span:not(:first-child),
+.shoe-button-label,
+.tab-count {
   font-family: var(--font-heading);
+}
+
+/* Excon sits taller than Helvetica Neue. These keep each line the height it had. */
+.top-bar h1 {
+  line-height: 23px;
+}
+
+.overview-header h3,
+.shoes-header h3 {
+  line-height: 22px;
+}
+
+.sheet-title h2 {
+  line-height: 29px;
+}
+
+.takeover-title {
+  line-height: 63px;
+}
+
+.stat-chip {
+  line-height: 15px;
+}
+
+.shoe-button-label,
+.tab-count {
+  line-height: 13px;
 }
 
 /* Heading/Display */
@@ -68,7 +103,6 @@ svg {
 .shoes-header h3 {
   font-size: 18px;
   font-weight: 700;
-  line-height: normal;
   color: var(--text-primary);
 }
 
