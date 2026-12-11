@@ -334,6 +334,26 @@
 
 /* ---------- Bottom bar, Torty ---------- */
 
+/*
+ * Softens whatever scrolls under the bar. 116px reaches 24px above the bar's top
+ * edge. The mask fades the blur in too, so it has no hard line of its own.
+ */
+.v3-nav-fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: 116px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-card) 85%, transparent));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  /* Full strength by the bar's top edge, 24px down. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24px);
+  mask-image: linear-gradient(to bottom, transparent, #000 24px);
+  pointer-events: none;
+}
+
 .v3-torty {
   position: absolute;
   top: 11px;

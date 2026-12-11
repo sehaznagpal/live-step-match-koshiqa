@@ -120,6 +120,8 @@ export function LiveScreenV3() {
             <CollapsedV3 data={data} shown={collapsed} onClick={scrollToTop} />
           </motion.div>
 
+          {/* Outside the scroller, so it stays put while content moves under it. */}
+          <div className="v3-nav-fade" aria-hidden />
           <BottomBarV3 shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
           <TortyBubble open={tip.open} />
 
