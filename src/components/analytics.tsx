@@ -68,67 +68,98 @@ const hours: [HourRowState, string, string, string, string][] = [
 
 // One square per hour: _ not played, o opponent won, y you won, ? not synced.
 const strip = '______ooooooyy???_______';
-const squareX = [
-  4, 15.6, 27.3, 38.9, 50.5, 62.1, 73.8, 85.4, 97, 108.6, 120.3, 131.9, 143.5, 155.1, 166.8, 178.4, 190, 201.6,
-  213.3, 224.9, 236.5, 248.1, 259.8, 271.4,
-];
 
-/** Lines and hour strip, same geometry as the Figma "Day chart". */
+// The chart is drawn on a 361 × 160 board, the page width inside the margins,
+// and scales as a whole. Positions across it are hours of the day.
+const W = 361;
+const H = 160;
+const hourX = (hour: number) => (hour / 24) * W;
+/** 24 squares edge to edge, keeping Figma's gap-to-square ratio. */
+const GAP_RATIO = 0.44;
+const SQUARE = W / (24 + 23 * GAP_RATIO);
+const SQUARE_STEP = SQUARE * (1 + GAP_RATIO);
+
+type Point = [hour: number, y: number];
+const yourSteps: Point[] = [
+  [0, 118], [6, 118], [7, 114.7], [8, 104.7], [9, 97.2], [10, 92.2], [11, 88.1],
+  [12, 79], [13, 65.7], [14, 48.2], [15, 35.8], [16, 20], [16.43, 11.4],
+];
+const theirSteps: Point[] = [
+  [0, 118], [6, 118], [7, 113.8], [8, 102.2], [9, 93.1], [10, 85.6], [11, 75.6],
+  [12, 64.8], [13, 56.5], [14, 41.6], [14.43, 29.5],
+];
+const line = (points: Point[]) =>
+  points.map(([hour, y], i) => `${i ? 'L' : 'M'}${hourX(hour).toFixed(1)} ${y}`).join('');
+
+const now = { x: hourX(16.43), y: 11.4 };
+const synced = { x: hourX(14.43), y: 29.5 };
+
+/** Places an HTML label on the board, so it keeps its type size at any width. */
+const at = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
+
+/** Lines and hour strip, after the Figma "Day chart". */
 function DayChart() {
   return (
     <div className="day-chart">
-      <svg viewBox="0 0 311 150" width="311" height="150" fill="none" role="img" aria-label="Steps through the day">
-        <rect x="193.63" y="4" width="87.37" height="114" fill="var(--bg-sunken)" />
-        <path d="M4 76.46H281M4 34.92H281" stroke="var(--border-subtle)" strokeDasharray="3 4" />
-        <path d="M4 118H281" stroke="var(--border-subtle)" strokeWidth="1.5" />
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        preserveAspectRatio="xMidYMid meet"
+        fill="none"
+        role="img"
+        aria-label="Steps through the day"
+      >
+        <rect x={now.x} y="4" width={W - now.x} height="114" fill="var(--bg-sunken)" />
+        <path d={`M0 76.46H${W}M0 34.92H${W}`} stroke="var(--border-subtle)" strokeDasharray="3 4" />
+        <path d={`M0 118H${W}`} stroke="var(--border-subtle)" strokeWidth="1.5" />
         <g strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path
-            d="M4 118H73.3L84.8 113.8L96.3 102.2L107.9 93.1L119.4 85.6L131 75.6L142.5 64.8L154 56.5L165.6 41.6L170.5 29.5"
-            stroke="var(--opp)"
-          />
-          <path
-            d="M4 118H73.3L84.8 114.7L96.3 104.7L107.9 97.2L119.4 92.2L131 88.1L142.5 79L154 65.7L165.6 48.2L177.1 35.8L188.7 20L193.6 11.4"
-            stroke="var(--you)"
-          />
+          <path d={line(theirSteps)} stroke="var(--opp)" />
+          <path d={line(yourSteps)} stroke="var(--you)" />
         </g>
-        <circle cx="170.55" cy="29.52" r="4.5" fill="var(--bg-card)" stroke="var(--opp)" strokeWidth="2.5" />
-        <circle cx="193.63" cy="11.4" r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
-        <path d="M193.63 4V118" stroke="var(--text-primary)" strokeWidth="1.2" strokeDasharray="3 3" />
-        {squareX.map((x, i) => {
-          const kind = strip[i] ?? '_';
-          return kind === '?' ? (
+        <circle cx={synced.x} cy={synced.y} r="4.5" fill="var(--bg-card)" stroke="var(--opp)" strokeWidth="2.5" />
+        <circle cx={now.x} cy={now.y} r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
+        <path d={`M${now.x} 4V118`} stroke="var(--text-primary)" strokeWidth="1.2" strokeDasharray="3 3" />
+        {Array.from(strip, (kind, i) =>
+          kind === '?' ? (
             <rect
-              key={x}
-              x={x + 0.5}
+              key={i}
+              x={i * SQUARE_STEP + 0.5}
               y="128.5"
-              width="8.6"
-              height="9"
+              width={SQUARE - 1}
+              height={SQUARE - 1}
               rx="2.5"
               stroke="var(--text-muted)"
               strokeDasharray="2.5 2"
             />
           ) : (
             <rect
-              key={x}
-              x={x}
+              key={i}
+              x={i * SQUARE_STEP}
               y="128"
-              width="9.6"
-              height="10"
+              width={SQUARE}
+              height={SQUARE}
               rx="2.5"
               fill={kind === 'o' ? 'var(--opp)' : kind === 'y' ? 'var(--you)' : 'var(--bg-sunken)'}
             />
-          );
-        })}
+          ),
+        )}
       </svg>
-      <span className="chart-label" style={{ left: 285, top: 69.5 }}>5k</span>
-      <span className="chart-label" style={{ left: 285, top: 28 }}>10k</span>
+      <span className="chart-label label-end label-above" style={at(W, 76.46)}>5k</span>
+      <span className="chart-label label-end label-above" style={at(W, 34.92)}>10k</span>
       {['12a', '6a', '12p', '6p', '12a'].map((label, i) => (
-        <span key={i} className="chart-label" style={{ left: [0, 67.25, 134, 205.25, 264][i], top: 142 }}>
+        <span
+          key={i}
+          className={`chart-label${i === 0 ? '' : i === 4 ? ' label-end' : ' label-middle'}`}
+          style={at(hourX(i * 6), 142)}
+        >
           {label}
         </span>
       ))}
-      <span className="chart-label chart-synced" style={{ left: 111.5, top: 23.5 }}>synced 2:26</span>
-      <span className="chart-label chart-now" style={{ left: 182.6, top: -2 }}>Now</span>
+      <span className="chart-label chart-synced label-end label-centred" style={at(synced.x - 9, synced.y)}>
+        synced 2:26
+      </span>
+      <span className="chart-label chart-now label-middle" style={at(now.x, -7)}>Now</span>
+      <span className="chart-label label-middle label-centred" style={at((now.x + W) / 2, 55)}>7h left</span>
     </div>
   );
 }
