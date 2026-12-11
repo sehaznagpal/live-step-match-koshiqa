@@ -40,19 +40,20 @@
   position: relative;
   width: 393px;
   height: 470px;
+  margin-bottom: -2px;
   overflow: hidden;
 }
 
 /*
- * The tint and the bars stop 40px above the hero's bottom edge. The curve already
- * covers everything below 48px, so only white ever meets white at the seam.
+ * The tint and the bars stop 12px above the hero's bottom edge. The curve already
+ * covers everything below 18px, so only white ever meets white at the seam.
  */
 .v3-hero-bg,
 .v3-stage {
   position: absolute;
   top: 0;
   right: 0;
-  bottom: 40px;
+  bottom: 12px;
   left: 0;
 }
 
@@ -61,7 +62,7 @@
 }
 
 .v3-hero-bg {
-  background: linear-gradient(to bottom, var(--you-soft) 325px, var(--you-mid) 415px);
+  background: linear-gradient(to bottom, var(--you-soft) 381px, var(--you-mid) 470px);
 }
 
 .v3-pinned {
@@ -78,7 +79,7 @@
 .v3-player {
   position: absolute;
   /* Cancels the stage's inset, so bars keep their Figma heights. */
-  bottom: -40px;
+  bottom: -12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -192,13 +193,10 @@
   z-index: 2;
 }
 
-/*
- * Above the bars, so each one rises out from under it. Its lowest point is 48px
- * above the hero's bottom edge; the page behind it below that is the same white.
- */
+/* Above the bars, so each one rises out from under it. Placed as in Figma. */
 .v3-curve {
   position: absolute;
-  bottom: 16px;
+  bottom: -11px;
   left: 0;
   z-index: 2;
   pointer-events: none;
@@ -211,7 +209,7 @@
   flex-direction: column;
   gap: 18px;
   width: 393px;
-  padding: 6px 16px 16px;
+  padding: 8px 16px 16px;
 }
 
 .v3-lead {
