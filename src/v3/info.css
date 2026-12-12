@@ -415,3 +415,12 @@
   font-size: 18px;
   line-height: 22px;
 }
+
+/* Booster Card sheet. 4px on top of the sheet's own 16px gap makes 20px. */
+.v3-reward-rows {
+  align-self: stretch;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: left;
+}

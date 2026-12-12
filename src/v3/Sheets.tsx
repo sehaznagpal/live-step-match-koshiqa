@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { sheet } from '../motion';
 import { IconButton } from '../components/atoms';
+import { RewardRows } from './InfoSheets';
 
 function Sheet({ label, title, onClose, children }: { label: string; title: string; onClose: () => void; children: ReactNode }) {
   return (
@@ -38,6 +39,7 @@ export function RewardSheet({ onClose }: { onClose: () => void }) {
     <Sheet label="Booster Card" title="Booster Card" onClose={onClose}>
       <img className="v3-reward-art" src="/assets/v3/booster-card.png" width={249} height={240} alt="Booster Card" />
       <p className="v3-reward-text">You're playing for a Booster Card.</p>
+      <RewardRows />
     </Sheet>
   );
 }

@@ -65,6 +65,29 @@ function Rule({ icon, tone, title, children }: { icon: ReactNode; tone?: 'flame'
   );
 }
 
+// ---------- Booster Card ----------
+
+/** The two rows under the card. They arrive like the info sheets' content. */
+export function RewardRows() {
+  const still = useReducedMotion() ?? false;
+  return (
+    <Still.Provider value={still}>
+      <div className="info-rules v3-reward-rows">
+        <Block order={0}>
+          <Rule icon={<Icon name="steps" />} title="Doubles your best day">
+            Your highest-step day this week counts twice.
+          </Rule>
+        </Block>
+        <Block order={1}>
+          <Rule icon={<Glyph icon="Gift" />} title="Earned by winning">
+            Win this Community match to get it. One Community match a week.
+          </Rule>
+        </Block>
+      </div>
+    </Still.Provider>
+  );
+}
+
 // ---------- Your steps ----------
 
 function Term({ order, className = '', icon, value, caption }: { order: number; className?: string; icon: ReactNode; value: ReactNode; caption: string }) {
