@@ -11,7 +11,8 @@ import { CollapsedV3 } from './Collapsed';
 import { LeadAndPrize, MatchSummary } from './Content';
 import { nextSnapshot, snapshots } from './data';
 import { Hero } from './Hero';
-import { PointsSheet, RewardSheet } from './Sheets';
+import { InfoSheet, type InfoSheetKind } from './InfoSheets';
+import { RewardSheet } from './Sheets';
 import { BottomBarV3, TortyBubble, useTortyTip } from './Torty';
 
 const HERO_HEIGHT = 470;
@@ -21,7 +22,7 @@ export function LiveScreenV3() {
   const scroller = useRef<HTMLDivElement>(null);
   const [boosted, setBoosted] = useState(false);
   const [takingOver, setTakingOver] = useState(false);
-  const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'points' | 'reward'>('closed');
+  const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
   const [tab, setTab] = useState<Side>('You');
   const [collapsed, setCollapsed] = useState(false);
   const [spins, setSpins] = useState(0);
@@ -76,7 +77,7 @@ export function LiveScreenV3() {
     setTab('You');
     setSheet('pick');
   };
-  const openPoints = () => setSheet('points');
+  const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' ? sheet : null;
   const close = () => setSheet('closed');
   const shoeState = boosted ? 'Live' : 'Ready';
 
@@ -89,10 +90,10 @@ export function LiveScreenV3() {
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero data={data} onRefresh={refresh} spins={spins} onOpen={openPoints} />
+            <Hero data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
               <LeadAndPrize data={data} onPrize={() => setSheet('reward')} />
-              <MatchSummary data={data} onOpen={openPoints} />
+              <MatchSummary data={data} onOpen={setSheet} />
               <SwipeHint onClick={scrollToStats} />
             </div>
             <div className="v3-analytics">
@@ -125,7 +126,7 @@ export function LiveScreenV3() {
           <BottomBarV3 shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
           <TortyBubble open={tip.open} />
 
-          {sheet !== 'closed' && <div className="sheet-outside" onClick={close} />}
+          {sheet !== 'closed' && !infoKind && <div className="sheet-outside" onClick={close} />}
           <AnimatePresence>
             {shoeOpen && (
               <ShoeSheet
@@ -145,7 +146,7 @@ export function LiveScreenV3() {
                 }}
               />
             )}
-            {sheet === 'points' && <PointsSheet key="points" data={data} onClose={close} />}
+            {infoKind && <InfoSheet key={infoKind} kind={infoKind} you={data.you} opp={data.opp} onClose={close} />}
             {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
           </AnimatePresence>
 

@@ -96,5 +96,5 @@ The sheet closes with ✕, a tap outside it, or a drag down.
 
 The control at the top left switches between **v2 · Previous** and **v3 · Latest** (default). The choice is remembered, and `?v=2` or `?v=3` also works.
 
-v3 lives in `src/v3/` and imports v2 components wherever nothing changed: new hero with player bars, lead pill, Match summary, Torty in the bottom bar, points and Booster Card sheets, and its own motion tokens in the v3 block of `src/motion.ts`. Each Refresh tap moves to new numbers; the second one changes the lead.
+v3 lives in `src/v3/` and imports v2 components wherever nothing changed: new hero with player bars, lead pill, Match summary, Torty in the bottom bar, info sheets (your steps, Match Points, Spread Score and Saksham's points, in `InfoSheets.tsx`), the Booster Card sheet, and its own motion tokens in the v3 block of `src/motion.ts`. Each Refresh tap moves to new numbers; the second one changes the lead.
 

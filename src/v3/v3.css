@@ -4,7 +4,6 @@
 .v3-summary-header > span:first-child,
 .v3-stat > .side-you,
 .v3-stat > .side-opp,
-.v3-points-head strong,
 .v3-shoe-pill > span {
   font-family: var(--font-heading);
 }
@@ -308,6 +307,15 @@
   text-align: right;
 }
 
+/* A value that opens a sheet. */
+.v3-value {
+  height: 28px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .v3-stat-label {
   display: flex;
   align-items: center;
@@ -453,77 +461,6 @@
 }
 
 /* ---------- Sheets ---------- */
-
-.v3-points-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  align-self: stretch;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.v3-points-head strong {
-  color: var(--side-strong);
-}
-
-.v3-points-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-self: stretch;
-}
-
-.v3-points {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.v3-points-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.v3-points-value {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  margin-left: auto;
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.v3-points-value strong {
-  color: var(--side-strong);
-  font-family: var(--font-heading);
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.v3-points-track {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--bg-sunken);
-}
-
-.v3-points-track span {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--side-strong);
-}
-
-.v3-points-caption {
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-}
 
 .v3-reward-art {
   border-radius: 24px;

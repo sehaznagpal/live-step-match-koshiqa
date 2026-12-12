@@ -4,6 +4,7 @@ import { v3 } from '../motion';
 import { CountUp } from '../components/animated';
 import { Glyph } from '../components/atoms';
 import { leaderOf, type Snapshot } from './data';
+import { Press, type InfoSheetKind } from './InfoSheets';
 
 function Enter({ order, children, className }: { order: number; children: ReactNode; className?: string }) {
   const reduced = useReducedMotion();
@@ -59,40 +60,70 @@ export function LeadAndPrize({ data, onPrize }: { data: Snapshot; onPrize: () =>
   );
 }
 
-function StatRow({ icon, label, you, opp }: { icon: 'steps' | 'spread'; label: string; you: number; opp: number }) {
+type Open = (kind: InfoSheetKind) => void;
+
+function StatRow({
+  icon,
+  label,
+  you,
+  opp,
+  onYou,
+  onOpp,
+}: {
+  icon: 'steps' | 'spread';
+  label: string;
+  you: number;
+  opp: number;
+  onYou: () => void;
+  onOpp: () => void;
+}) {
   return (
     <span className="v3-stat">
       <span className="side-you">
-        <CountUp value={you} />
+        <Press className="v3-value" aria-label={`Your ${label}: ${you.toLocaleString('en-US')}`} onClick={onYou}>
+          <CountUp value={you} />
+        </Press>
       </span>
       <span className="v3-stat-label">
         <img src={`/assets/v3/${icon}.svg`} width={20} height={20} alt="" />
         {label}
       </span>
       <span className="side-opp">
-        <CountUp value={opp} />
+        <Press className="v3-value" aria-label={`Saksham's ${label}: ${opp.toLocaleString('en-US')}`} onClick={onOpp}>
+          <CountUp value={opp} />
+        </Press>
       </span>
     </span>
   );
 }
 
-export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: () => void }) {
-  const reduced = useReducedMotion();
+export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open }) {
   return (
     <Enter order={2}>
-      <motion.button
-        type="button"
-        className="v3-summary"
-        onClick={onOpen}
-        whileTap={reduced ? undefined : { scale: v3.press.scale }}
-      >
+      <div className="v3-summary">
         <span className="v3-summary-header">
           <span>Match summary</span>
-          <span className="v3-link">How points work</span>
+          <Press className="v3-link" onClick={() => onOpen('points')}>
+            How points work
+          </Press>
         </span>
-        <StatRow icon="steps" label="Steps" you={data.you.steps} opp={data.opp.steps} />
-        <StatRow icon="spread" label="Spread score" you={data.you.spread} opp={data.opp.spread} />
-      </motion.button>
+        <StatRow
+          icon="steps"
+          label="Steps"
+          you={data.you.steps}
+          opp={data.opp.steps}
+          onYou={() => onOpen('steps')}
+          onOpp={() => onOpen('opp')}
+        />
+        <StatRow
+          icon="spread"
+          label="Spread score"
+          you={data.you.spread}
+          opp={data.opp.spread}
+          onYou={() => onOpen('spread')}
+          onOpp={() => onOpen('opp')}
+        />
+      </div>
     </Enter>
   );
 }

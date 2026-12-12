@@ -13,7 +13,8 @@ const HEADINGS = [
   '.score-points', '.stat-chip', '.compact-player', '.gap-pill', '.gap-text strong', '.count-badge',
   '.hour-row > span:not(:first-child)', '.shoe-button-label', '.tab-count',
   '.v3-score', '.v3-lead-pill strong', '.v3-summary-header > span:first-child', '.v3-stat > .side-you',
-  '.v3-stat > .side-opp', '.v3-points-head strong', '.v3-points-value strong', '.v3-shoe-pill > span',
+  '.v3-stat > .side-opp', '.info-title h2', '.info-term strong', '.info-figure', '.info-part strong', '.info-total strong',
+  '.info-fraction b', '.info-formula strong', '.info-sum > b', '.info-total-pill strong', '.v3-shoe-pill > span',
 ].join(',');
 
 const server = await createServer({ server: { port: 0 }, logLevel: 'error' });
@@ -114,9 +115,20 @@ try {
       await press('[aria-label=Refresh]', 1500);
       await press('[aria-label=Refresh]', 2200);
       await check('v3 Lead changed');
-      await press('.v3-summary', 1400);
-      await check('v3 Points sheet');
-      await press('[aria-label=Close]', 700);
+      for (const [name, opener, expands] of [
+        ['Your steps', '[aria-label^="Your Steps"]', false],
+        ['Your Match Points', 'text=How points work', true],
+        ['Spread Score', '[aria-label^="Your Spread score"]', false],
+        ["Saksham's Match Points", '[aria-label^="Saksham\'s Steps"]', true],
+      ]) {
+        await press(opener, 1600);
+        await check(`v3 ${name} sheet`);
+        if (expands) {
+          await press('.info-toggle', 1600);
+          await check(`v3 ${name} calculation`);
+        }
+        await press('.info-done', 900);
+      }
       await press('text=Booster Card', 1200);
       await check('v3 Booster Card sheet');
     }

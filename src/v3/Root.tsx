@@ -3,6 +3,7 @@ import { App } from '../App';
 import { SegmentedToggle } from '../components/analytics';
 import { AppV3 } from './AppV3';
 import './v3.css';
+import './info.css';
 
 type Version = '2' | '3';
 const KEY = 'step-match:version';

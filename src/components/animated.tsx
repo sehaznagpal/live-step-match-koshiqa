@@ -17,12 +17,14 @@ export function CountUp({
   fromZero = false,
   start = true,
   delay = 0,
+  duration = countUp.duration,
 }: {
   value: number;
   format?: (n: number) => string;
   fromZero?: boolean;
   start?: boolean;
   delay?: number;
+  duration?: number;
 }) {
   const reduced = useReducedMotion();
   const { syncing } = useContext(SyncContext);
@@ -39,7 +41,7 @@ export function CountUp({
       return;
     }
     const controls = animate(number, value, {
-      duration: countUp.duration,
+      duration,
       ease: countUp.ease,
       delay: landed.current ? 0 : delay,
       onComplete: () => {

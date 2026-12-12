@@ -172,3 +172,25 @@ export const v3 = {
   /** Label under a live Shoe alternates. */
   shoeLabel: { every: 2.5, duration: 0.3, slide: 4, ease: ease.inOut },
 };
+
+/** v3 info sheets. Each step stays between 0.2 and 0.4 seconds. */
+export const info = {
+  spring: { type: 'spring' as const, stiffness: 320, damping: 34 },
+  scrim: { duration: 0.25, ease: ease.out },
+  scrimOpacity: 0.45,
+  closeOffset: 100,
+  closeVelocity: 500,
+  press: 0.95,
+  pressTiming: { duration: 0.12, ease: ease.out },
+  /** Blocks arrive top to bottom. */
+  content: { delay: 0.08, stagger: 0.05, distance: 8, duration: 0.28, ease: ease.out },
+  /** The steps sum lands left to right. */
+  sum: { delay: 0.12, stagger: 0.09, distance: 8, duration: 0.25, ease: ease.out },
+  count: { delay: 0.12, duration: 0.4 },
+  /** Bars start just after the numbers. */
+  bar: { delay: 0.22, duration: 0.4, ease: ease.out },
+  /** Calculation: the height change, then each formula in turn. */
+  expand: { duration: 0.3, ease: ease.inOut },
+  formula: { delay: 0.18, stagger: 0.14, duration: 0.25, ease: ease.out },
+  pop: { from: 0.85, spring: { type: 'spring' as const, stiffness: 420, damping: 20 } },
+};

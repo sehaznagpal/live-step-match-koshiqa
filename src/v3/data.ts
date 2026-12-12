@@ -11,13 +11,20 @@ export type Numbers = {
 
 export type Snapshot = { you: Numbers; opp: Numbers };
 
-const you: Numbers = { points: 794, steps: 11400, spread: 70, stepPoints: 599, spreadPoints: 195 };
-const youAhead: Numbers = { points: 846, steps: 12300, spread: 76, stepPoints: 634, spreadPoints: 212 };
-const oppAhead: Numbers = { points: 812, steps: 12450, spread: 74, stepPoints: 610, spreadPoints: 202 };
+/** Scoring rules the info sheets explain. */
+export const stepCap = 15000;
+export const spreadMax = 80;
+export const pointsMax = { steps: 700, spread: 300 };
+/** Steps the 2× Shoe added to yours. */
+export const shoeBonus = 2200;
+
+const you: Numbers = { points: 794, steps: 11400, spread: 70, stepPoints: 532, spreadPoints: 262 };
+const youAhead: Numbers = { points: 846, steps: 12190, spread: 74, stepPoints: 569, spreadPoints: 277 };
+const oppAhead: Numbers = { points: 812, steps: 12430, spread: 62, stepPoints: 580, spreadPoints: 232 };
 
 export const snapshots: Snapshot[] = [
-  { you, opp: { points: 647, steps: 9520, spread: 54, stepPoints: 497, spreadPoints: 150 } },
-  { you, opp: { points: 668, steps: 9860, spread: 56, stepPoints: 515, spreadPoints: 153 } },
+  { you, opp: { points: 647, steps: 9520, spread: 54, stepPoints: 444, spreadPoints: 203 } },
+  { you, opp: { points: 668, steps: 9820, spread: 56, stepPoints: 458, spreadPoints: 210 } },
   { you, opp: oppAhead },
   { you: youAhead, opp: oppAhead },
 ];

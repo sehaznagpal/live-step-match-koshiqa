@@ -1,0 +1,417 @@
+/* Info sheets, sized from Figma "Live · Info sheets (v3)". */
+
+.info-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: var(--surface-inverse);
+}
+
+.info-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 393px;
+  padding: 10px 20px 28px;
+  border-radius: 24px 24px 0 0;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 15px;
+  touch-action: none;
+  user-select: none;
+  transition: padding-bottom 0.3s;
+}
+
+.info-sheet-expanded {
+  padding-bottom: 12px;
+}
+
+/* Keeps the bottom edge covered while the spring overshoots. */
+.info-sheet::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 60px;
+  background: var(--bg-card);
+}
+
+.info-handle {
+  align-self: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+}
+
+.info-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.info-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.info-title h2 {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.info-sync {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.info-sync .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.info-done {
+  width: 100%;
+  height: 46px;
+  border-radius: 99px;
+  background: var(--surface-inverse);
+  color: var(--text-on-color);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Numbers and headings. */
+.info-title h2,
+.info-term strong,
+.info-figure,
+.info-part strong,
+.info-total strong,
+.info-fraction,
+.info-formula strong,
+.info-sum > b,
+.info-total-pill strong {
+  font-family: var(--font-heading);
+}
+
+.info-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+}
+
+.info-chip img,
+.info-chip .glyph {
+  width: 18px;
+  height: 18px;
+}
+
+.info-chip-flame,
+.info-bonus .info-chip {
+  background: var(--flame-soft);
+}
+
+.info-equation {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.info-term {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.info-term .info-chip {
+  width: 40px;
+  height: 40px;
+}
+
+.info-term .info-chip img {
+  width: 20px;
+  height: 20px;
+}
+
+.info-term strong,
+.info-operator {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.info-term strong {
+  color: var(--text-primary);
+}
+
+.info-bonus strong {
+  color: var(--flame-ink);
+}
+
+.info-counted strong {
+  color: var(--side);
+}
+
+.info-counted .info-chip {
+  background: var(--side-soft);
+}
+
+.info-operator {
+  padding-top: 46px;
+  color: var(--text-muted);
+}
+
+.info-meter,
+.info-part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-meter p,
+.info-part p {
+  display: flex;
+  align-items: center;
+  line-height: 16px;
+}
+
+.info-meter p {
+  justify-content: space-between;
+}
+
+.info-meter b,
+.info-part b {
+  font-size: 13px;
+}
+
+.info-figure {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.info-meter small,
+.info-part small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.info-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+}
+
+.info-track span {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--side);
+}
+
+.info-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-rule {
+  display: flex;
+  gap: 14px;
+}
+
+.info-rule > span:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-secondary);
+}
+
+.info-rule b {
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.info-total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.info-total strong {
+  color: var(--side);
+  font-size: 42px;
+  line-height: 51px;
+  letter-spacing: -0.01em;
+}
+
+.info-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-part p {
+  gap: 8px;
+}
+
+.info-part p img {
+  width: 16px;
+  height: 16px;
+}
+
+.info-part p b {
+  flex: 1;
+}
+
+.info-part strong {
+  color: var(--side);
+  font-size: 13px;
+}
+
+.info-part p > span {
+  color: var(--text-muted);
+}
+
+.info-toggle-row {
+  display: flex;
+  justify-content: center;
+}
+
+.info-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.info-toggle .glyph {
+  color: var(--text-secondary);
+}
+
+/* Cancels the column gap while there is nothing inside. */
+.info-calc-slot:empty {
+  margin-top: -24px;
+}
+
+.info-calc-clip {
+  overflow: hidden;
+}
+
+.info-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.info-formula {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.info-formula p {
+  white-space: pre;
+}
+
+.info-formula > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.info-fraction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.info-fraction b {
+  color: var(--text-primary);
+  line-height: 16px;
+}
+
+.info-fraction span {
+  align-self: stretch;
+  padding-top: 3px;
+  border-top: 1px solid var(--text-primary);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.info-formula i {
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+.info-formula strong {
+  color: var(--side);
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.info-sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.info-total-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--side-soft);
+  color: var(--side);
+  font-weight: 500;
+}
+
+.info-total-pill strong {
+  font-size: 18px;
+  line-height: 22px;
+}

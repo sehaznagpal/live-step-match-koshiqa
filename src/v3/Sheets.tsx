@@ -1,11 +1,8 @@
-// The two sheets v3 links to. They move and close like the Shoe sheet.
-import { useState, type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { barFill, sheet } from '../motion';
-import { SegmentedToggle } from '../components/analytics';
-import { CountUp } from '../components/animated';
-import { IconButton, ShoeIcon, Glyph, sideClass, type Side } from '../components/atoms';
-import type { Snapshot } from './data';
+// The Booster Card sheet. It moves and closes like the Shoe sheet.
+import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
+import { sheet } from '../motion';
+import { IconButton } from '../components/atoms';
 
 function Sheet({ label, title, onClose, children }: { label: string; title: string; onClose: () => void; children: ReactNode }) {
   return (
@@ -33,65 +30,6 @@ function Sheet({ label, title, onClose, children }: { label: string; title: stri
       </div>
       {children}
     </motion.div>
-  );
-}
-
-const max = { Steps: 700, Spread: 300 };
-
-function PointsBar({ side, kind, value }: { side: Side; kind: 'Steps' | 'Spread'; value: number }) {
-  const reduced = useReducedMotion();
-  const width = `${(value / max[kind]) * 100}%`;
-  const left = max[kind] - value;
-  return (
-    <div className="v3-points">
-      <p className="v3-points-top">
-        {kind === 'Steps' ? <ShoeIcon owner={side} size={18} /> : <Glyph icon="Clock" />}
-        <span>{kind === 'Steps' ? 'Step Points' : 'Spread Points'}</span>
-        <span className="v3-points-value">
-          <strong>
-            <CountUp value={value} fromZero />
-          </strong>
-          / {max[kind]}
-        </span>
-      </p>
-      <span className="v3-points-track">
-        <motion.span
-          key={side}
-          initial={{ width: reduced ? width : '0%' }}
-          animate={{ width }}
-          transition={reduced ? { duration: 0 } : barFill}
-        />
-      </span>
-      <p className="v3-points-caption">{kind === 'Steps' ? `+${left} at 15,000` : `+${left} still open`}</p>
-    </div>
-  );
-}
-
-/** Figma "v3 / Score breakdown". */
-export function PointsSheet({ data, onClose }: { data: Snapshot; onClose: () => void }) {
-  const [side, setSide] = useState<Side>('You');
-  const numbers = side === 'You' ? data.you : data.opp;
-  return (
-    <Sheet label="Points breakdown" title="Score breakdown" onClose={onClose}>
-      <div className={`v3-points-head ${sideClass(side)}`}>
-        <p>
-          <strong>{numbers.points}</strong> of 1,000 Match Points
-        </p>
-        <SegmentedToggle<Side>
-          id="v3-points-pill"
-          options={[
-            { value: 'You', label: 'You' },
-            { value: 'Opponent', label: 'Saksham' },
-          ]}
-          active={side}
-          onChange={setSide}
-        />
-      </div>
-      <div className={`v3-points-list ${sideClass(side)}`}>
-        <PointsBar side={side} kind="Steps" value={numbers.stepPoints} />
-        <PointsBar side={side} kind="Spread" value={numbers.spreadPoints} />
-      </div>
-    </Sheet>
   );
 }
 

@@ -156,7 +156,7 @@ export function Hero({
   data: Snapshot;
   onRefresh: () => void;
   spins: number;
-  onOpen: () => void;
+  onOpen: (side: Side) => void;
 }) {
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
@@ -174,8 +174,8 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={onOpen} />
-        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={onOpen} />
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} />
       </div>
       <Crown side={leader} points={leader === 'You' ? data.you.points : data.opp.points} />
 
