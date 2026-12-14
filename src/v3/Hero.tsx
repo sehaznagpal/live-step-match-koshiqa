@@ -5,7 +5,7 @@ import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
-import { AvatarFlames, BarHighlight, type LiveHighlight } from './LiveHighlight';
+import { BarFlames, BarHighlight, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle, type LeadGift, type LeadShape } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
@@ -50,7 +50,7 @@ function Player({
       </motion.div>
 
       <motion.div
-        className={`v3-avatar${hot === 'ring' ? ' has-flames' : ''}`}
+        className="v3-avatar"
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: v3.avatar.from }}
         animate={
           reduced
@@ -66,26 +66,28 @@ function Player({
         }}
       >
         <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
-        {hot === 'ring' && <AvatarFlames />}
       </motion.div>
 
-      <motion.button
-        type="button"
-        className="v3-bar"
-        aria-label={`${you ? 'Your' : "Saksham's"} ${points} points. Open the points breakdown`}
-        onClick={onOpen}
-        whileTap={reduced ? undefined : { scale: v3.press.scale }}
-        initial={{ height: reduced ? barHeight(points) : 0 }}
-        animate={{ height: barHeight(points) }}
-        transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
-      >
-        <span className="v3-face" />
-        {hot && hot !== 'ring' && <BarHighlight kind={hot} />}
-        <span className="v3-score">
-          <CountUp value={points} fromZero delay={delay} />
-        </span>
-        <span className="v3-unit">pts</span>
-      </motion.button>
+      <span className="v3-bar-wrap">
+        {hot === 'flames' && <BarFlames />}
+        <motion.button
+          type="button"
+          className="v3-bar"
+          aria-label={`${you ? 'Your' : "Saksham's"} ${points} points. Open the points breakdown`}
+          onClick={onOpen}
+          whileTap={reduced ? undefined : { scale: v3.press.scale }}
+          initial={{ height: reduced ? barHeight(points) : 0 }}
+          animate={{ height: barHeight(points) }}
+          transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
+        >
+          <span className="v3-face" />
+          {hot && hot !== 'flames' && <BarHighlight kind={hot} />}
+          <span className="v3-score">
+            <CountUp value={points} fromZero delay={delay} />
+          </span>
+          <span className="v3-unit">pts</span>
+        </motion.button>
+      </span>
     </div>
   );
 }

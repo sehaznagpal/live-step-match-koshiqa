@@ -35,15 +35,18 @@
   border-radius: 50%;
 }
 
-/* A 1.5px gradient ring: the middle is masked away. */
+/* Gradient rings: the middle is masked away. */
 .v3 .edge-stroke,
 .v3 .edge-moving {
   padding: 1.5px;
-  background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
+}
+
+.v3 .edge-stroke {
+  background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
 }
 
 /* The nav button's stroke, a little see-through. */
@@ -57,16 +60,20 @@
   initial-value: 0deg;
 }
 
+/* Fire running round the box, with a short silver glint in it. */
 .v3 .edge-moving {
+  padding: 2.5px;
   background: conic-gradient(
     from var(--sweep),
     var(--fire-core),
-    var(--fire-mid),
-    var(--fire-tip),
-    var(--fire-mid),
+    var(--fire-mid) 80deg,
+    var(--fire-tip) 160deg,
+    var(--fire-mid) 240deg,
+    var(--fire-core) 300deg,
+    #eef1f6 325deg 340deg,
     var(--fire-core)
   );
-  animation: v3-sweep 3s linear infinite;
+  animation: v3-sweep 2s linear infinite;
 }
 
 @keyframes v3-sweep {
@@ -221,26 +228,6 @@
   margin-right: -3px;
 }
 
-/* Flame ring: it takes the place of the solid ring. */
-.v3 .v3-avatar.has-flames {
-  box-shadow: 0 0 0 3px var(--fire-tip);
-}
-
-.v3 .opp-ring {
-  position: absolute;
-  bottom: -14px;
-  left: -18px;
-  z-index: -1;
-  width: 108px;
-  height: 104px;
-}
-
-/* The flame's tip stays under the name. */
-.v3 .v3-meta {
-  position: relative;
-  z-index: 3;
-}
-
 .v3 .side-you .bar-live {
   --tint: var(--you-mid);
 }
@@ -272,53 +259,62 @@
   }
 }
 
-.v3 .bar-chevrons i {
-  position: absolute;
-  top: 100%;
-  left: calc(50% - 8px);
-  width: 16px;
-  height: 16px;
-  border: solid var(--tint);
-  border-width: 3px 0 0 3px;
-  transform: rotate(45deg);
-  animation: v3-chevron 6s linear infinite;
+.v3 .bar-chevrons {
+  width: 100%;
+  height: 100%;
+  fill: var(--tint);
+  opacity: 0.45;
 }
 
-@keyframes v3-chevron {
-  from {
-    top: 100%;
-    opacity: 0.9;
-  }
+.v3 .bar-chevrons g {
+  animation: v3-chevrons 4s linear infinite;
+}
+
+@keyframes v3-chevrons {
   to {
-    top: 0%;
-    opacity: 0;
+    transform: translateY(-28px);
   }
 }
 
-.v3 .bar-shimmer::before {
-  content: '';
+/* Behind the bar, showing past its top and sides. The sides stop above the lead shape. */
+.v3 .v3-bar-wrap {
+  position: relative;
+}
+
+.v3 .bar-flames {
   position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: 70px;
-  background: linear-gradient(to bottom, transparent, var(--tint), transparent);
-  opacity: 0.7;
-  animation: v3-shimmer 3s ease-in-out infinite;
+  inset: 0;
+  pointer-events: none;
 }
 
-@keyframes v3-shimmer {
-  0% {
-    top: 100%;
-  }
-  60%,
-  100% {
-    top: -70px;
-  }
+.v3 .bar-flames .big-flame {
+  position: absolute;
+}
+
+.v3 .bar-flame-top {
+  bottom: calc(100% - 4px);
+  left: 0;
+  width: 100%;
+  height: 48px;
+}
+
+.v3 .bar-flame-left,
+.v3 .bar-flame-right {
+  top: -12px;
+  width: 20px;
+  height: calc(100% - 72px);
+}
+
+.v3 .bar-flame-left {
+  left: -8px;
+}
+
+.v3 .bar-flame-right {
+  right: -8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 :is(.bar-stripes, .bar-chevrons i, .bar-shimmer::before) {
+  .v3 :is(.bar-stripes, .bar-chevrons g) {
     animation: none;
   }
 }

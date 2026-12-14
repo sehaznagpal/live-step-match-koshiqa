@@ -1,9 +1,11 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
+import type { ReadyStyle } from './ready';
+
 export type ShoeVariants = {
-  ready: 'pilot' | 'dim';
-  style: 'moving' | 'stroke';
+  ready: ReadyStyle;
+  from: 'centre' | 'nav';
   count: 'show' | 'hide';
   button: 'ignite' | 'hold' | 'tap';
   takeover: 'surge' | 'charge' | 'slam';
@@ -23,11 +25,11 @@ export function Flame({ colour }: { colour: 'mid' | 'tip' }) {
   );
 }
 
-/** Marks an active Shoe's box. `round` is the nav button, always the fire stroke. */
+/** Marks an active Shoe's box with a moving border. `round` is the nav button's still stroke. */
 export function ShoeEdge({ round = false }: { round?: boolean }) {
   const variants = useContext(ShoeVariantContext);
   if (!variants) return null;
-  return <span className={`shoe-edge edge-${round ? 'stroke is-round' : variants.style}`} aria-hidden />;
+  return <span className={`shoe-edge edge-${round ? 'stroke is-round' : 'moving'}`} aria-hidden />;
 }
 
 const HOLD = 1000;

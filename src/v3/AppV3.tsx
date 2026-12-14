@@ -43,7 +43,7 @@ export function AppV3() {
           value={
             {
               ready: selection['ready-shoe'],
-              style: selection['shoe-style'],
+              from: selection['takeover-from'],
               count: selection['shoe-count'],
               button: selection['shoe-button'],
               takeover: selection.takeover,

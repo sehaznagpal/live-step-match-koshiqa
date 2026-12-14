@@ -81,13 +81,11 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: '2× Shoe',
     groups: [
-      group('ready-shoe', 'Ready Shoe', 'pilot', [
-        ['pilot', 'Pilot light'],
+      group('ready-shoe', 'Ready Shoe', 'sparks', [
+        ['sparks', 'Sparks'],
+        ['glint', 'Glint'],
+        ['wisps', 'Heat wisps'],
         ['dim', 'Dim flame'],
-      ]),
-      group('shoe-style', 'Active Shoe style', 'moving', [
-        ['moving', 'Moving border'],
-        ['stroke', 'Fire stroke'],
       ]),
       group('shoe-count', 'Shoe count', 'show', [
         ['show', 'Show'],
@@ -103,6 +101,10 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],
       ]),
+      group('takeover-from', 'Takeover starts from', 'centre', [
+        ['centre', 'Centre'],
+        ['nav', 'Nav button'],
+      ]),
       group('flame-colour', 'Flame colour', 'orange', [
         ['orange', 'Orange'],
         ['blue', 'Blue'],
@@ -114,9 +116,8 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     groups: [
       group('live-hero', 'Live Shoe highlight', 'stripes', [
         ['stripes', 'Bar stripes'],
-        ['chevrons', 'Rising chevrons'],
-        ['shimmer', 'Bar shimmer'],
-        ['ring', 'Avatar flame ring'],
+        ['chevrons', 'Chevron stripes'],
+        ['flames', 'Bar flames'],
       ]),
     ],
   },

@@ -10,31 +10,38 @@ const { release, total, fade, shake } = takeoverV3;
 /** The shoe's centre on the 393 × 852 board. */
 const CX = 196.5;
 const CY = 320;
+/** The nav Shoe button, and the shoe's size inside it. */
+const NAV = { x: 197, y: 768 };
+const atNav = { y: NAV.y - CY, scale: 58 / 140 };
+/** When the shoe leaves the button, then heads back and lands in it. */
+const lifts = { surge: 0.35, charge: 0.45, slam: 0.25 };
+const back = 1.2;
+const land = 1.6;
 
 /** Steady "random" numbers from 0 to 1, the same on every run. */
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
 const fire = (i: number) => `var(--fire-${['core', 'mid', 'tip'][i % 3]})`;
 const clamp = (n: number, max: number) => Math.min(max, Math.max(0, n));
 
-/** Embers drifting in from the edges, into the shoe. */
-function EmbersIn() {
+/** Embers drifting in from the edges, into a point. */
+function EmbersIn({ to, until }: { to: { x: number; y: number }; until: number }) {
   return (
     <>
       {Array.from({ length: 30 }, (_, i) => {
         const angle = ((i + scatter(i, 0.618)) / 30) * Math.PI * 2;
-        const x = clamp(CX + Math.cos(angle) * 320, 393) - CX;
-        const y = clamp(CY + Math.sin(angle) * 520, 852) - CY;
-        const delay = scatter(i, 0.414) * 0.2;
+        const x = clamp(to.x + Math.cos(angle) * 320, 393) - to.x;
+        const y = clamp(to.y + Math.sin(angle) * 520, 852) - to.y;
+        const delay = scatter(i, 0.414) * 0.12;
         return (
           <motion.circle
             key={i}
-            cx={CX}
-            cy={CY}
+            cx={to.x}
+            cy={to.y}
             r={2.5 + scatter(i, 0.733) * 3}
             fill={fire(i)}
             initial={{ x, y, opacity: 0 }}
             animate={{ x: 0, y: 0, opacity: [0, 1, 1, 0] }}
-            transition={{ duration: release - delay, delay, ease: 'easeIn', opacity: { duration: release - delay, delay, times: [0, 0.2, 0.9, 1] } }}
+            transition={{ duration: until - delay, delay, ease: 'easeIn', opacity: { duration: until - delay, delay, times: [0, 0.2, 0.9, 1] } }}
           />
         );
       })}
@@ -104,7 +111,7 @@ function Shockwave({ stroke }: { stroke: string }) {
   );
 }
 
-function Surge() {
+function Surge({ nav }: { nav: boolean }) {
   const ring = useId();
   return (
     <>
@@ -115,7 +122,7 @@ function Surge() {
           <stop offset="1" style={{ stopColor: 'var(--fire-tip)' }} />
         </linearGradient>
       </defs>
-      <EmbersIn />
+      <EmbersIn to={nav ? NAV : { x: CX, y: CY }} until={nav ? lifts.surge : release} />
       <Shockwave stroke={`url(#${ring})`} />
       <Burst angle={(i) => (i / 26) * Math.PI * 2} />
     </>
@@ -123,23 +130,25 @@ function Surge() {
 }
 
 /** A ring round the shoe that fills like a charge meter, then lets go. */
-function Charge() {
+function Charge({ nav }: { nav: boolean }) {
+  // Round the shoe, or round the button it is still in.
+  const at = nav ? { cx: NAV.x, cy: NAV.y, r: 46, until: lifts.charge } : { cx: CX, cy: CY, r: 92, until: release };
   return (
     <>
-      <motion.g initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.15, delay: release }}>
-        <circle cx={CX} cy={CY} r="92" fill="none" stroke="rgba(255, 255, 255, 0.18)" strokeWidth="8" />
+      <motion.g initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.15, delay: at.until }}>
+        <circle cx={at.cx} cy={at.cy} r={at.r} fill="none" stroke="rgba(255, 255, 255, 0.18)" strokeWidth="8" />
         <motion.circle
-          cx={CX}
-          cy={CY}
-          r="92"
+          cx={at.cx}
+          cy={at.cy}
+          r={at.r}
           fill="none"
           stroke="var(--you)"
           strokeWidth="8"
           strokeLinecap="round"
-          transform={`rotate(-90 ${CX} ${CY})`}
+          transform={`rotate(-90 ${at.cx} ${at.cy})`}
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: release, ease: 'easeIn' }}
+          transition={{ duration: at.until, ease: 'easeIn' }}
         />
       </motion.g>
       <Shockwave stroke="#fff" />
@@ -201,6 +210,32 @@ const arrivals: Record<ShoeVariants['takeover'], object> = {
   },
 };
 
+/** Out of the nav button, to the centre for the release, and back into it. */
+function fromNav(variant: ShoeVariants['takeover']) {
+  const lift = lifts[variant];
+  const slam = variant === 'slam';
+  // Slam climbs past the centre, spinning, and drops onto it.
+  const moments = slam ? [0, lift, release - 0.13, release, back, land, total] : [0, lift, release, release + 0.14, back, land, total];
+  const times = moments.map((t) => t / total);
+  const rise = slam ? [-64, 0] : [0, 0];
+  const { y, scale } = atNav;
+  return {
+    initial: { y, scale, opacity: 0, rotate: 0 },
+    animate: {
+      y: [y, y, ...rise, 0, y, y],
+      scale: [scale, scale, ...(slam ? [1.25, 1] : [1.18, 1]), 1, scale, scale],
+      rotate: slam ? [0, 0, 360, 360, 360, 360, 360] : 0,
+      opacity: [0, 0, 1, 1],
+    },
+    transition: {
+      duration: total,
+      times,
+      ease: 'easeInOut' as const,
+      opacity: { duration: total, times: [0, (lift - 0.08) / total, lift / total, 1] },
+    },
+  };
+}
+
 /** A quick band of light across the shoe, clipped to its shape. */
 function Shine() {
   const mask = useId();
@@ -233,7 +268,9 @@ function Shine() {
 }
 
 export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovered: () => void; onDone: () => void }) {
-  const variant = useContext(ShoeVariantContext)?.takeover ?? 'surge';
+  const choices = useContext(ShoeVariantContext);
+  const variant = choices?.takeover ?? 'surge';
+  const nav = choices?.from === 'nav';
   const reduced = useReducedMotion();
   const Effect = effects[variant];
   const root = useRef<HTMLDivElement>(null);
@@ -269,10 +306,10 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
       <motion.div className="takeover-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} />
       {!reduced && (
         <svg className="takeover-fx" viewBox="0 0 393 852" aria-hidden>
-          <Effect />
+          <Effect nav={nav} />
         </svg>
       )}
-      <motion.div className="takeover-shoe" {...(reduced ? {} : arrivals[variant])}>
+      <motion.div className="takeover-shoe" {...(reduced ? {} : nav ? fromNav(variant) : arrivals[variant])}>
         <ShoeIcon size={140} />
         {variant === 'surge' && !reduced && <Shine />}
       </motion.div>

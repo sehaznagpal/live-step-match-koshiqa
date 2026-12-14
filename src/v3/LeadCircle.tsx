@@ -115,10 +115,13 @@ function GiftBadge() {
 }
 
 /** Hidden behind the shape until it pops out of the top. */
-function GiftJump() {
+function GiftJump({ height }: { height: number }) {
   const reduced = useReducedMotion();
-  const { y, opacity, times, ...timing } = leadCircle.jump;
+  const { peak, bounce, opacity, times, ...timing } = leadCircle.jump;
   if (reduced) return null;
+  // Resting is just on top of the shape.
+  const rest = -22;
+  const y = [0, -peak * height, rest, rest - bounce * height, rest, rest, 0];
   return (
     <motion.span
       className="v3-lead-jump"
@@ -165,7 +168,7 @@ export function LeadCircle({
       onClick={onPrize}
     >
       <span className="v3-lead-body">
-        {gift === 'jump' && <GiftJump />}
+        {gift === 'jump' && <GiftJump height={shape === 'pointer' ? 32 : 46} />}
         {body}
         {gift === 'badge' && <GiftBadge />}
       </span>

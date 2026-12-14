@@ -29,19 +29,13 @@ export const flame = {
   spark: { duration: 1.25, delay: 0.4 },
 };
 
-/** An unused Shoe's flame: dim and breathing, growing toward full every few seconds. */
+/** An unused Shoe's effects, and the flame as the sheet's hold brings it up. */
 export const flameReady = {
-  every: { min: 5, max: 10 },
-  /** Dim flame: small and low behind the shoe. x and y are in the 145px artboard. */
+  sparks: { min: 4, max: 6 },
+  glint: { min: 5, max: 7 },
+  breathe: { scale: [1, 1.1, 1], duration: 2.6 },
+  /** Where the flame starts when holding the ignite button. x and y are in the 145px artboard. */
   dim: { scale: 0.5, opacity: 0.6, x: 4, y: 6 },
-  grown: { scale: 0.8, opacity: 0.95, x: 2, y: 3 },
-  /** How much the pilot light grows. */
-  pilot: 1.3,
-  /** Time to grow, then time before it settles back. */
-  grow: 0.45,
-  stay: 0.9,
-  breathe: { scale: [1, 1.09, 1], duration: 2.6 },
-  /** Holding the ignite button. */
   ignite: 1,
   flare: { scale: [1, 1.4, 1.1], duration: 0.45 },
 };
@@ -188,9 +182,10 @@ export const leadCircle = {
   pop: { scale: [1, 1.14, 1], duration: 0.35 },
   /** The gift badge on the circle's corner. */
   badge: { scale: [1, 1.35, 0.95, 1], duration: 0.6, delay: 2.5, repeatDelay: 7.4 },
-  /** Straight up out of the top, one small bounce, straight back down. y is from hidden. */
+  /** Straight up, one bounce on the way down, back out of sight. Heights are in shape heights. */
   jump: {
-    y: [0, -30, -20, -26, -20, -20, 0],
+    peak: 1.5,
+    bounce: 0.35,
     opacity: [0, 1, 1, 1, 1, 1, 0],
     times: [0, 0.15, 0.27, 0.37, 0.47, 0.8, 1],
     duration: 1.8,
