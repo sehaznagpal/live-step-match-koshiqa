@@ -23,13 +23,11 @@ function Group({ group, value, onPick }: { group: OptionGroup; value: string; on
 export function OptionsPanel({
   selection,
   onChange,
-  onReset,
   onJump,
 }: {
   onJump: (side: 'You' | 'Opponent') => void;
   selection: Selection;
   onChange: (next: Selection) => void;
-  onReset: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const group = (g: OptionGroup) => (
@@ -88,9 +86,6 @@ export function OptionsPanel({
         <div className="options-foot">
           <Pressable className="control" onClick={() => onChange(recommended())}>
             Reset to defaults
-          </Pressable>
-          <Pressable className="control control-reset" onClick={onReset}>
-            Reset
           </Pressable>
         </div>
       </aside>

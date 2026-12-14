@@ -696,10 +696,6 @@
   background: var(--bg-card);
 }
 
-.options-foot > .control-reset {
-  background: var(--surface-inverse);
-}
-
 .options-open,
 .options-close,
 .options-backdrop {

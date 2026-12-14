@@ -11,7 +11,6 @@ import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl } from './options';
 import { OptionsPanel } from './OptionsPanel';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
-import { forgetTip } from './Torty';
 
 const themeTiming = {
   '--theme-duration': `${themeSwitch.duration}s`,
@@ -31,10 +30,9 @@ function usePhoneScale() {
   return scale;
 }
 
-/** v3 has no arena tones; the panel holds colours, variants, states and Reset. */
+/** v3 has no arena tones; the panel holds colours, variants and states. */
 export function AppV3() {
   const [selection, setSelection] = useState(fromUrl);
-  const [run, setRun] = useState(0);
   const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
   const scale = usePhoneScale();
   useEffect(() => toUrl(selection), [selection]);
@@ -60,7 +58,6 @@ export function AppV3() {
               style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}
             >
               <LiveScreenV3
-                key={run}
                 whose={selection['hour-whose'] as ChartStyle['whose']}
                 mark={selection['hour-mark'] as ChartStyle['mark']}
                 highlight={selection['live-hero'] as LiveHighlight}
@@ -79,11 +76,6 @@ export function AppV3() {
             selection={selection}
             onChange={setSelection}
             onJump={(side) => setJump((last) => ({ side, n: (last?.n ?? 0) + 1 }))}
-            onReset={() => {
-              forgetTip();
-              setJump(null);
-              setRun(run + 1);
-            }}
           />
         </main>
         </ShoeVariantContext.Provider>

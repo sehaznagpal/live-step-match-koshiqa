@@ -22,15 +22,6 @@ const writeSeen = (tip: string) => {
   }
 };
 
-/** Used by Reset, so the demo can be replayed. */
-export const forgetTip = () => {
-  try {
-    localStorage.removeItem(SEEN);
-  } catch {
-    // Nothing was stored.
-  }
-};
-
 /**
  * Shows a new tip once, shortly after load, and again whenever the tip changes.
  * `show` brings it back on demand.

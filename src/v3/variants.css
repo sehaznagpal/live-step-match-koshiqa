@@ -626,7 +626,10 @@
 }
 
 .v3 .swipe-track.is-striker .swipe-fill {
-  box-shadow: 3px 0 14px 1px var(--fire-mid);
+  /* The same fire, with its yellow drawn most of the way to the orange. */
+  --ember: color-mix(in srgb, var(--fire-core) 25%, var(--fire-mid));
+  background: linear-gradient(90deg, var(--ember) 0 6%, var(--fire-mid) 20%, var(--fire-tip) 55%);
+  box-shadow: 2px 0 8px 0 color-mix(in srgb, var(--fire-mid) 60%, transparent);
 }
 
 /* A soft, bright leading edge. */
@@ -639,7 +642,7 @@
   width: 44px;
   max-width: 100%;
   border-radius: 0 99px 99px 0;
-  background: linear-gradient(to right, transparent, var(--fire-core));
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--ember) 50%, transparent));
 }
 
 /* There for iOS to toggle, not to be seen. */
