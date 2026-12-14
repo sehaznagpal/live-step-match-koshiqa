@@ -31,8 +31,6 @@ export const snapshots: Snapshot[] = [
   { you: youAhead, opp: oppAhead },
 ];
 
-export const nextSnapshot = (i: number) => (i < snapshots.length - 1 ? i + 1 : snapshots.length - 2);
-
 export const leaderOf = ({ you, opp }: Snapshot) => (you.points >= opp.points ? 'You' : 'Opponent') as 'You' | 'Opponent';
 
 export type OppShoe = 'unused' | 'live' | 'ended';

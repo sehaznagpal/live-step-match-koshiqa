@@ -1,14 +1,14 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
+import { ShoeIcon } from './atoms';
 
 import type { ReadyStyle } from './ready';
 
 export type ShoeVariants = {
   ready: ReadyStyle;
   from: 'centre' | 'sheet';
-  /** The activation sheet's layout. */
-  layout: 'stage' | 'classic';
-  button: 'ignite' | 'hold' | 'tap';
+  button: 'ignite' | 'swipe' | 'tap';
   takeover: 'surge' | 'charge' | 'slam';
 };
 
@@ -34,69 +34,131 @@ export function ShoeEdge({ round = false }: { round?: boolean }) {
 }
 
 const HOLD = 1000;
+/** The swipe knob's width, and its gap from the track's edge. */
+const KNOB = 48;
+const INSET = 4;
 
-/**
- * Fills while held. Letting go early resets it. Letting go once full activates,
- * or with `ignite` the fill is fire and it activates as soon as it is full.
- */
+/** The fire fills while held and activates once full. Letting go early resets it. */
 export function HoldButton({
   label,
   onDone,
-  ignite = false,
   onHold,
   disabled = false,
 }: {
   disabled?: boolean;
   label: string;
   onDone: () => void;
-  ignite?: boolean;
   onHold?: (holding: boolean) => void;
 }) {
   const [holding, setHolding] = useState(false);
-  const since = useRef<number | null>(null);
+  const active = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const fired = useRef(false);
   useEffect(() => () => clearTimeout(timer.current), []);
   const start = () => {
     if (disabled || fired.current) return;
-    since.current = performance.now();
+    active.current = true;
     setHolding(true);
     onHold?.(true);
-    if (!ignite) return;
     timer.current = setTimeout(() => {
       fired.current = true;
       onDone();
     }, HOLD);
   };
-  const stop = (release: boolean) => {
+  const stop = () => {
     clearTimeout(timer.current);
-    if (fired.current || since.current === null) return;
-    const done = performance.now() - since.current >= HOLD;
-    since.current = null;
+    if (fired.current || !active.current) return;
+    active.current = false;
     setHolding(false);
     onHold?.(false);
-    if (release && done && !ignite) onDone();
   };
   const isKey = (key: string) => key === ' ' || key === 'Enter';
   return (
     <button
       type="button"
       disabled={disabled}
-      className={`button button-primary hold-button${ignite ? ' is-ignite' : ''}${holding ? ' is-holding' : ''}`}
+      className={`button button-primary hold-button${holding ? ' is-holding' : ''}`}
       onPointerDown={start}
-      onPointerUp={() => stop(true)}
-      onPointerLeave={() => stop(false)}
-      onPointerCancel={() => stop(false)}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
       onKeyDown={(event) => {
         if (!isKey(event.key)) return;
         event.preventDefault();
         if (!event.repeat) start();
       }}
-      onKeyUp={(event) => isKey(event.key) && stop(true)}
+      onKeyUp={(event) => isKey(event.key) && stop()}
       onContextMenu={(event) => event.preventDefault()}
     >
       <span className="hold-fill" />
       <span className="hold-label">{label}</span>
     </button>
+  );
+}
+
+/**
+ * Drag the Shoe to the right end to activate; the fire fills in behind it.
+ * Letting go early springs it back.
+ */
+export function SwipeButton({ label, onDone, disabled = false }: { label: string; onDone: () => void; disabled?: boolean }) {
+  const track = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const filled = useTransform(x, (v) => (v > 0 ? v + KNOB + INSET * 2 : 0));
+  // Where the drag began, how far the knob can go, and the phone's on-screen scale.
+  const drag = useRef<{ from: number; max: number; scale: number } | null>(null);
+  const fired = useRef(false);
+  const room = () => (track.current?.clientWidth ?? 0) - KNOB - INSET * 2;
+  const done = () => {
+    fired.current = true;
+    drag.current = null;
+    x.set(room());
+    onDone();
+  };
+  const release = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    animate(x, 0, { type: 'spring', stiffness: 420, damping: 32 });
+  };
+  return (
+    <div
+      ref={track}
+      className={`swipe-track${disabled ? ' is-disabled' : ''}`}
+      // Captured, so the sheet's own drag never sees it.
+      onPointerDownCapture={(event) => {
+        event.stopPropagation();
+        const el = track.current;
+        if (!el || disabled || fired.current || !(event.target as Element).closest('.swipe-knob')) return;
+        el.setPointerCapture(event.pointerId);
+        x.stop();
+        const scale = el.getBoundingClientRect().width / el.offsetWidth;
+        drag.current = { from: event.clientX - x.get() * scale, max: room(), scale };
+      }}
+      onPointerMove={(event) => {
+        if (!drag.current) return;
+        const { from, max, scale } = drag.current;
+        const next = Math.min(max, Math.max(0, (event.clientX - from) / scale));
+        if (next >= max) done();
+        else x.set(next);
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+    >
+      <motion.span className="swipe-fill" style={{ width: filled }} />
+      <span className="swipe-label">{label}</span>
+      <motion.button
+        type="button"
+        className="swipe-knob"
+        aria-label={label}
+        disabled={disabled}
+        style={{ x }}
+        onKeyDown={(event) => {
+          if (disabled || fired.current || (event.key !== 'Enter' && event.key !== ' ')) return;
+          event.preventDefault();
+          done();
+        }}
+      >
+        <ShoeIcon size={40} flame="off" />
+      </motion.button>
+    </div>
   );
 }

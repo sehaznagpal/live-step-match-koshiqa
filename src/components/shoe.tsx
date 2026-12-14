@@ -7,7 +7,7 @@ import { BigFlame, FireContext, FireGradient } from './fire';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeFlame, type ShoeOwner, type Side } from './atoms';
 import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
-import { HoldButton, ShoeEdge, ShoeVariantContext } from './variants';
+import { HoldButton, ShoeEdge, ShoeVariantContext, SwipeButton } from './variants';
 
 export type ShoeButtonState = 'Ready' | 'Recommended' | 'Scheduled' | 'Live' | 'Used up';
 
@@ -270,14 +270,14 @@ export function Tabs({
   );
 }
 
-export function SheetHeader({ onClose, flame, sub, title = '2× Shoe', origin = false }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode; title?: string; origin?: boolean }) {
+export function SheetHeader({ onClose, flame, sub }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode }) {
   return (
     <div className="sheet-header">
-      <span className="sheet-art" data-shoe-origin={origin || undefined}>
+      <span className="sheet-art">
         <ShoeIcon size={60} flame={flame} />
       </span>
       <div className="sheet-title">
-        <h2>{title}</h2>
+        <h2>2× Shoe</h2>
         {sub !== null && <p>{sub ?? 'Doubles your steps for one 30-min slot.'}</p>}
       </div>
       <IconButton icon="Close" onClick={onClose} />
@@ -363,9 +363,8 @@ export function ShoeSheet({
   // v3 keeps two sheets apart: one to see your Shoes, one to activate.
   const activation = variants !== null && state === 'You · Pick slot';
   const use = variants !== null && !bare;
-  // Stage centres the Shoe and waits for a slot; the other layouts start on Now.
-  const stage = activation && variants.layout === 'stage';
-  const slot = chosen ?? (stage ? null : 'Now');
+  // v3's activation sheet waits for a slot; v2 starts on Now.
+  const slot = chosen ?? (activation ? null : 'Now');
   const [from, to] = slot ? slots[slot].time.split(' – ') : [];
   const activate = () => slot && onActivate?.(slot);
   // Holding to ignite grows the header's flame; full, it flares and then activates.
@@ -385,7 +384,7 @@ export function ShoeSheet({
 
   return (
     <motion.div
-      className={`shoe-sheet${activation ? ' is-activation' : ''}${use ? ' is-use' : ''}${stage ? ' is-stage' : ''}`}
+      className={`shoe-sheet${activation ? ' is-activation' : ''}${use ? ' is-use' : ''}`}
       role="dialog"
       aria-label={activation ? 'Activate 2× Shoe' : '2× Shoe'}
       initial={{ y: '100%' }}
@@ -402,7 +401,7 @@ export function ShoeSheet({
     >
       <span className="handle" />
       <Item order={0}>
-        {stage ? (
+        {activation ? (
           <div className="stage-head">
             <IconButton
               icon="Back"
@@ -423,16 +422,8 @@ export function ShoeSheet({
         ) : (
           <SheetHeader
             onClose={onClose}
-            title={activation ? 'Activate 2× Shoe' : undefined}
-            origin={activation}
-            sub={
-              activation ? (
-                <>
-                  Using <b>{second ? 2 : 1}</b> of your <b>2</b> Shoes
-                </>
-              ) : variants ? null : undefined
-            }
-            flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : state === 'You · Pick slot' ? ignition : 'ready'} />
+            sub={variants ? null : undefined}
+            flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : 'ready'} />
         )}
       </Item>
       {activation && (
@@ -546,7 +537,7 @@ export function ShoeSheet({
         <>
           <Item order={5}>
             <AnimatePresence initial={false}>
-              {stage && slot && (
+              {activation && slot && (
                 <motion.div
                   className="stage-line"
                   initial={{ height: 0, opacity: 0 }}
@@ -562,13 +553,12 @@ export function ShoeSheet({
             {variants?.button === 'ignite' ? (
               <HoldButton
                 label="Hold to ignite"
-                ignite
                 disabled={!slot}
                 onHold={(holding) => setIgnition(holding ? 'igniting' : 'ready')}
                 onDone={ignite}
               />
-            ) : variants?.button === 'hold' ? (
-              <HoldButton label="Hold to activate" disabled={!slot} onDone={activate} />
+            ) : variants?.button === 'swipe' ? (
+              <SwipeButton label="Swipe to activate" disabled={!slot} onDone={activate} />
             ) : (
               <Button label={slot ? `Activate for ${slots[slot].time}` : 'Activate'} disabled={!slot} onClick={activate} />
             )}

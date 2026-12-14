@@ -29,7 +29,9 @@ function StatRow({
   opp,
   onYou,
   onOpp,
+  onLabel,
 }: {
+  onLabel: () => void;
   icon: 'steps' | 'spread';
   label: string;
   you: number;
@@ -44,10 +46,10 @@ function StatRow({
           <CountUp value={you} />
         </Press>
       </span>
-      <span className="v3-stat-label">
+      <Press className="v3-stat-label" aria-label={`How ${label} points are worked out`} onClick={onLabel}>
         <img src={`/assets/v3/${icon}.svg`} width={20} height={20} alt="" />
-        {label}
-      </span>
+        <span>{label}</span>
+      </Press>
       <span className="side-opp">
         <Press className="v3-value" aria-label={`Saksham's ${label}: ${opp.toLocaleString('en-US')}`} onClick={onOpp}>
           <CountUp value={opp} />
@@ -63,17 +65,13 @@ export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open })
   return (
     <Enter order={2}>
       <div className="v3-summary">
-        <span className="v3-summary-header">
-          <span>Match summary</span>
-          <Press className="v3-link" onClick={() => onOpen('points')}>
-            How points work
-          </Press>
-        </span>
+        <span className="v3-border-label v3-summary-title">Match summary</span>
         <StatRow
           icon="steps"
           label="Steps"
           you={data.you.steps}
           opp={data.opp.steps}
+          onLabel={() => onOpen('steps')}
           onYou={() => onOpen('steps')}
           onOpp={() => onOpen('opp')}
         />
@@ -82,16 +80,17 @@ export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open })
           label="Spread score"
           you={data.you.spread}
           opp={data.opp.spread}
+          onLabel={() => onOpen('spread')}
           onYou={() => onOpen('spread')}
           onOpp={() => onOpen('opp')}
         />
-        {/* One tag under each column of numbers. You are always live. */}
+        {/* On the bottom border, one under each column of numbers. You are always live. */}
         <span className="v3-sync-chips">
-          <span className="v3-sync-chip">
+          <span className="v3-border-label">
             <span className="sync-dot sync-live" />
             Live
           </span>
-          <span className="v3-sync-chip">
+          <span className="v3-border-label">
             <span className={`sync-dot sync-${synced ? 'live' : 'stale'}`} />
             {synced ? 'Live' : '2:26 PM'}
           </span>

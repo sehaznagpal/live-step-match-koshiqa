@@ -1,7 +1,6 @@
 /* v3 only. Everything is scoped to .version-switch or .v3, so v2 is untouched. */
 
 /* Headings and numbers that only v3 has. */
-.v3-summary-header > span:first-child,
 .v3-lead-circle,
 .v3-stat > .side-you,
 .v3-stat > .side-opp,
@@ -9,7 +8,6 @@
   font-family: var(--font-heading);
 }
 
-.v3-summary-header > span:first-child,
 .v3-shoe-pill > span {
   line-height: 1.2;
 }
@@ -207,31 +205,6 @@
   font-weight: 700;
 }
 
-.v3-lead-body {
-  position: relative;
-  display: flex;
-}
-
-.v3-lead-round {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--side-strong);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: var(--text-on-color);
-  transition: background-color var(--theme-duration) var(--theme-ease);
-}
-
-.v3-lead-coin {
-  border: 3px solid color-mix(in srgb, #fff 45%, var(--side-strong));
-  font-family: var(--font-heading);
-}
-
 .v3-lead-pointer {
   position: relative;
   z-index: 1;
@@ -277,77 +250,6 @@
   font-weight: 500;
 }
 
-/* Split: attached to the right of a round shape, tucked under its edge. */
-.v3-lead-compartment {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 69px;
-  height: 44px;
-  margin-left: -18px;
-  padding-left: 21px;
-  border: 1.5px solid var(--side-strong);
-  border-radius: 0 99px 99px 0;
-  background: var(--bg-card);
-  box-shadow: inset 21px 0 0 var(--bg-card), inset 22px 0 0 var(--border-subtle);
-  color: var(--side-strong);
-}
-
-/* Inside the pill it is only a divider and the gift. */
-.v3-lead-pointer .v3-lead-compartment {
-  width: 42px;
-  height: 27px;
-  margin: 0 6px 0 0;
-  padding: 0;
-  border: solid var(--border-subtle);
-  border-width: 0 0 0 1px;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.v3-lead-compartment .glyph {
-  width: 24px;
-  height: 24px;
-}
-
-.v3-lead-badge,
-.v3-lead-jump {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 33px;
-  height: 33px;
-  border-radius: 50%;
-  background: var(--bg-card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-  color: var(--side-strong);
-}
-
-.v3-lead-badge {
-  top: -17px;
-  right: -18px;
-  z-index: 2;
-}
-
-/* On the pill's own corner, not the tip of its tail. */
-.v3-lead-body:has(.tail-right) .v3-lead-badge {
-  right: -8px;
-}
-
-/* Behind the shape, centred, so it shows only once it clears the top. */
-.v3-lead-jump {
-  top: calc(50% - 16.5px);
-  left: calc(50% - 16.5px);
-}
-
-.v3-lead-badge .glyph,
-.v3-lead-jump .glyph {
-  width: 21px;
-  height: 21px;
-}
-
 .v3-lead-circle.is-tied {
   --side-strong: var(--text-secondary);
 }
@@ -371,70 +273,70 @@
   padding: 8px 16px 16px;
 }
 
-.v3 .v3-link {
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-position: from-font;
-}
-
 .v3-summary {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   width: 361px;
-  padding: 14px 16px;
+  padding: 10px 16px;
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   background: var(--bg-card);
 }
 
-.v3-summary-header {
+/* A label set into a border, like a fieldset's legend. */
+.v3-border-label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-  font-size: 13px;
-  font-weight: 700;
+  justify-content: center;
+  gap: 5px;
+  justify-self: center;
+  padding: 0 8px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
 }
 
-.v3-summary-header .v3-link {
-  color: var(--text-primary);
-  font-size: 12px;
+.v3-summary-title {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* The rows and the bottom labels share three columns, so everything lines up. */
+.v3-stat,
+.v3-sync-chips {
+  display: grid;
+  grid-template-columns: 1fr 120px 1fr;
+  align-items: center;
 }
 
 .v3-stat {
-  display: flex;
-  align-items: center;
   height: 28px;
 }
 
 .v3-stat > .side-you,
 .v3-stat > .side-opp {
-  flex: 1 0 0;
   color: var(--side-strong);
   font-size: 18px;
   font-weight: 700;
-  text-align: left;
-}
-
-.v3-stat > .side-opp {
-  text-align: right;
+  text-align: center;
 }
 
 .v3-sync-chips {
-  display: flex;
-  justify-content: space-between;
+  position: absolute;
+  right: 16px;
+  bottom: -8px;
+  left: 16px;
 }
 
-.v3-sync-chip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: var(--bg-sunken);
-  color: var(--text-secondary);
-  font-size: 11px;
+.v3-sync-chips > :last-child {
+  grid-column: 3;
 }
 
 /* A value that opens a sheet. */
@@ -449,10 +351,17 @@
 .v3-stat-label {
   display: flex;
   align-items: center;
+  justify-content: center;
+  height: 28px;
   gap: 6px;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
+}
+
+.v3-stat-label > span {
+  text-decoration: underline;
+  text-underline-position: from-font;
 }
 
 .v3-analytics {
@@ -911,4 +820,16 @@
 
 .v3 .hourly-footnote svg {
   flex-shrink: 0;
+}
+
+/* The gift in the top bar, drawn at the size of the other icons. */
+.v3 .icon-button-gift .glyph {
+  width: 20px;
+  height: 20px;
+}
+
+/* Above the stage, which would otherwise take the taps meant for these buttons. */
+.v3-hero .top-bar {
+  position: relative;
+  z-index: 1;
 }

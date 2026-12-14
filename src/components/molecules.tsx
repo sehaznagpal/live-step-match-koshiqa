@@ -294,7 +294,10 @@ export function TopBar({
   title = 'Step Match',
   onRefresh,
   spins,
+  onGift,
 }: {
+  /** v3: a gift button in place of Refresh. */
+  onGift?: () => void;
   surface?: Surface;
   title?: string;
   onRefresh?: () => void;
@@ -307,7 +310,11 @@ export function TopBar({
         <h1>{title}</h1>
       </div>
       <div className="top-bar-actions">
-        <IconButton icon="Refresh" onClick={onRefresh} spins={spins} />
+        {onGift ? (
+          <IconButton icon="Gift" onClick={onGift} />
+        ) : (
+          <IconButton icon="Refresh" onClick={onRefresh} spins={spins} />
+        )}
         <IconButton icon="Help" />
       </div>
     </header>

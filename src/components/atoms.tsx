@@ -68,7 +68,7 @@ export function Glyph({ icon }: { icon: GlyphIcon }) {
   );
 }
 
-export type IconButtonIcon = 'Back' | 'Refresh' | 'Help' | 'Chat unread' | 'Rewards' | 'Close';
+export type IconButtonIcon = 'Back' | 'Refresh' | 'Gift' | 'Help' | 'Chat unread' | 'Rewards' | 'Close';
 
 export function IconButton({
   icon,
@@ -95,6 +95,7 @@ export function IconButton({
           transition={refresh.spin}
         />
       )}
+      {icon === 'Gift' && <Glyph icon="Gift" />}
       {icon === 'Help' && '?'}
       {icon === 'Chat unread' && <img src="/assets/icons/chat-unread.svg" width={48} height={48} alt="" />}
       {icon === 'Rewards' && <img src="/assets/icons/rewards.svg" width={24} height={24} alt="" />}

@@ -92,7 +92,7 @@
 .v3 .hold-button {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--you-strong) 55%, var(--bg-card));
+  background: var(--surface-inverse);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -102,7 +102,7 @@
 .v3 .hold-fill {
   position: absolute;
   inset: 0;
-  background: var(--you-strong);
+  background: var(--fire);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -116,21 +116,67 @@
   position: relative;
 }
 
-.v3 .hold-button.is-ignite {
+.v3 .swipe-track {
+  position: relative;
+  align-self: stretch;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 99px;
   background: var(--surface-inverse);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.v3 .hold-button.is-ignite .hold-fill {
+.v3 .swipe-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 99px;
   background: var(--fire);
 }
 
-.v3 .shoe-sheet.is-activation .sheet-title p b {
-  color: var(--you-strong);
-  font-weight: 700;
+.v3 .swipe-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-on-color);
+  font-size: 15px;
+  font-weight: 600;
 }
 
-/* Stage: the Shoe in the middle, a back arrow in the corner, the Use sheet's gap. */
-.v3 .shoe-sheet.is-stage {
+.v3 .swipe-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  cursor: grab;
+}
+
+.v3 .swipe-knob:active {
+  cursor: grabbing;
+}
+
+.v3 .swipe-track.is-disabled {
+  opacity: 0.4;
+}
+
+.v3 .swipe-track.is-disabled .swipe-knob {
+  cursor: default;
+}
+
+/* Activation: the Shoe in the middle, a back arrow in the corner, the Use sheet's gap. */
+.v3 .shoe-sheet.is-activation {
   gap: 14px;
 }
 
@@ -371,22 +417,6 @@
   line-height: 1;
 }
 
-.v3 .avatar-2x.is-own {
-  background: var(--side-strong);
-}
-
-.v3 .v3-avatar:has(.avatar-ring) {
-  box-shadow: none;
-}
-
-.v3 .avatar-ring.edge-moving {
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  padding: 3px;
-  pointer-events: none;
-}
-
 /* Centred on the lower edge of the ring. */
 .v3 .avatar-2x.is-pill {
   bottom: -10px;
@@ -470,7 +500,7 @@
 
 /* ---------- Hourly breakdown heading ---------- */
 
-.v3 :is(.heading-scoreline, .heading-pills) {
+.v3 .heading-pills {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -480,14 +510,7 @@
   font-weight: 700;
 }
 
-.v3 .heading-scoreline {
-  align-self: center;
-  padding: 6px 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 99px;
-}
-
-.v3 :is(.heading-scoreline, .heading-pill) img {
+.v3 .heading-pill img {
   width: 32px;
   height: 32px;
   margin: 0 2px;
@@ -496,14 +519,9 @@
   object-fit: cover;
 }
 
-.v3 :is(.heading-scoreline strong, .heading-pill b) {
+.v3 .heading-pill b {
   font-family: var(--font-heading);
   font-size: 24px;
-  font-weight: 700;
-}
-
-.v3 .heading-scoreline :is(.side-you, .side-opp) {
-  color: var(--side-strong);
   font-weight: 700;
 }
 
@@ -544,6 +562,6 @@
   font-weight: 700;
 }
 
-.v3 :is(.top-bar h1, .overview-header h3, .shoes-header h3, .sheet-title h2, .takeover-title, .takeover-line, .info-title h2, .v3-summary-header > span:first-child) {
+.v3 :is(.top-bar h1, .overview-header h3, .shoes-header h3, .sheet-title h2, .takeover-title, .takeover-line, .info-title h2) {
   font-weight: 600;
 }

@@ -3,7 +3,6 @@ import { Glyph, Pressable } from './atoms';
 
 export type HourWhose = 'mine' | 'mine-grey' | 'both';
 export type HourMarkShape = 'square' | 'crown' | 'gold' | 'square-crown';
-export type BreakdownHeading = 'scoreline' | 'pills';
 
 /** Flat crown, 10.6 wide and 8 tall, from its top-left corner. */
 const CROWN = 'M0 2L2.65 4.5L5.3 0L7.95 4.5L10.6 2L9.4 8H1.2Z';
@@ -39,10 +38,11 @@ export function HourMark({
   if ((!mine && kind !== 'o') || (whose === 'mine-grey' && !mine)) return neutral(x, size, top);
   const colour = `var(--${mine ? 'you' : 'opp'})`;
   const square = <rect x={x} y={top} width={size} height={size} rx="2.5" fill={colour} />;
-  const crown = (y: number, gold: boolean) => (
+  // `scale` 1 is the small crown that rides on a square.
+  const crown = (y: number, gold: boolean, scale = 1) => (
     <path
       d={CROWN}
-      transform={`translate(${x} ${y})`}
+      transform={`translate(${scale === 1 ? x : x + (size - 10.6 * scale) / 2} ${y}) scale(${scale})`}
       fill={gold ? GOLD.fill : colour}
       stroke={gold ? GOLD.line : undefined}
       strokeWidth={gold ? 0.8 : undefined}
@@ -50,7 +50,7 @@ export function HourMark({
     />
   );
   if (shape === 'square') return square;
-  if (shape === 'crown' || shape === 'gold') return crown(top + 1.3, shape === 'gold');
+  if (shape === 'crown' || shape === 'gold') return crown(top, shape === 'gold', size / 8);
   return (
     <>
       {square}
@@ -65,22 +65,7 @@ const Chevron = ({ open }: { open: boolean }) => <Glyph icon={open ? 'Chevron up
 
 const spoken = ({ you, opp }: HeadingProps) => `Hourly breakdown. You won ${you} hours, Saksham won ${opp}.`;
 
-function Scoreline(props: HeadingProps) {
-  const { you, opp, open, onToggle } = props;
-  return (
-    <Pressable className="heading-scoreline" aria-label={spoken(props)} aria-expanded={open} onClick={onToggle}>
-      <img className="side-you" src="/assets/avatar-you.jpg" alt="" />
-      <span>Hours won</span>
-      <strong>
-        <b className="side-you">{you}</b> : <b className="side-opp">{opp}</b>
-      </strong>
-      <img className="side-opp" src="/assets/avatar-opp.jpg" alt="" />
-      <Chevron open={open} />
-    </Pressable>
-  );
-}
-
-function Pills(props: HeadingProps) {
+export function HoursHeading(props: HeadingProps) {
   const { you, opp, open, onToggle } = props;
   const pill = (side: 'you' | 'opp', count: number) => (
     <span className={`heading-pill side-${side}`}>
@@ -98,5 +83,3 @@ function Pills(props: HeadingProps) {
     </Pressable>
   );
 }
-
-export const breakdownHeadings = { scoreline: Scoreline, pills: Pills };

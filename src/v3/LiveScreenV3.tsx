@@ -1,16 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { collapse, refresh as refreshMotion } from '../motion';
-import { SyncContext } from '../components/animated';
+import { collapse } from '../motion';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
 import { ShoeSheet, ShoesCard, slots, type ShoeSheetState, type Slot } from '../components/shoe';
 import { PointsOverview, type ChartStyle } from '../components/analytics';
 import { CollapsedV3 } from './Collapsed';
 import { MatchSummary } from './Content';
-import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
+import { mySecondShoe, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
-import type { LeadGift, LeadShape } from './LeadCircle';
+import type { PointerAt } from './LeadCircle';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { TakeoverV3 } from './TakeoverV3';
@@ -23,25 +22,21 @@ const COLLAPSED_HEIGHT = 118;
 export function LiveScreenV3({
   oppShoe,
   emptyHours,
-  shape,
-  gift,
+  pointerAt,
   myShoe,
   highlight,
   badge,
   whose,
   mark,
-  heading,
 }: {
   whose: ChartStyle['whose'];
   mark: ChartStyle['mark'];
-  heading: ChartStyle['heading'];
   highlight: LiveHighlight;
   badge: LiveBadge;
   myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
-  shape: LeadShape;
-  gift: LeadGift;
+  pointerAt: PointerAt;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [activated, setActivated] = useState(false);
@@ -58,34 +53,12 @@ export function LiveScreenV3({
   const [slot, setSlot] = useState<Slot>('Now');
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
   const [collapsed, setCollapsed] = useState(false);
-  const [spins, setSpins] = useState(0);
-  const [syncing, setSyncing] = useState(false);
-  const [step, setStep] = useState(0);
   const reduced = useReducedMotion();
-  const data = snapshots[step];
+  const data = snapshots[0];
   const shoeOpen = sheet === 'open' || sheet === 'pick';
   const theirs = oppShoes[oppShoe];
   const oppLive = oppShoe === 'live';
   const tip = useTortyTip(sheet !== 'closed' || takingOver, theirs.tip);
-
-  // Fake sync: spin and shimmer, then the new numbers arrive.
-  const refresh = () => {
-    if (syncing) return;
-    if (reduced) {
-      setStep(nextSnapshot);
-      return;
-    }
-    setSpins((n) => n + 1);
-    setSyncing(true);
-  };
-  useEffect(() => {
-    if (!syncing) return;
-    const timer = setTimeout(() => {
-      setSyncing(false);
-      setStep(nextSnapshot);
-    }, refreshMotion.shimmer.duration * 1000);
-    return () => clearTimeout(timer);
-  }, [syncing]);
 
   const { scrollY } = useScroll({ container: scroller });
   const end = HERO_HEIGHT - COLLAPSED_HEIGHT;
@@ -126,73 +99,71 @@ export function LiveScreenV3({
 
   return (
     <ScrollRootContext.Provider value={scroller}>
-      <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
-        <div className="screen">
-          <div className="scroller" ref={scroller}>
-            <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} shape={shape} gift={gift} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
-            <div className="v3-content">
-              <SwipeHint onClick={scrollToStats} />
-              <MatchSummary data={data} onOpen={setSheet} />
-            </div>
-            <div className="v3-analytics">
-              <div
-                className="peek"
-                onClick={() => {
-                  if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
-                }}
-              >
-                <PointsOverview v3={{ empty: emptyHours, whose, mark, heading }} />
-              </div>
-              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
-            </div>
+      <div className="screen">
+        <div className="scroller" ref={scroller}>
+          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} pointerAt={pointerAt} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+          <div className="v3-content">
+            <SwipeHint onClick={scrollToStats} />
+            <MatchSummary data={data} onOpen={setSheet} />
           </div>
-
-          <div className="v3-pinned">
-            <StatusBar />
+          <div className="v3-analytics">
+            <div
+              className="peek"
+              onClick={() => {
+                if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
+              }}
+            >
+              <PointsOverview v3={{ empty: emptyHours, whose, mark }} />
+            </div>
+            <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
           </div>
-
-          <motion.div
-            className="collapsed-layer"
-            style={{ opacity: progress, y: reduced ? 0 : y, pointerEvents: collapsed ? 'auto' : 'none' }}
-            inert={!collapsed}
-          >
-            <CollapsedV3 oppLive={oppLive} data={data} shown={collapsed} onClick={scrollToTop} />
-          </motion.div>
-
-          {/* Outside the scroller, so it stays put while content moves under it. */}
-          <div className="v3-nav-fade" aria-hidden />
-          <BottomBarV3 shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
-          <TortyBubble open={tip.open} tip={theirs.tip} />
-
-          {sheet !== 'closed' && !infoKind && <div className="sheet-outside" onClick={close} />}
-          <AnimatePresence>
-            {shoeOpen && (
-              <ShoeSheet
-                key="shoe"
-                state={sheetState}
-                bare={sheet === 'pick'}
-                second={second}
-                shoesLeft={shoesLeft}
-                theirs={theirs.tiles}
-                onTab={setSide}
-                onHelp={() => setSheet('steps')}
-                onClose={close}
-                onUse={() => openSlotPicker(true)}
-                onCancel={() => setSheet(pickedFromSheet ? 'open' : 'closed')}
-                onActivate={(picked) => {
-                  setSlot(picked);
-                  setSheet('closed');
-                  setTakingOver(true);
-                }}
-              />
-            )}
-            {infoKind && <InfoSheet key={infoKind} kind={infoKind} you={data.you} opp={data.opp} onClose={close} />}
-            {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
-          </AnimatePresence>
-
-          {takingOver && <TakeoverV3 time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
         </div>
-      </SyncContext.Provider>
+
+        <div className="v3-pinned">
+          <StatusBar />
+        </div>
+
+        <motion.div
+          className="collapsed-layer"
+          style={{ opacity: progress, y: reduced ? 0 : y, pointerEvents: collapsed ? 'auto' : 'none' }}
+          inert={!collapsed}
+        >
+          <CollapsedV3 oppLive={oppLive} data={data} shown={collapsed} onClick={scrollToTop} />
+        </motion.div>
+
+        {/* Outside the scroller, so it stays put while content moves under it. */}
+        <div className="v3-nav-fade" aria-hidden />
+        <BottomBarV3 shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
+        <TortyBubble open={tip.open} tip={theirs.tip} />
+
+        {sheet !== 'closed' && !infoKind && <div className="sheet-outside" onClick={close} />}
+        <AnimatePresence>
+          {shoeOpen && (
+            <ShoeSheet
+              key="shoe"
+              state={sheetState}
+              bare={sheet === 'pick'}
+              second={second}
+              shoesLeft={shoesLeft}
+              theirs={theirs.tiles}
+              onTab={setSide}
+              onHelp={() => setSheet('steps')}
+              onClose={close}
+              onUse={() => openSlotPicker(true)}
+              onCancel={() => setSheet(pickedFromSheet ? 'open' : 'closed')}
+              onActivate={(picked) => {
+                setSlot(picked);
+                setSheet('closed');
+                setTakingOver(true);
+              }}
+            />
+          )}
+          {infoKind && <InfoSheet key={infoKind} kind={infoKind} you={data.you} opp={data.opp} onClose={close} />}
+          {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
+        </AnimatePresence>
+
+        {takingOver && <TakeoverV3 time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
+      </div>
     </ScrollRootContext.Provider>
   );
 }

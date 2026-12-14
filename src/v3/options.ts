@@ -36,15 +36,21 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('lead-shape', 'Hero / Lead shape', 'pointer', [
-        ['circle', 'Circle'],
-        ['coin', 'Coin'],
-        ['pointer', 'Pointer tag'],
+      group('pointer-at', 'Hero / Pointer tag position', 'bottom', [
+        ['bottom', 'Bottom'],
+        ['middle', 'Middle'],
       ]),
-      group('lead-gift', 'Hero / Gift', 'jump', [
-        ['badge', 'Badge'],
-        ['jump', 'Jump'],
-        ['split', 'Split'],
+      group('live-hero', 'Hero / Live Shoe pattern', 'chevrons', [
+        ['chevrons', 'Chevron stripes'],
+        ['dots', 'Rising dots'],
+        ['speed', 'Speed lines'],
+        ['zigzag', 'Zigzag'],
+        ['footprints', 'Footprints'],
+      ]),
+      group('live-badge', 'Hero / 2× on avatar', 'corner', [
+        ['corner', 'Corner badge'],
+        ['pill', 'Bottom pill'],
+        ['off', 'Off'],
       ]),
     ],
   },
@@ -70,29 +76,15 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     ],
   },
   {
-    title: 'Hourly breakdown',
-    groups: [
-      group('breakdown-heading', 'Hourly breakdown / Heading', 'scoreline', [
-        ['scoreline', 'Scoreline'],
-        ['pills', 'Two pills'],
-      ]),
-    ],
-  },
-  {
     title: '2× Shoe',
     groups: [
       group('ready-shoe', 'Shoe cards / Ready Shoe', 'dim', [
         ['dim', 'Dim flame'],
-        ['sparks', 'Sparks'],
         ['full', 'Full flame'],
-      ]),
-      group('sheet-layout', 'Activation sheet / Layout', 'stage', [
-        ['stage', 'Stage'],
-        ['classic', 'Classic'],
       ]),
       group('shoe-button', 'Activation sheet / Activate button', 'ignite', [
         ['ignite', 'Hold to ignite'],
-        ['hold', 'Hold to activate'],
+        ['swipe', 'Swipe to activate'],
         ['tap', 'Tap'],
       ]),
       group('takeover', 'Activation animation / Effect', 'surge', [
@@ -108,24 +100,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['orange', 'Orange'],
         ['green', 'Green'],
         ['blue', 'Blue'],
-      ]),
-    ],
-  },
-  {
-    title: 'Live Shoe highlight',
-    groups: [
-      group('live-hero', 'Hero / Live Shoe pattern', 'chevrons', [
-        ['chevrons', 'Chevron stripes'],
-        ['dots', 'Rising dots'],
-        ['speed', 'Speed lines'],
-        ['zigzag', 'Zigzag'],
-        ['footprints', 'Footprints'],
-      ]),
-      group('live-badge', 'Hero / 2× on avatar', 'pill', [
-        ['ring', 'Moving ring'],
-        ['pill', 'Bottom pill'],
-        ['corner', 'Corner badge'],
-        ['off', 'Off'],
       ]),
     ],
   },

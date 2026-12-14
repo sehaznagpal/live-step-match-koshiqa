@@ -6,7 +6,7 @@ import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms'
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
-import { LeadCircle, type LeadGift, type LeadShape } from './LeadCircle';
+import { LeadCircle, type PointerAt } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
 /** The part of each bar hidden under the curve. */
@@ -94,11 +94,8 @@ function Player({
 
 export function Hero({
   data,
-  onRefresh,
-  spins,
   onOpen,
-  shape,
-  gift,
+  pointerAt,
   onPrize,
   youHot,
   oppHot,
@@ -108,17 +105,17 @@ export function Hero({
   /** How to show each player's live Shoe; unset when theirs is not live. */
   youHot?: LiveHighlight;
   oppHot?: LiveHighlight;
-  shape: LeadShape;
-  gift: LeadGift;
-  /** Opens the Booster Card from the gift. */
+  pointerAt: PointerAt;
+  /** Opens the Booster Card. */
   onPrize: () => void;
   data: Snapshot;
-  onRefresh: () => void;
-  spins: number;
   onOpen: (side: Side) => void;
 }) {
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
+  // Middle: halfway up what shows of the shorter bar, less half the tag's height.
+  const shorter = barHeight(Math.min(data.you.points, data.opp.points));
+  const middle = pointerAt === 'middle' ? { bottom: (shorter + HIDDEN) / 2 - 16 } : undefined;
   return (
     <section className="v3-hero">
       <motion.div
@@ -128,7 +125,7 @@ export function Hero({
         transition={v3.heroFade}
       />
       <StatusBar />
-      <TopBar onRefresh={onRefresh} spins={spins} />
+      <TopBar onGift={onPrize} />
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
@@ -136,8 +133,8 @@ export function Hero({
         <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} />
       </div>
 
-      {/* A fixed spot between the two bars, just above the curve. */}
-      <div className="v3-vs">
+      {/* Between the two bars: just above the curve, or halfway up the shorter one. */}
+      <div className="v3-vs" style={middle}>
         <motion.div
           initial={reduced ? { opacity: 0 } : { opacity: 0, ...v3.vs.from }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}
@@ -146,8 +143,6 @@ export function Hero({
           <LeadCircle
             leader={leader}
             gap={Math.abs(data.you.points - data.opp.points)}
-            shape={shape}
-            gift={gift}
             onPrize={onPrize}
           />
         </motion.div>

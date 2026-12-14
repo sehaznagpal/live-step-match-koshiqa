@@ -3,7 +3,7 @@
 import { useReducedMotion } from 'framer-motion';
 
 export type LiveHighlight = 'chevrons' | 'footprints' | 'dots' | 'speed' | 'zigzag';
-export type LiveBadge = 'ring' | 'pill' | 'corner' | 'off';
+export type LiveBadge = 'pill' | 'corner' | 'off';
 
 /** `count` rows, `gap` apart, with one spare above the bar. */
 const rows = (count: number, gap: number) => Array.from({ length: count }, (_, i) => (i - 1) * gap);
@@ -131,14 +131,5 @@ export function BarHighlight({ kind }: { kind: LiveHighlight }) {
 /** The 2× on a live player's avatar, on its lower edge. */
 export function AvatarBadge({ kind }: { kind: LiveBadge }) {
   if (kind === 'off') return null;
-  // The moving ring takes the solid ring's place, with the pill in the player's colour.
-  if (kind === 'ring') {
-    return (
-      <>
-        <span className="avatar-ring edge-moving" aria-hidden />
-        <span className="avatar-2x is-pill is-own">2×</span>
-      </>
-    );
-  }
   return <span className={`avatar-2x is-${kind}`}>2×</span>;
 }

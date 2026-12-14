@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { disclose, toggle } from '../motion';
 import { Glyph, Pressable, ScrollRootContext, useFillInView } from './atoms';
-import { breakdownHeadings, HourMark, type BreakdownHeading, type HourMarkShape, type HourWhose } from './breakdown';
+import { HoursHeading, HourMark, type HourMarkShape, type HourWhose } from './breakdown';
 
 export function SegmentedToggle<T extends string>({
   options,
@@ -111,7 +111,6 @@ export type ChartStyle = {
   empty: 'dot' | 'dash' | 'blank';
   whose: HourWhose;
   mark: HourMarkShape;
-  heading: BreakdownHeading;
 };
 
 /** v3's breakdown lists 6 AM to 6 PM, latest first. */
@@ -267,7 +266,6 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
   const rows = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<{ row: number; wait: number; n: number }>();
   const [flash, setFlash] = useState<number>();
-  const Heading = v3 && breakdownHeadings[v3.heading];
   const list = v3 ? v3Hours : hours;
   const won = (state: HourRowState) => list.filter(([s]) => s === state).length;
   const pick = (hour: number) => {
@@ -315,8 +313,8 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
       {/* Figma has one chart only, so Spread currently shows the same drawing. */}
       <DayChart v3={v3} onHour={pick} />
       {!v3 && <Legend />}
-      {Heading ? (
-        <Heading you={won('Won')} opp={won('Lost')} open={open} onToggle={() => setOpen(!open)} />
+      {v3 ? (
+        <HoursHeading you={won('Won')} opp={won('Lost')} open={open} onToggle={() => setOpen(!open)} />
       ) : (
         <Pressable className="breakdown-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="breakdown-label">Hourly breakdown</span>

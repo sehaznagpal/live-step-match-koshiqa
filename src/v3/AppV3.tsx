@@ -4,7 +4,7 @@ import type { ChartStyle } from '../components/analytics';
 import { FireContext } from '../components/fire';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
-import type { LeadGift, LeadShape } from './LeadCircle';
+import type { PointerAt } from './LeadCircle';
 import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl } from './options';
@@ -44,7 +44,6 @@ export function AppV3() {
             {
               ready: selection['ready-shoe'],
               from: selection['takeover-from'],
-              layout: selection['sheet-layout'],
               button: selection['shoe-button'],
               takeover: selection.takeover,
             } as ShoeVariants
@@ -62,14 +61,12 @@ export function AppV3() {
                 key={run}
                 whose={selection['hour-whose'] as ChartStyle['whose']}
                 mark={selection['hour-mark'] as ChartStyle['mark']}
-                heading={selection['breakdown-heading'] as ChartStyle['heading']}
                 highlight={selection['live-hero'] as LiveHighlight}
                 badge={selection['live-badge'] as LiveBadge}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}
-                shape={selection['lead-shape'] as LeadShape}
-                gift={selection['lead-gift'] as LeadGift}
+                pointerAt={selection['pointer-at'] as PointerAt}
               />
             </div>
           </div>
