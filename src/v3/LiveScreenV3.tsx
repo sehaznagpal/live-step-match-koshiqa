@@ -7,12 +7,11 @@ import { SwipeHint } from '../components/molecules';
 import { ShoeSheet, ShoesCard, slots, type ShoeSheetState, type Slot } from '../components/shoe';
 import { PointsOverview, type ChartStyle } from '../components/analytics';
 import { CollapsedV3 } from './Collapsed';
-import { MatchSummary, Prize } from './Content';
+import { MatchSummary } from './Content';
 import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
-import type { MiddleCircle } from './LeadCircle';
+import type { LeadGift, LeadShape } from './LeadCircle';
 import type { LiveHighlight } from './LiveHighlight';
-import type { BoosterLine } from './options';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { TakeoverV3 } from './TakeoverV3';
 import { RewardSheet } from './Sheets';
@@ -24,8 +23,8 @@ const COLLAPSED_HEIGHT = 118;
 export function LiveScreenV3({
   oppShoe,
   emptyHours,
-  circle,
-  boosterLine,
+  shape,
+  gift,
   myShoe,
   highlight,
   whose,
@@ -39,8 +38,8 @@ export function LiveScreenV3({
   myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
-  circle: MiddleCircle;
-  boosterLine: BoosterLine;
+  shape: LeadShape;
+  gift: LeadGift;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [activated, setActivated] = useState(false);
@@ -128,11 +127,10 @@ export function LiveScreenV3({
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} circle={circle} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+            <Hero youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} shape={shape} gift={gift} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
-              {boosterLine === 'hero' && <Prize onPrize={openPrize} />}
               <SwipeHint onClick={scrollToStats} />
-              <MatchSummary data={data} onOpen={setSheet} onPrize={boosterLine === 'summary' ? openPrize : undefined} />
+              <MatchSummary data={data} onOpen={setSheet} />
             </div>
             <div className="v3-analytics">
               <div

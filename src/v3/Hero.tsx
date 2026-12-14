@@ -6,7 +6,7 @@ import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms'
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
 import { AvatarFlames, BarHighlight, type LiveHighlight } from './LiveHighlight';
-import { LeadCircle, type MiddleCircle } from './LeadCircle';
+import { LeadCircle, type LeadGift, type LeadShape } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
 /** The part of each bar hidden under the curve. */
@@ -95,7 +95,8 @@ export function Hero({
   onRefresh,
   spins,
   onOpen,
-  circle,
+  shape,
+  gift,
   onPrize,
   youHot,
   oppHot,
@@ -103,7 +104,8 @@ export function Hero({
   /** How to show each player's live Shoe; unset when theirs is not live. */
   youHot?: LiveHighlight;
   oppHot?: LiveHighlight;
-  circle: MiddleCircle;
+  shape: LeadShape;
+  gift: LeadGift;
   /** Opens the Booster Card from the gift. */
   onPrize: () => void;
   data: Snapshot;
@@ -140,7 +142,8 @@ export function Hero({
           <LeadCircle
             leader={leader}
             gap={Math.abs(data.you.points - data.opp.points)}
-            variant={circle}
+            shape={shape}
+            gift={gift}
             onPrize={onPrize}
           />
         </motion.div>

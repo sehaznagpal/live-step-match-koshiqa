@@ -197,240 +197,24 @@
   pointer-events: auto;
 }
 
-.v3-lead-face {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: inherit;
-}
-
-.v3-lead-badge,
-.v3-lead-jump {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--bg-card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-  color: var(--side-strong);
-}
-
-.v3-lead-badge {
-  top: -5px;
-  right: -7px;
-  z-index: 2;
-  width: 22px;
-  height: 22px;
-}
-
-.v3-lead-badge .glyph {
-  width: 14px;
-  height: 14px;
-}
-
-/* Behind the face, so it shows only once it clears the circle. */
-.v3-lead-jump {
-  top: 11px;
-  left: 11px;
-  width: 24px;
-  height: 24px;
-}
-
-.v3 .v3-lead-circle.is-split {
-  width: auto;
-  height: 34px;
-  padding: 0 12px;
-  gap: 8px;
-  border-radius: 99px;
-}
-
-.v3-lead-circle.is-split .v3-lead-face {
-  width: auto;
-  background: none;
-}
-
-.v3-lead-divider {
-  width: 1px;
-  height: 16px;
-  background: currentColor;
-  opacity: 0.45;
-}
-
-.v3-lead-inline-gift {
-  display: flex;
-}
-
-.v3-lead-inline-gift .glyph {
-  width: 16px;
-  height: 16px;
-}
-
-/* Pointer tag, ribbon, scoreboard and coin draw their own shapes. */
-.v3 .v3-lead-circle:is(.is-pointer, .is-ribbon, .is-flip, .is-coin) {
-  width: auto;
-  background: none;
-  box-shadow: none;
-}
-
-.v3-lead-circle:is(.is-pointer, .is-ribbon) .v3-lead-face {
-  width: auto;
-  background: none;
-}
-
-.v3 .v3-lead-circle.is-pointer {
-  height: 32px;
-  padding: 0 12px;
-  gap: 6px;
-  border: 1.5px solid var(--side-strong);
-  border-radius: 99px;
-  background: var(--bg-card);
-  color: var(--side-strong);
-}
-
-/* A square turned on its corner, on the side of the leader's bar. */
-.v3-lead-circle.is-pointer:is(.side-you, .side-opp)::before {
-  content: '';
-  position: absolute;
-  top: calc(50% - 5px);
-  width: 10px;
-  height: 10px;
-  background: var(--bg-card);
-  border: solid var(--side-strong);
-  transform: rotate(45deg);
-}
-
-.v3-lead-circle.is-pointer.side-you::before {
-  left: -6px;
-  border-width: 0 0 1.5px 1.5px;
-}
-
-.v3-lead-circle.is-pointer.side-opp::before {
-  right: -6px;
-  border-width: 1.5px 1.5px 0 0;
-}
-
-.v3-lead-band {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 104px;
-  height: 28px;
-  background: var(--side-strong);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
-}
-
-.v3-lead-circle.is-ribbon .v3-lead-badge {
-  top: calc(50% - 11px);
-  right: -2px;
-}
-
-.v3 .v3-lead-circle:is(.is-flip, .is-coin) {
-  gap: 5px;
-}
-
-.v3-lead-board,
-.v3-lead-circle.is-flip .v3-lead-inline-gift {
-  height: 34px;
-  border-radius: 7px;
-  background: var(--bg-card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-  color: var(--side-strong);
-}
-
-.v3-lead-board {
-  display: flex;
-  gap: 2px;
-  padding: 5px 4px 3px;
-  border-top: 3px solid var(--side-strong);
-}
-
-.v3-lead-digit {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 12px;
-  padding: 0 2px;
-  border-radius: 3px;
-  background: var(--bg-sunken);
-  font-family: var(--font-heading);
-  font-size: 15px;
-  perspective: 60px;
-}
-
-/* The split across a flip digit. */
-.v3-lead-digit::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: var(--bg-card);
-}
-
-.v3-lead-digit > span {
-  display: block;
-}
-
-.v3-lead-circle.is-flip .v3-lead-inline-gift {
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-}
-
-.v3-lead-coin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border: 3px solid color-mix(in srgb, #fff 45%, var(--side-strong));
-  border-radius: 50%;
-  background: var(--side-strong);
-  color: var(--text-on-color);
-  font-family: var(--font-heading);
-}
-
-.v3-lead-circle.is-coin .v3-lead-inline-gift {
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bg-card);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-  color: var(--side-strong);
-}
-
-.v3-lead-circle.is-tied {
-  --side-strong: var(--text-secondary);
-}
-
-.v3 .v3-lead-circle.is-tied:not(.is-pointer, .is-ribbon, .is-flip, .is-coin) {
-  background: var(--bg-sunken);
-  color: var(--text-secondary);
-}
-
-.v3-summary-prize {
-  justify-content: center;
-  margin-top: 4px;
-}
-
-.v3-summary-prize .v3-link {
-  color: var(--text-primary);
-  font-size: 12px;
-}
-
+/* A button with no box of its own: the shapes inside draw themselves. */
 .v3-lead-circle {
   position: relative;
+  display: flex;
+  align-items: center;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.v3-lead-body {
+  position: relative;
+  display: flex;
+}
+
+.v3-lead-round {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -440,9 +224,132 @@
   background: var(--side-strong);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   color: var(--text-on-color);
-  font-size: 14px;
-  font-weight: 700;
   transition: background-color var(--theme-duration) var(--theme-ease);
+}
+
+.v3-lead-coin {
+  border: 3px solid color-mix(in srgb, #fff 45%, var(--side-strong));
+  font-family: var(--font-heading);
+}
+
+.v3-lead-pointer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  color: var(--side-strong);
+}
+
+/* The body sits clear of the tail. */
+.v3-lead-pointer.tail-left {
+  padding-left: 10px;
+}
+
+.v3-lead-pointer.tail-right {
+  padding-right: 10px;
+}
+
+.v3-lead-outline {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  fill: var(--bg-card);
+  stroke: var(--side-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.v3-lead-points {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-heading);
+  font-size: 15px;
+}
+
+.v3-lead-points small {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* Split: attached to the right of a round shape, tucked under its edge. */
+.v3-lead-compartment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 32px;
+  margin-left: -12px;
+  padding-left: 14px;
+  border: 1.5px solid var(--side-strong);
+  border-radius: 0 99px 99px 0;
+  background: var(--bg-card);
+  box-shadow: inset 14px 0 0 var(--bg-card), inset 15px 0 0 var(--border-subtle);
+  color: var(--side-strong);
+}
+
+/* Inside the pill it is only a divider and the gift. */
+.v3-lead-pointer .v3-lead-compartment {
+  width: 28px;
+  height: 18px;
+  margin: 0 6px 0 0;
+  padding: 0;
+  border: solid var(--border-subtle);
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.v3-lead-compartment .glyph {
+  width: 16px;
+  height: 16px;
+}
+
+.v3-lead-badge,
+.v3-lead-jump {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  color: var(--side-strong);
+}
+
+.v3-lead-badge {
+  top: -6px;
+  right: -7px;
+  z-index: 2;
+}
+
+/* On the pill's own corner, not the tip of its tail. */
+.v3-lead-body:has(.tail-right) .v3-lead-badge {
+  right: 3px;
+}
+
+/* Behind the shape, centred, so it shows only once it clears the top. */
+.v3-lead-jump {
+  top: 0;
+  left: calc(50% - 11px);
+}
+
+.v3-lead-badge .glyph,
+.v3-lead-jump .glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.v3-lead-circle.is-tied {
+  --side-strong: var(--text-secondary);
 }
 
 /* Above the bars, so each one rises out from under it. Placed as in Figma. */
@@ -464,31 +371,10 @@
   padding: 8px 16px 16px;
 }
 
-.v3-lead {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.v3-prize {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-}
-
 .v3 .v3-link {
   font-weight: 500;
   text-decoration: underline;
   text-underline-position: from-font;
-}
-
-.v3-prize .v3-link {
-  color: var(--text-primary);
-  font-size: 12px;
 }
 
 .v3-summary {

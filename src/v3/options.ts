@@ -36,19 +36,15 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('middle-circle', 'Middle circle', 'badge', [
-        ['badge', 'Number + gift badge'],
-        ['jump', 'Number + gift jump'],
-        ['split', 'Split chip'],
-        ['pointer', 'Pointer tag'],
-        ['ribbon', 'Ribbon'],
-        ['flip', 'Flip scoreboard'],
+      group('lead-shape', 'Lead shape', 'circle', [
+        ['circle', 'Circle'],
         ['coin', 'Coin'],
+        ['pointer', 'Pointer tag'],
       ]),
-      group('booster-line', 'Booster Card line', 'tap', [
-        ['tap', 'Tap the circle'],
-        ['hero', 'Under the hero'],
-        ['summary', 'In Match summary'],
+      group('lead-gift', 'Gift', 'badge', [
+        ['badge', 'Badge'],
+        ['jump', 'Jump'],
+        ['split', 'Split'],
       ]),
     ],
   },
@@ -142,8 +138,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
 ];
 
 const groups = sections.flatMap((section) => section.groups);
-
-export type BoosterLine = 'tap' | 'hero' | 'summary';
 
 export type Selection = Record<string, string>;
 

@@ -69,12 +69,12 @@ function Scoreline(props: HeadingProps) {
   const { you, opp, open, onToggle } = props;
   return (
     <Pressable className="heading-scoreline" aria-label={spoken(props)} aria-expanded={open} onClick={onToggle}>
-      <img src="/assets/avatar-you.jpg" alt="" />
+      <img className="side-you" src="/assets/avatar-you.jpg" alt="" />
       <span>Hours won</span>
       <strong>
         <b className="side-you">{you}</b> : <b className="side-opp">{opp}</b>
       </strong>
-      <img src="/assets/avatar-opp.jpg" alt="" />
+      <img className="side-opp" src="/assets/avatar-opp.jpg" alt="" />
       <Chevron open={open} />
     </Pressable>
   );
@@ -84,13 +84,14 @@ function Pills(props: HeadingProps) {
   const { you, opp, open, onToggle } = props;
   const pill = (side: 'you' | 'opp', count: number) => (
     <span className={`heading-pill side-${side}`}>
-      <img src={`/assets/avatar-${side}.jpg`} alt="" />
+      <img className={`side-${side}`} src={`/assets/avatar-${side}.jpg`} alt="" />
       <b>{count}</b>
       <small>{count === 1 ? 'hr' : 'hrs'}</small>
     </span>
   );
   return (
     <Pressable className="heading-pills" aria-label={spoken(props)} aria-expanded={open} onClick={onToggle}>
+      <span>Hours won</span>
       {pill('you', you)}
       {pill('opp', opp)}
       <Chevron open={open} />

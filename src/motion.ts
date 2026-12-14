@@ -188,18 +188,15 @@ export const leadCircle = {
   pop: { scale: [1, 1.14, 1], duration: 0.35 },
   /** The gift badge on the circle's corner. */
   badge: { scale: [1, 1.35, 0.95, 1], duration: 0.6, delay: 2.5, repeatDelay: 7.4 },
-  /** Out of the top of the number in a small arc, a landing, then back out of sight. */
+  /** Straight up out of the top, one small bounce, straight back down. y is from hidden. */
   jump: {
-    x: [0, 7, 13, 13, 13],
-    y: [0, -44, -29, -29, 0],
-    opacity: [0, 1, 1, 1, 0],
-    times: [0, 0.2, 0.36, 0.78, 1],
-    duration: 1.9,
+    y: [0, -30, -20, -26, -20, -20, 0],
+    opacity: [0, 1, 1, 1, 1, 1, 0],
+    times: [0, 0.15, 0.27, 0.37, 0.47, 0.8, 1],
+    duration: 1.8,
     delay: 2.5,
-    repeatDelay: 6.1,
+    repeatDelay: 6.2,
   },
-  /** Flip scoreboard: each half of a digit's turn. */
-  flip: 0.2,
   /** The coin's one spin. */
   spin: 0.7,
 };

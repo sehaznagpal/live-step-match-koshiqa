@@ -2,7 +2,6 @@ import { useContext, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { v3 } from '../motion';
 import { CountUp, SyncContext } from '../components/animated';
-import { Glyph } from '../components/atoms';
 import { type Snapshot } from './data';
 import { Press, type InfoSheetKind } from './InfoSheets';
 
@@ -18,24 +17,6 @@ function Enter({ order, children, className }: { order: number; children: ReactN
     >
       {children}
     </motion.div>
-  );
-}
-
-export function Prize({ onPrize }: { onPrize: () => void }) {
-  return (
-    <div className="v3-lead">
-      <Enter order={1}>
-        <p className="v3-prize">
-          <Glyph icon="Gift" />
-          <span>
-            Playing for a{' '}
-            <button type="button" className="v3-link" onClick={onPrize}>
-              Booster Card
-            </button>
-          </span>
-        </p>
-      </Enter>
-    </div>
   );
 }
 
@@ -76,7 +57,7 @@ function StatRow({
   );
 }
 
-export function MatchSummary({ data, onOpen, onPrize }: { data: Snapshot; onOpen: Open; onPrize?: () => void }) {
+export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open }) {
   // Fresh once the opponent has synced.
   const { synced } = useContext(SyncContext);
   return (
@@ -115,17 +96,6 @@ export function MatchSummary({ data, onOpen, onPrize }: { data: Snapshot; onOpen
             {synced ? 'Live' : '2:26 PM'}
           </span>
         </span>
-        {onPrize && (
-          <p className="v3-prize v3-summary-prize">
-            <Glyph icon="Gift" />
-            <span>
-              Playing for a{' '}
-              <button type="button" className="v3-link" onClick={onPrize}>
-                Booster Card
-              </button>
-            </span>
-          </p>
-        )}
       </div>
     </Enter>
   );

@@ -4,10 +4,10 @@ import type { ChartStyle } from '../components/analytics';
 import { FireContext } from '../components/fire';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
-import type { MiddleCircle } from './LeadCircle';
+import type { LeadGift, LeadShape } from './LeadCircle';
 import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
-import { colours, fromUrl, toUrl, type BoosterLine } from './options';
+import { colours, fromUrl, toUrl } from './options';
 import { OptionsPanel } from './OptionsPanel';
 import type { LiveHighlight } from './LiveHighlight';
 import { forgetTip } from './Torty';
@@ -67,8 +67,8 @@ export function AppV3() {
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}
-                circle={selection['middle-circle'] as MiddleCircle}
-                boosterLine={selection['booster-line'] as BoosterLine}
+                shape={selection['lead-shape'] as LeadShape}
+                gift={selection['lead-gift'] as LeadGift}
               />
             </div>
           </div>

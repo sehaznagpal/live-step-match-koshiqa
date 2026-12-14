@@ -67,6 +67,13 @@ const hours: [HourRowState, string, string, string, string][] = [
   ['Lost', '8 – 9 AM', '900', '1,100', '−200'],
 ];
 
+// The strip has Saksham ahead from 6 AM; only v3 lists those two hours as well.
+const v3Hours: typeof hours = [
+  ...hours,
+  ['Lost', '7 – 8 AM', '800', '950', '−150'],
+  ['Lost', '6 – 7 AM', '250', '350', '−100'],
+];
+
 // One square per hour: _ not played, o opponent won, y you won, ? not synced.
 const strip = '______ooooooyy???_______';
 
@@ -107,11 +114,11 @@ export type ChartStyle = {
   heading: BreakdownHeading;
 };
 
-/** The breakdown lists 8 AM to 6 PM, latest first. */
+/** v3's breakdown lists 6 AM to 6 PM, latest first. */
 const LATEST_ROW = 17;
 const rowOf = (hour: number) => LATEST_ROW - hour;
 /** Only hours that have started and have a row can be tapped. */
-const tappable = (hour: number) => hour <= Math.floor(16.43) && rowOf(hour) < hours.length;
+const tappable = (hour: number) => hour <= Math.floor(16.43) && rowOf(hour) < v3Hours.length;
 const clock = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
 /** How long the Now and synced tags stay after the chart first comes into view. */
@@ -261,7 +268,8 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
   const [picked, setPicked] = useState<{ row: number; wait: number; n: number }>();
   const [flash, setFlash] = useState<number>();
   const Heading = v3 && breakdownHeadings[v3.heading];
-  const won = (state: HourRowState) => hours.filter(([s]) => s === state).length;
+  const list = v3 ? v3Hours : hours;
+  const won = (state: HourRowState) => list.filter(([s]) => s === state).length;
   const pick = (hour: number) => {
     setPicked((last) => ({ row: rowOf(hour), wait: open ? 0 : disclose.duration * 1000 + 50, n: (last?.n ?? 0) + 1 }));
     setFlash(undefined);
@@ -341,7 +349,7 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
                 <span>Diff</span>
               </div>
               <div ref={rows}>
-                {hours.map(([state, hour, you, opp, diff], row) => (
+                {list.map(([state, hour, you, opp, diff], row) => (
                   <HourRow key={hour} state={state} hour={{ hour, you, opp, diff }} flash={flash === row} />
                 ))}
               </div>

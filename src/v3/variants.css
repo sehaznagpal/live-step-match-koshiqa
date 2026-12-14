@@ -370,9 +370,11 @@
 }
 
 .v3 :is(.heading-scoreline, .heading-pill) img {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  margin: 0 2px;
   border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--side);
   object-fit: cover;
 }
 
