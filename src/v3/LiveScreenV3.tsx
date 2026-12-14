@@ -4,9 +4,8 @@ import { collapse, refresh as refreshMotion } from '../motion';
 import { SyncContext } from '../components/animated';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
-import { ShoeSheet, ShoesCard, type ShoeSheetState } from '../components/shoe';
+import { ShoeSheet, ShoesCard, slots, type ShoeSheetState, type Slot } from '../components/shoe';
 import { PointsOverview, type ChartStyle } from '../components/analytics';
-import { Takeover } from '../screens/Takeover';
 import { CollapsedV3 } from './Collapsed';
 import { MatchSummary, Prize } from './Content';
 import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
@@ -15,6 +14,7 @@ import type { MiddleCircle } from './LeadCircle';
 import type { LiveHighlight } from './LiveHighlight';
 import type { BoosterLine } from './options';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
+import { TakeoverV3 } from './TakeoverV3';
 import { RewardSheet } from './Sheets';
 import { BottomBarV3, TortyBubble, useTortyTip } from './Torty';
 
@@ -54,6 +54,7 @@ export function LiveScreenV3({
   const second = myShoe === 'used';
   const shoesLeft = (second ? 1 : 2) - (boosted ? 1 : 0);
   const [takingOver, setTakingOver] = useState(false);
+  const [slot, setSlot] = useState<Slot>('Now');
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
   const [collapsed, setCollapsed] = useState(false);
   const [spins, setSpins] = useState(0);
@@ -178,7 +179,8 @@ export function LiveScreenV3({
                 onClose={close}
                 onUse={() => openSlotPicker(true)}
                 onCancel={() => setSheet(pickedFromSheet ? 'open' : 'closed')}
-                onActivate={() => {
+                onActivate={(picked) => {
+                  setSlot(picked);
                   setSheet('closed');
                   setTakingOver(true);
                 }}
@@ -188,7 +190,7 @@ export function LiveScreenV3({
             {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
           </AnimatePresence>
 
-          {takingOver && <Takeover onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
+          {takingOver && <TakeoverV3 time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
         </div>
       </SyncContext.Provider>
     </ScrollRootContext.Provider>

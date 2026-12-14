@@ -144,6 +144,9 @@ export const takeover = {
   ease: ease.inOut,
 };
 
+/** v3's takeover, in seconds: gather until `release`, then settle and fade. */
+export const takeoverV3 = { release: 0.7, shake: 0.15, fade: 0.3, total: 1.8 };
+
 /** Hourly breakdown Show / Hide. */
 export const disclose = { duration: 0.35, ease: ease.out };
 

@@ -286,7 +286,7 @@ export type ShoeSheetState =
 
 export type Slot = 'Now' | 'Next';
 
-const slots: Record<Slot, { time: string; body: string }> = {
+export const slots: Record<Slot, { time: string; body: string }> = {
   Now: { time: '7:00 – 7:30 PM', body: '18 min left in this slot' },
   Next: { time: '7:30 – 8:00 PM', body: 'Full 30 minutes' },
 };

@@ -1,13 +1,12 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 
 export type ShoeVariants = {
   ready: 'pilot' | 'dim';
   style: 'moving' | 'stroke';
   count: 'show' | 'hide';
   button: 'ignite' | 'hold' | 'tap';
-  takeover: 'ripple' | 'dash' | 'stamp';
+  takeover: 'surge' | 'charge' | 'slam';
 };
 
 export const ShoeVariantContext = createContext<ShoeVariants | null>(null);
@@ -95,63 +94,3 @@ export function HoldButton({
     </button>
   );
 }
-
-/** A ring in your colour, out from the Shoe button across the screen. */
-function Ripple() {
-  return (
-    <svg className="takeover-fx" viewBox="0 0 393 852" aria-hidden>
-      <motion.circle
-        cx="197"
-        cy="768"
-        fill="none"
-        stroke="var(--you)"
-        strokeWidth="5"
-        initial={{ r: 38, opacity: 1 }}
-        animate={{ r: 860, opacity: [1, 1, 0] }}
-        transition={{ duration: 0.8, ease: 'easeOut' }}
-      />
-    </svg>
-  );
-}
-
-/** A few speed lines trailing the shoe as it dashes in. */
-function SpeedLines() {
-  return (
-    <svg className="takeover-fx" viewBox="0 0 393 852" aria-hidden>
-      {[282, 306, 330, 356].map((y, i) => (
-        <motion.path
-          key={y}
-          d={`M${i % 2 ? 58 : 34} ${y}h${i % 2 ? 52 : 70}`}
-          stroke="#d2d2d7"
-          strokeWidth="4"
-          strokeLinecap="round"
-          initial={{ x: -220, opacity: 0 }}
-          animate={{ x: 0, opacity: [0, 1, 0] }}
-          transition={{ duration: 0.6, delay: i * 0.03, ease: 'easeOut' }}
-        />
-      ))}
-    </svg>
-  );
-}
-
-/** A small puff of dust where the shoe lands. */
-function Dust() {
-  return (
-    <svg className="takeover-fx" viewBox="0 0 393 852" aria-hidden>
-      {[-3, -2, -1, 1, 2, 3].map((side) => (
-        <motion.circle
-          key={side}
-          cx={197 + side * 20}
-          cy="382"
-          r={11 - Math.abs(side) * 2}
-          fill="#d2d2d7"
-          initial={{ x: 0, y: 0, opacity: 0 }}
-          animate={{ x: side * 18, y: -Math.abs(side) * 5, opacity: [0, 0.9, 0] }}
-          transition={{ duration: 0.55, delay: 0.28, ease: 'easeOut' }}
-        />
-      ))}
-    </svg>
-  );
-}
-
-export const takeoverEffects = { ripple: Ripple, dash: SpeedLines, stamp: Dust };

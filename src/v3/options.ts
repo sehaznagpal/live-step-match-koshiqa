@@ -102,10 +102,10 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['hold', 'Hold to activate'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Takeover', 'ripple', [
-        ['ripple', 'Ripple'],
-        ['dash', 'Shoe dash'],
-        ['stamp', 'Stamp'],
+      group('takeover', 'Takeover', 'surge', [
+        ['surge', 'Ember surge'],
+        ['charge', 'Charge and release'],
+        ['slam', 'Power slam'],
       ]),
       group('flame-colour', 'Flame colour', 'orange', [
         ['orange', 'Orange'],
