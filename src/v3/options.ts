@@ -85,12 +85,12 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['dim', 'Dim'],
         ['full', 'Full'],
       ]),
-      group('shoe-button', 'Activate by', 'ignite', [
+      group('shoe-button', 'Activate by', 'swipe', [
         ['ignite', 'Hold'],
         ['swipe', 'Swipe'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Animation', 'surge', [
+      group('takeover', 'Animation', 'matchstick', [
         ['surge', 'Embers'],
         ['charge', 'Charge'],
         ['slam', 'Slam'],

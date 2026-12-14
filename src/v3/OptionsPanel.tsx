@@ -42,12 +42,12 @@ export function OptionsPanel({
   return (
     <>
       <Pressable className="options-open" aria-expanded={open} onClick={() => setOpen(true)}>
-        Control panel
+        Try variants
       </Pressable>
       {open && <div className="options-backdrop" onClick={() => setOpen(false)} />}
-      <aside className={`options${open ? ' is-open' : ''}`} aria-label="Control panel">
+      <aside className={`options${open ? ' is-open' : ''}`} aria-label="Try variants">
         <div className="options-header">
-          <h2>Control panel</h2>
+          <h2>Try variants</h2>
           <Pressable className="options-close" onClick={() => setOpen(false)}>
             Done
           </Pressable>
