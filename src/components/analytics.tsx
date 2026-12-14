@@ -163,8 +163,9 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         role={v3 ? 'group' : 'img'}
         aria-label="Steps through the day"
       >
-        <rect x={now.x} y="4" width={W - now.x} height="114" fill={v3 ? '#f7f7f7' : 'var(--bg-sunken)'} />
-        <path d={`M0 76.46H${W}M0 34.92H${W}`} stroke="var(--border-subtle)" strokeDasharray="3 4" />
+        {/* v3 leaves the rest of the day blank, and ends the gridlines at the Now line. */}
+        {!v3 && <rect x={now.x} y="4" width={W - now.x} height="114" fill="var(--bg-sunken)" />}
+        <path d={`M0 76.46H${v3 ? now.x : W}M0 34.92H${v3 ? now.x : W}`} stroke="var(--border-subtle)" strokeDasharray="3 4" />
         <path d={`M0 118H${W}`} stroke="var(--border-subtle)" strokeWidth="1.5" />
         <g strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <path d={line(theirSteps)} stroke="var(--opp)" />
@@ -257,7 +258,7 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         synced 2:26
       </span>
       <span className={`chart-label chart-now label-middle${tag}`} style={at(now.x, -7)}>Now</span>
-      <span className={`chart-label label-middle label-centred${v3 ? ' chart-left' : ''}`} style={at((now.x + W) / 2, 55)}>7h left</span>
+      <span className={`chart-label label-middle label-centred${v3 ? ' chart-left' : ''}`} style={at((now.x + W) / 2, v3 ? 61 : 55)}>7h left</span>
     </div>
   );
 }
