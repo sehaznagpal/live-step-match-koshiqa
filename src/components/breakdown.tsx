@@ -2,7 +2,7 @@
 import { Glyph, Pressable } from './atoms';
 
 export type HourWhose = 'mine' | 'mine-grey' | 'both';
-export type HourMarkShape = 'square' | 'crown' | 'gold' | 'square-crown';
+export type HourMarkShape = 'square' | 'crown' | 'gold';
 
 /** Flat crown, 10.6 wide and 8 tall, from its top-left corner. */
 const CROWN = 'M0 2L2.65 4.5L5.3 0L7.95 4.5L10.6 2L9.4 8H1.2Z';
@@ -37,25 +37,19 @@ export function HourMark({
   const mine = kind === 'y';
   if ((!mine && kind !== 'o') || (whose === 'mine-grey' && !mine)) return neutral(x, size, top);
   const colour = `var(--${mine ? 'you' : 'opp'})`;
-  const square = <rect x={x} y={top} width={size} height={size} rx="2.5" fill={colour} />;
-  // `scale` 1 is the small crown that rides on a square.
-  const crown = (y: number, gold: boolean, scale = 1) => (
+  if (shape === 'square') return <rect x={x} y={top} width={size} height={size} rx="2.5" fill={colour} />;
+  // Scaled from its 8px height to the square's, and centred on the hour.
+  const scale = size / 8;
+  const gold = shape === 'gold';
+  return (
     <path
       d={CROWN}
-      transform={`translate(${scale === 1 ? x : x + (size - 10.6 * scale) / 2} ${y}) scale(${scale})`}
+      transform={`translate(${x + (size - 10.6 * scale) / 2} ${top}) scale(${scale})`}
       fill={gold ? GOLD.fill : colour}
       stroke={gold ? GOLD.line : undefined}
       strokeWidth={gold ? 0.8 : undefined}
       strokeLinejoin="round"
     />
-  );
-  if (shape === 'square') return square;
-  if (shape === 'crown' || shape === 'gold') return crown(top, shape === 'gold', size / 8);
-  return (
-    <>
-      {square}
-      {crown(top - 10, true)}
-    </>
   );
 }
 

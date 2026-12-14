@@ -102,8 +102,11 @@ const line = (points: Point[]) =>
 const now = { x: hourX(16.43), y: 11.4 };
 const synced = { x: hourX(14.43), y: 29.5 };
 
-/** Places an HTML label on the board, so it keeps its type size at any width. */
-const at = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
+/**
+ * v3's board: the marks sit as far under the baseline as the axis labels sit under
+ * them (6px of white each), and the board ends with the labels.
+ */
+const V3_BOARD = { height: 154, marks: 125, axis: 140 };
 
 /** What v3 changes about the chart and breakdown. v2 passes nothing. */
 export type ChartStyle = {
@@ -120,24 +123,40 @@ const rowOf = (hour: number) => LATEST_ROW - hour;
 const tappable = (hour: number) => hour <= Math.floor(16.43) && rowOf(hour) < v3Hours.length;
 const clock = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
-/** How long the Now and synced tags stay after the chart first comes into view. */
-const TAGS_HOLD = 6000;
+/** How long the Now and synced tags stay after the first swipe or scroll. */
+const TAGS_HOLD = 4000;
 
 /** Lines and hour strip, after the Figma "Day chart". */
 function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => void }) {
   const [ref, seen] = useFillInView<HTMLDivElement>();
   const [faded, setFaded] = useState(false);
+  // The tags wait for the chart to come into view, and stay until the screen is moved.
+  const scroller = useContext(ScrollRootContext);
   useEffect(() => {
-    if (!v3 || !seen) return;
-    const timer = setTimeout(() => setFaded(true), TAGS_HOLD);
-    return () => clearTimeout(timer);
+    const screen = scroller?.current;
+    if (!v3 || !seen || !screen) return;
+    const moves = ['scroll', 'wheel', 'touchmove'];
+    let timer: ReturnType<typeof setTimeout>;
+    const stop = () => moves.forEach((move) => screen.removeEventListener(move, start));
+    const start = () => {
+      stop();
+      timer = setTimeout(() => setFaded(true), TAGS_HOLD);
+    };
+    moves.forEach((move) => screen.addEventListener(move, start, { passive: true }));
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
   }, [seen, Boolean(v3)]);
-  const tag = v3 ? ` chart-tag${faded ? ' is-faded' : ''}` : '';
+  const tag = v3 ? ` chart-tag${!seen ? ' is-waiting' : faded ? ' is-faded' : ''}` : '';
+  const board = v3 ? V3_BOARD : { height: H, marks: 128, axis: 142 };
+  /** Places an HTML label on the board, so it keeps its type size at any width. */
+  const at = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / board.height) * 100}%` });
 
   return (
     <div className="day-chart" ref={ref}>
       <svg
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 0 ${W} ${board.height}`}
         width="100%"
         preserveAspectRatio="xMidYMid meet"
         fill="none"
@@ -156,13 +175,13 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         <path d={`M${now.x} 4V118`} stroke={v3 ? 'var(--you)' : 'var(--text-primary)'} strokeWidth="1.2" strokeDasharray="3 3" />
         {Array.from(strip, (kind, i) =>
           v3 && (kind === 'y' || (v3.whose !== 'mine' && kind !== '?' && kind !== '_')) ? (
-            <HourMark key={i} whose={v3.whose} shape={v3.mark} kind={kind} x={i * SQUARE_STEP} top={128} size={SQUARE} />
+            <HourMark key={i} whose={v3.whose} shape={v3.mark} kind={kind} x={i * SQUARE_STEP} top={board.marks} size={SQUARE} />
           ) : v3?.empty === 'blank' ? null : v3 ? (
             <rect
               key={i}
               className="hour-mark"
               x={i * SQUARE_STEP + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 4)}
-              y={128 + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 1.25)}
+              y={board.marks + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 1.25)}
               width={v3.empty === 'dot' ? 5 : 8}
               height={v3.empty === 'dot' ? 5 : 2.5}
               rx={v3.empty === 'dot' ? 2.5 : 1.25}
@@ -200,7 +219,7 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
                 x={hourX(hour)}
                 y="4"
                 width={W / 24}
-                height="138"
+                height={board.axis - 4}
                 role="button"
                 tabIndex={0}
                 aria-label={`Show ${clock(hour)} in the hourly breakdown`}
@@ -229,7 +248,7 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         <span
           key={i}
           className={`chart-label${i === 0 ? '' : i === 4 ? ' label-end' : ' label-middle'}`}
-          style={at(hourX(i * 6), 142)}
+          style={at(hourX(i * 6), board.axis)}
         >
           {label}
         </span>

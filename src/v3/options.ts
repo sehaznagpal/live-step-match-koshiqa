@@ -36,9 +36,9 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('pointer-at', 'Hero / Pointer tag position', 'bottom', [
-        ['bottom', 'Bottom'],
-        ['middle', 'Middle'],
+      group('pointer-at', 'Hero / Pointer tag position', 'between', [
+        ['between', 'Between bars'],
+        ['leader', 'On leader’s bar'],
       ]),
       group('live-hero', 'Hero / Live Shoe pattern', 'chevrons', [
         ['chevrons', 'Chevron stripes'],
@@ -66,7 +66,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['square', 'Square'],
         ['crown', 'Crown'],
         ['gold', 'Gold crown'],
-        ['square-crown', 'Square with crown'],
       ]),
       group('empty-hours', 'Hour by hour / Empty hours', 'dash', [
         ['dash', 'Dash'],

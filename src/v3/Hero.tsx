@@ -113,9 +113,8 @@ export function Hero({
 }) {
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
-  // Middle: halfway up what shows of the shorter bar, less half the tag's height.
-  const shorter = barHeight(Math.min(data.you.points, data.opp.points));
-  const middle = pointerAt === 'middle' ? { bottom: (shorter + HIDDEN) / 2 - 16 } : undefined;
+  // On the leader's bar: from the middle of the screen to the middle of that 124px column.
+  const shift = pointerAt === 'leader' && data.you.points !== data.opp.points ? COLUMN[leader] + 62 - 196.5 : 0;
   return (
     <section className="v3-hero">
       <motion.div
@@ -133,8 +132,8 @@ export function Hero({
         <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} />
       </div>
 
-      {/* Between the two bars: just above the curve, or halfway up the shorter one. */}
-      <div className="v3-vs" style={middle}>
+      {/* Just above the curve: between the two bars, or on the leader's. */}
+      <div className="v3-vs" style={{ transform: `translateX(${shift}px)` }}>
         <motion.div
           initial={reduced ? { opacity: 0 } : { opacity: 0, ...v3.vs.from }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}

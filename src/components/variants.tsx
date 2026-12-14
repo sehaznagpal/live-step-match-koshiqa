@@ -1,7 +1,6 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import { ShoeIcon } from './atoms';
 
 import type { ReadyStyle } from './ready';
 
@@ -97,7 +96,7 @@ export function HoldButton({
 }
 
 /**
- * Drag the Shoe to the right end to activate; the fire fills in behind it.
+ * Drag the knob to the right end to activate; the fire fills in behind it.
  * Letting go early springs it back.
  */
 export function SwipeButton({ label, onDone, disabled = false }: { label: string; onDone: () => void; disabled?: boolean }) {
@@ -156,9 +155,7 @@ export function SwipeButton({ label, onDone, disabled = false }: { label: string
           event.preventDefault();
           done();
         }}
-      >
-        <ShoeIcon size={40} flame="off" />
-      </motion.button>
+      />
     </div>
   );
 }
