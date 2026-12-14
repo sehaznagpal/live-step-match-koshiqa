@@ -11,7 +11,7 @@ import { MatchSummary } from './Content';
 import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import type { LeadGift, LeadShape } from './LeadCircle';
-import type { LiveHighlight } from './LiveHighlight';
+import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { TakeoverV3 } from './TakeoverV3';
 import { RewardSheet } from './Sheets';
@@ -27,6 +27,7 @@ export function LiveScreenV3({
   gift,
   myShoe,
   highlight,
+  badge,
   whose,
   mark,
   heading,
@@ -35,6 +36,7 @@ export function LiveScreenV3({
   mark: ChartStyle['mark'];
   heading: ChartStyle['heading'];
   highlight: LiveHighlight;
+  badge: LiveBadge;
   myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
@@ -127,7 +129,7 @@ export function LiveScreenV3({
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} shape={shape} gift={gift} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+            <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} shape={shape} gift={gift} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
               <SwipeHint onClick={scrollToStats} />
               <MatchSummary data={data} onOpen={setSheet} />

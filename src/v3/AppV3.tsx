@@ -9,7 +9,7 @@ import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl } from './options';
 import { OptionsPanel } from './OptionsPanel';
-import type { LiveHighlight } from './LiveHighlight';
+import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 import { forgetTip } from './Torty';
 
 const themeTiming = {
@@ -64,6 +64,7 @@ export function AppV3() {
                 mark={selection['hour-mark'] as ChartStyle['mark']}
                 heading={selection['breakdown-heading'] as ChartStyle['heading']}
                 highlight={selection['live-hero'] as LiveHighlight}
+                badge={selection['live-badge'] as LiveBadge}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}

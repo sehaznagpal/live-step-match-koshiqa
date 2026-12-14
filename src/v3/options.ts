@@ -114,10 +114,18 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Live Shoe highlight',
     groups: [
-      group('live-hero', 'Live Shoe highlight', 'stripes', [
+      group('live-hero', 'Live Shoe highlight', 'footprints', [
+        ['footprints', 'Footprints'],
         ['stripes', 'Bar stripes'],
         ['chevrons', 'Chevron stripes'],
-        ['flames', 'Bar flames'],
+        ['dots', 'Rising dots'],
+        ['speed', 'Speed lines'],
+        ['zigzag', 'Zigzag'],
+      ]),
+      group('live-badge', '2× on avatar', 'pill', [
+        ['pill', 'Bottom pill'],
+        ['corner', 'Corner badge'],
+        ['off', 'Off'],
       ]),
     ],
   },

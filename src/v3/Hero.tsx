@@ -5,7 +5,7 @@ import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
-import { BarFlames, BarHighlight, type LiveHighlight } from './LiveHighlight';
+import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle, type LeadGift, type LeadShape } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
@@ -21,7 +21,9 @@ function Player({
   leader,
   onOpen,
   hot,
+  badge,
 }: {
+  badge: LiveBadge;
   side: Side;
   points: number;
   leader: boolean;
@@ -66,28 +68,26 @@ function Player({
         }}
       >
         <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
+        {hot && <AvatarBadge kind={badge} />}
       </motion.div>
 
-      <span className="v3-bar-wrap">
-        {hot === 'flames' && <BarFlames />}
-        <motion.button
-          type="button"
-          className="v3-bar"
-          aria-label={`${you ? 'Your' : "Saksham's"} ${points} points. Open the points breakdown`}
-          onClick={onOpen}
-          whileTap={reduced ? undefined : { scale: v3.press.scale }}
-          initial={{ height: reduced ? barHeight(points) : 0 }}
-          animate={{ height: barHeight(points) }}
-          transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
-        >
-          <span className="v3-face" />
-          {hot && hot !== 'flames' && <BarHighlight kind={hot} />}
-          <span className="v3-score">
-            <CountUp value={points} fromZero delay={delay} />
-          </span>
-          <span className="v3-unit">pts</span>
-        </motion.button>
-      </span>
+      <motion.button
+        type="button"
+        className="v3-bar"
+        aria-label={`${you ? 'Your' : "Saksham's"} ${points} points. Open the points breakdown`}
+        onClick={onOpen}
+        whileTap={reduced ? undefined : { scale: v3.press.scale }}
+        initial={{ height: reduced ? barHeight(points) : 0 }}
+        animate={{ height: barHeight(points) }}
+        transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
+      >
+        <span className="v3-face" />
+        {hot && <BarHighlight kind={hot} />}
+        <span className="v3-score">
+          <CountUp value={points} fromZero delay={delay} />
+        </span>
+        <span className="v3-unit">pts</span>
+      </motion.button>
     </div>
   );
 }
@@ -102,7 +102,9 @@ export function Hero({
   onPrize,
   youHot,
   oppHot,
+  badge,
 }: {
+  badge: LiveBadge;
   /** How to show each player's live Shoe; unset when theirs is not live. */
   youHot?: LiveHighlight;
   oppHot?: LiveHighlight;
@@ -130,8 +132,8 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} />
-        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} />
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} />
       </div>
 
       {/* A fixed spot between the two bars, just above the curve. */}

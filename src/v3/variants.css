@@ -259,62 +259,94 @@
   }
 }
 
-.v3 .bar-chevrons {
+.v3 .bar-pattern {
   width: 100%;
   height: 100%;
   fill: var(--tint);
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
-.v3 .bar-chevrons g {
-  animation: v3-chevrons 4s linear infinite;
+.v3 :is(.rise-dots, .rise-speed, .rise-zigzag) {
+  fill: none;
+  stroke: var(--tint);
+  stroke-linecap: round;
 }
 
-@keyframes v3-chevrons {
+.v3 .rise-speed {
+  stroke-width: 3;
+}
+
+.v3 .rise-zigzag {
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* Each moves up by exactly one repeat of its pattern. */
+.v3 .rise-chevrons {
+  animation: v3-rise-28 4s linear infinite;
+}
+
+.v3 .rise-footprints {
+  animation: v3-rise-64 9s linear infinite;
+}
+
+.v3 .rise-zigzag {
+  animation: v3-rise-24 3.5s linear infinite;
+}
+
+@keyframes v3-rise-28 {
   to {
     transform: translateY(-28px);
   }
 }
 
-/* Behind the bar, showing past its top and sides. The sides stop above the lead shape. */
-.v3 .v3-bar-wrap {
-  position: relative;
+@keyframes v3-rise-64 {
+  to {
+    transform: translateY(-64px);
+  }
 }
 
-.v3 .bar-flames {
+@keyframes v3-rise-24 {
+  to {
+    transform: translateY(-24px);
+  }
+}
+
+/* ---------- 2× on a live player's avatar ---------- */
+
+.v3 .avatar-2x {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--bg-card);
+  border-radius: 99px;
+  background: var(--fire);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.v3 .bar-flames .big-flame {
-  position: absolute;
+/* Centred on the lower edge of the ring. */
+.v3 .avatar-2x.is-pill {
+  bottom: -10px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 17px;
 }
 
-.v3 .bar-flame-top {
-  bottom: calc(100% - 4px);
-  left: 0;
-  width: 100%;
-  height: 48px;
-}
-
-.v3 .bar-flame-left,
-.v3 .bar-flame-right {
-  top: -12px;
-  width: 20px;
-  height: calc(100% - 72px);
-}
-
-.v3 .bar-flame-left {
-  left: -8px;
-}
-
-.v3 .bar-flame-right {
-  right: -8px;
+.v3 .avatar-2x.is-corner {
+  right: -5px;
+  bottom: -5px;
+  width: 25px;
+  height: 25px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 :is(.bar-stripes, .bar-chevrons g) {
+  .v3 :is(.bar-stripes, .rise-chevrons, .rise-footprints, .rise-zigzag) {
     animation: none;
   }
 }
