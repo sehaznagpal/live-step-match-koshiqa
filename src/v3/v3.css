@@ -921,3 +921,9 @@
   height: 9px;
   border-radius: 50%;
 }
+
+/* Quieter than the lines and the axis: the rest of the day has not happened. */
+.v3 .day-chart .chart-left {
+  color: #aeaeb2;
+  font-size: 10px;
+}
