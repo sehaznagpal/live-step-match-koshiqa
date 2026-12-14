@@ -4,7 +4,7 @@ import { liveFire, sheet, toggle } from '../motion';
 import { opponent } from '../data';
 import { FadeUp, SyncContext } from './animated';
 import { FireContext, FireGradient } from './fire';
-import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeOwner, type Side } from './atoms';
+import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeFlame, type ShoeOwner, type Side } from './atoms';
 import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
 
@@ -88,7 +88,11 @@ export function ShoeButton({
           </svg>
         )}
         <span className="fab-shoe">
-          <ShoeIcon owner={state === 'Used up' ? 'Locked' : 'You'} size={58} />
+          <ShoeIcon
+            owner={state === 'Used up' ? 'Locked' : 'You'}
+            size={58}
+            flame={state === 'Live' ? 'live' : 'ready'}
+          />
         </span>
         {count !== undefined && <CountBadge count={count} />}
       </span>
@@ -139,6 +143,18 @@ const shoeRows: Record<ShoeRowState, { title: string; body: string; owner: ShoeO
   'Opponent idle': { title: 'Shoe 2', body: 'Not activated yet', owner: 'Opponent' },
 };
 
+/** Which rows show a flame in v3: live ones, and unused unlocked ones now and then. */
+const rowFlame: Record<ShoeRowState, ShoeFlame> = {
+  Ready: 'ready',
+  Scheduled: 'ready',
+  Live: 'live',
+  Locked: 'off',
+  Used: 'off',
+  Missed: 'off',
+  'Opponent used': 'off',
+  'Opponent idle': 'ready',
+};
+
 export function ShoeRow({
   state = 'Ready',
   body,
@@ -152,7 +168,7 @@ export function ShoeRow({
   const row = shoeRows[state];
   return (
     <div className={`shoe-row state-${state.toLowerCase().replace(' ', '-')}`}>
-      <ShoeIcon owner={row.owner} size={48} />
+      <ShoeIcon owner={row.owner} size={48} flame={rowFlame[state]} />
       <div className="shoe-row-text">
         <p className="shoe-row-title">
           {row.title}
@@ -232,11 +248,11 @@ export function Tabs({
   );
 }
 
-export function SheetHeader({ onClose }: { onClose?: () => void }) {
+export function SheetHeader({ onClose, flame }: { onClose?: () => void; flame?: ShoeFlame }) {
   return (
     <div className="sheet-header">
       <span className="sheet-art">
-        <ShoeIcon size={60} />
+        <ShoeIcon size={60} flame={flame} />
       </span>
       <div className="sheet-title">
         <h2>2× Shoe</h2>
@@ -297,8 +313,11 @@ export function ShoeSheet({
   onUse,
   onCancel,
   onActivate,
+  bare = false,
 }: {
   state: ShoeSheetState;
+  /** No You / opponent tabs and no help link. */
+  bare?: boolean;
   /** Your Shoes left, shown on the tab. */
   shoesLeft?: number;
   onClose?: () => void;
@@ -333,16 +352,18 @@ export function ShoeSheet({
     >
       <span className="handle" />
       <Item order={0}>
-        <SheetHeader onClose={onClose} />
+        <SheetHeader onClose={onClose} flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : 'ready'} />
       </Item>
-      <Item order={1}>
-        <Tabs
-          active={state === 'Opponent' ? 'Opponent' : 'You'}
-          youCount={`${shoesLeft} left`}
-          oppCount="1 left"
-          onChange={onTab}
-        />
-      </Item>
+      {!bare && (
+        <Item order={1}>
+          <Tabs
+            active={state === 'Opponent' ? 'Opponent' : 'You'}
+            youCount={`${shoesLeft} left`}
+            oppCount="1 left"
+            onChange={onTab}
+          />
+        </Item>
+      )}
 
       {state === 'You · Ready' && (
         <>
@@ -424,18 +445,21 @@ export function ShoeSheet({
           </Item>
         </>
       )}
-      <Item order={5}>
-        <Button kind="Text" label="How 2× Shoes work" />
-      </Item>
+      {!bare && (
+        <Item order={5}>
+          <Button kind="Text" label="How 2× Shoes work" />
+        </Item>
+      )}
     </motion.div>
   );
 }
 
-type Tile = {
+export type Tile = {
   title: string;
   body: string;
   owner: ShoeOwner;
   live?: boolean;
+  used?: boolean;
   action?: 'Activate' | 'Locked';
 };
 
@@ -455,15 +479,15 @@ const yourTiles: Record<'Ready' | 'Live' | 'Used up', Tile[]> = {
 };
 
 const theirTiles: Tile[] = [
-  { title: 'Shoe 1', body: shoeRows['Opponent used'].body, owner: 'Opponent' },
+  { title: 'Shoe 1', body: shoeRows['Opponent used'].body, owner: 'Opponent', used: true },
   { title: 'Shoe 2', body: shoeRows['Opponent idle'].body, owner: 'Opponent' },
 ];
 
 function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate?: () => void }) {
   const kind = tile.live ? 'live' : tile.owner.toLowerCase();
   return (
-    <div className={`shoe-tile tile-${kind}`}>
-      <ShoeIcon owner={tile.owner} size={56} />
+    <div className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}`}>
+      <ShoeIcon owner={tile.owner} size={56} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
       <p className="shoe-tile-title">{tile.title}</p>
       <p className="shoe-tile-body">{tile.body}</p>
       {tile.live && (
@@ -481,12 +505,15 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate?: () => void })
 export function ShoesCard({
   shoeState = 'Ready',
   onActivate,
+  theirs = theirTiles,
 }: {
   shoeState?: 'Ready' | 'Live' | 'Used up';
   onActivate?: () => void;
+  /** Saksham's two Shoes. */
+  theirs?: Tile[];
 }) {
   const [side, setSide] = useState<Side>('You');
-  const tiles = side === 'You' ? yourTiles[shoeState] : theirTiles;
+  const tiles = side === 'You' ? yourTiles[shoeState] : theirs;
   return (
     <section className="shoes-card">
       <div className="shoes-header">

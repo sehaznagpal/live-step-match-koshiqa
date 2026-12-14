@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { v3 } from '../motion';
 import { IconButton, Pressable } from '../components/atoms';
 import { ShoeButton, type ShoeButtonState } from '../components/shoe';
-import { tortyTip } from './data';
 
 const SEEN = 'step-match:v3-tip';
 
@@ -15,9 +14,9 @@ const readSeen = () => {
   }
 };
 
-const writeSeen = () => {
+const writeSeen = (tip: string) => {
   try {
-    localStorage.setItem(SEEN, tortyTip);
+    localStorage.setItem(SEEN, tip);
   } catch {
     // Private windows can refuse storage; the tip then shows again next visit.
   }
@@ -32,26 +31,37 @@ export const forgetTip = () => {
   }
 };
 
-/** Shows a new tip once, shortly after load. `show` brings it back on demand. */
-export function useTortyTip(paused: boolean) {
-  const [fresh] = useState(() => readSeen() !== tortyTip);
-  const [waiting, setWaiting] = useState(fresh);
+/**
+ * Shows a new tip once, shortly after load, and again whenever the tip changes.
+ * `show` brings it back on demand.
+ */
+export function useTortyTip(paused: boolean, tip: string) {
+  const [waiting, setWaiting] = useState(() => readSeen() !== tip);
   const [shown, setShown] = useState(0);
   const [open, setOpen] = useState(false);
-  const auto = useRef(fresh);
+  /** The tip on load, until it first changes. */
+  const first = useRef<string | null>(tip);
+  const auto = useRef(true);
 
   const show = () => {
     auto.current = false;
-    writeSeen();
+    writeSeen(tip);
     setOpen(true);
     setShown((n) => n + 1);
   };
 
   useEffect(() => {
-    if (!auto.current) return;
-    const timer = setTimeout(show, v3.tip.delay * 1000);
+    if (first.current !== tip) first.current = null;
+    else if (readSeen() === tip) return;
+    auto.current = true;
+    setOpen(false);
+    setWaiting(true);
+    const timer = setTimeout(() => {
+      // A tap on Torty in the meantime has already shown it.
+      if (auto.current) show();
+    }, v3.tip.delay * 1000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [tip]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,7 +79,7 @@ export function useTortyTip(paused: boolean) {
 const BUBBLE =
   'M16 0H284C292.8 0 300 7.2 300 16V50C300 58.8 292.8 66 284 66H48L38 76L28 66H16C7.2 66 0 58.8 0 50V16C0 7.2 7.2 0 16 0Z';
 
-export function TortyBubble({ open }: { open: boolean }) {
+export function TortyBubble({ open, tip }: { open: boolean; tip: string }) {
   const reduced = useReducedMotion();
   const { duration, rise, ease } = v3.tip;
   return (
@@ -87,7 +97,7 @@ export function TortyBubble({ open }: { open: boolean }) {
             <path d={BUBBLE} fill="var(--you-soft)" />
           </svg>
           <p className="v3-tip-title">Torty</p>
-          <p className="v3-tip-body">{tortyTip}</p>
+          <p className="v3-tip-body">{tip}</p>
         </motion.div>
       )}
     </AnimatePresence>

@@ -293,8 +293,19 @@
   text-align: right;
 }
 
-.v3-summary-sync {
-  color: var(--text-muted);
+.v3-sync-chips {
+  display: flex;
+  justify-content: space-between;
+}
+
+.v3-sync-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -497,6 +508,10 @@
 .v3 .tile-live {
   border-color: transparent;
   background: linear-gradient(var(--you-soft), var(--you-soft)) padding-box, var(--fire) border-box;
+}
+
+.v3 .tile-live.tile-their-live {
+  background: linear-gradient(var(--opp-soft), var(--opp-soft)) padding-box, var(--fire) border-box;
 }
 
 .v3 .shoe-row.state-live {

@@ -19,7 +19,22 @@ export type OptionGroup = {
 
 export const sections: { title: string; groups: OptionGroup[] }[] = [
   { title: 'Variants', groups: [] },
-  { title: 'States', groups: [] },
+  {
+    title: 'States',
+    groups: [
+      {
+        id: 'opp-shoe',
+        label: 'Opponent’s 2× Shoe',
+        hint: 'What Saksham’s Shoe has done today.',
+        recommended: 'unused',
+        options: [
+          { id: 'unused', label: 'Not used' },
+          { id: 'live', label: 'Live now' },
+          { id: 'ended', label: 'Just ended' },
+        ],
+      },
+    ],
+  },
 ];
 
 /** The colour pair is a group like any other; the panel adds swatches. */

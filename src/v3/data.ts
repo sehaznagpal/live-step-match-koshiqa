@@ -1,6 +1,8 @@
 // v3 match numbers. Each refresh tap moves to the next snapshot; the third one
 // changes the lead, and further taps swap it back and forth.
 
+import type { Tile } from '../components/shoe';
+
 export type Numbers = {
   points: number;
   steps: number;
@@ -33,4 +35,29 @@ export const nextSnapshot = (i: number) => (i < snapshots.length - 1 ? i + 1 : s
 
 export const leaderOf = ({ you, opp }: Snapshot) => (you.points >= opp.points ? 'You' : 'Opponent') as 'You' | 'Opponent';
 
-export const tortyTip = 'Spread scores are close. Walk 450 steps this hour to pull ahead of Saksham.';
+export type OppShoe = 'unused' | 'live' | 'ended';
+
+/** Saksham's two Shoes, and what Torty says about them. */
+export const oppShoes: Record<OppShoe, { tiles: Tile[]; tip: string }> = {
+  unused: {
+    tiles: [
+      { title: 'Shoe 1', body: 'Not activated yet', owner: 'Opponent' },
+      { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', owner: 'Locked' },
+    ],
+    tip: 'Spread scores are close. Walk 450 steps this hour to pull ahead of Saksham.',
+  },
+  live: {
+    tiles: [
+      { title: 'Shoe 1', body: 'LIVE · on till 7:30 PM', owner: 'Opponent', live: true },
+      { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', owner: 'Locked' },
+    ],
+    tip: 'Saksham’s 2× Shoe is on till 7:30 PM. Their steps count double for now.',
+  },
+  ended: {
+    tiles: [
+      { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +3,421 steps', owner: 'Opponent', used: true },
+      { title: 'Shoe 2', body: 'Not activated yet', owner: 'Opponent' },
+    ],
+    tip: 'Saksham just used a 2× Shoe (+3,421 steps). Only that slot counted double.',
+  },
+};

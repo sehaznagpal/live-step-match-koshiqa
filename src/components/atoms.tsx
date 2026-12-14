@@ -1,6 +1,6 @@
-import { createContext, useContext, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { motion, useInView, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
-import { barFill, fadeUp, flame, halo, refresh, tap, vsBadge } from '../motion';
+import { barFill, fadeUp, flame, flameTease, halo, refresh, tap, vsBadge } from '../motion';
 import { youShare } from '../data';
 import { SyncContext } from './animated';
 import { FireContext, FireGradient, shoeFlame, shoeFlameBase } from './fire';
@@ -142,9 +142,65 @@ function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeF
   );
 }
 
-/** Shoe illustration. The flame is its own layer and always flickers. */
-export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size?: number }) {
-  const fire = useContext(FireContext) && owner !== 'Locked';
+/** `ready`: hidden but for a tease now and then. `live`: always on. `off`: none. */
+export type ShoeFlame = 'ready' | 'live' | 'off';
+
+/** The flame of an unused Shoe: mounted only while it teases. */
+function Tease({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const [burst, setBurst] = useState(0);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (reduced) return;
+    const { min, max } = flameTease.every;
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = () => {
+      timer = setTimeout(
+        () => {
+          setOn(true);
+          setBurst((n) => n + 1);
+          timer = setTimeout(() => {
+            setOn(false);
+            wait();
+          }, flameTease.duration * 1000);
+        },
+        (min + Math.random() * (max - min)) * 1000,
+      );
+    };
+    wait();
+    return () => clearTimeout(timer);
+  }, [reduced]);
+  if (!on) return null;
+  // Grows from the base of the flame, at (92.7, 92.8) in the artboard.
+  return (
+    <g transform="translate(92.7 92.8)">
+      <motion.g
+        key={burst}
+        initial={{ opacity: 0 }}
+        animate={{ scaleY: flameTease.scale, opacity: flameTease.opacity }}
+        transition={{ duration: flameTease.duration, times: flameTease.times }}
+        style={{ transformBox: 'view-box', originX: '0px', originY: '0px' }}
+      >
+        <g transform="translate(-92.7 -92.8)">{children}</g>
+      </motion.g>
+    </g>
+  );
+}
+
+/** Shoe illustration. The flame is its own layer and flickers. v2 always shows it. */
+export function ShoeIcon({
+  owner = 'You',
+  size = 48,
+  flame: asked = 'live',
+}: {
+  owner?: ShoeOwner;
+  size?: number;
+  /** v3 only. */
+  flame?: ShoeFlame;
+}) {
+  const v3 = useContext(FireContext);
+  const mode: ShoeFlame = !v3 ? 'live' : owner === 'Locked' ? 'off' : asked;
+  const fire = v3 && mode !== 'off';
   const gradient = useId();
   const paint = fire ? `url(#${gradient})` : undefined;
   const style = {
@@ -152,6 +208,12 @@ export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size
     // The flame stays orange whatever the player colour; locked Shoes are grey.
     '--shoe-flame': owner === 'Locked' ? '#d6d6db' : '#ff7a2f',
   } as CSSProperties;
+  const licks = (
+    <>
+      <Lick id="flame" x={92.7} y={92.8} duration={flame.duration} paint={paint} />
+      <Lick id="spark" x={94} y={36.7} duration={flame.spark.duration} delay={flame.spark.delay} paint={paint} />
+    </>
+  );
   return (
     <svg className="shoe-icon" width={size} height={size} viewBox="0 0 145 145" style={style} aria-hidden>
       {fire && (
@@ -160,8 +222,8 @@ export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size
         </defs>
       )}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
-      <Lick id="flame" x={92.7} y={92.8} duration={flame.duration} paint={paint} />
-      <Lick id="spark" x={94} y={36.7} duration={flame.spark.duration} delay={flame.spark.delay} paint={paint} />
+      {mode === 'live' && licks}
+      {mode === 'ready' && <Tease>{licks}</Tease>}
     </svg>
   );
 }

@@ -29,6 +29,15 @@ export const flame = {
   spark: { duration: 1.25, delay: 0.4 },
 };
 
+/** An unused Shoe's flame: hidden, then a short flicker every few seconds. */
+export const flameTease = {
+  every: { min: 5, max: 10 },
+  duration: 0.8,
+  scale: [0.3, 1.1, 0.92, 1, 0.7],
+  opacity: [0, 1, 1, 1, 0],
+  times: [0, 0.25, 0.45, 0.7, 1],
+};
+
 /** Fire behind the Shoe button while a Shoe is live. */
 export const liveFire = {
   fadeIn: { duration: 0.4, ease: ease.out },

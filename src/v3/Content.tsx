@@ -77,7 +77,7 @@ function StatRow({
 }
 
 export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open }) {
-  // You are always live, so both are fresh once the opponent has synced.
+  // Fresh once the opponent has synced.
   const { synced } = useContext(SyncContext);
   return (
     <Enter order={2}>
@@ -104,7 +104,17 @@ export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open })
           onYou={() => onOpen('spread')}
           onOpp={() => onOpen('opp')}
         />
-        <p className="v3-summary-sync">{synced ? 'Both synced just now' : 'Saksham’s numbers as of 2:26 PM'}</p>
+        {/* One tag under each column of numbers. You are always live. */}
+        <span className="v3-sync-chips">
+          <span className="v3-sync-chip">
+            <span className="sync-dot sync-live" />
+            Live
+          </span>
+          <span className="v3-sync-chip">
+            <span className={`sync-dot sync-${synced ? 'live' : 'stale'}`} />
+            {synced ? 'Live' : '2:26 PM'}
+          </span>
+        </span>
       </div>
     </Enter>
   );

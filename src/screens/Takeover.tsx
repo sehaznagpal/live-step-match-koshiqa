@@ -1,8 +1,8 @@
-import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { takeover } from '../motion';
 import { ShoeIcon } from '../components/atoms';
-import { FireContext, FireGradient, takeoverGlow } from '../components/fire';
+import { FireContext } from '../components/fire';
 
 // Positions from Figma "motion / 2× takeover" (Burst). The shoe starts and ends at the Shoe button.
 const shoeAtCentre = { x: 0, y: 0, scale: 1 };
@@ -11,7 +11,6 @@ const shoeAtButton = { x: 0, y: 452, scale: 58 / 140 };
 export function Takeover({ onCovered, onDone }: { onCovered: () => void; onDone: () => void }) {
   const [phase, setPhase] = useState<'burst' | 'settle'>('burst');
   const fire = useContext(FireContext);
-  const gradient = useId();
   const callbacks = useRef({ onCovered, onDone });
   callbacks.current = { onCovered, onDone };
 
@@ -37,19 +36,12 @@ export function Takeover({ onCovered, onDone }: { onCovered: () => void; onDone:
   return (
     <div className="takeover" role="status">
       <motion.div className="takeover-backdrop" {...fade} />
-      <motion.svg className="takeover-flame" viewBox="0 0 150 200" width="150" height="200" {...fade} aria-hidden>
-        {fire ? (
-          <>
-            <defs>
-              <FireGradient id={gradient} />
-            </defs>
-            <path d={takeoverGlow.outer} fill={`url(#${gradient})`} />
-            <path d={takeoverGlow.inner} fill="var(--fire-mid)" />
-          </>
-        ) : (
+      {/* v3 has no flame behind the Shoe. */}
+      {!fire && (
+        <motion.svg className="takeover-flame" viewBox="0 0 150 200" width="150" height="200" {...fade} aria-hidden>
           <use href="/assets/takeover-flame.svg#glow" width="150" height="200" />
-        )}
-      </motion.svg>
+        </motion.svg>
+      )}
       <motion.div
         className="takeover-shoe"
         initial={shoeAtButton}
