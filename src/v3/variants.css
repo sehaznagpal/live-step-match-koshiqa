@@ -428,3 +428,72 @@
     animation: none;
   }
 }
+
+/* ---------- Hour winners ---------- */
+
+.v3 .hour-neutral {
+  fill: var(--text-disabled);
+}
+
+/* ---------- Hourly breakdown heading ---------- */
+
+.v3 :is(.heading-scoreline, .heading-pills, .heading-tug) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.v3 .heading-scoreline {
+  align-self: center;
+  padding: 8px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+}
+
+.v3 .heading-scoreline img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.v3 .heading-scoreline strong {
+  font-family: var(--font-heading);
+  font-size: 15px;
+}
+
+.v3 :is(.heading-scoreline, .heading-tug) :is(.side-you, .side-opp) {
+  color: var(--side-strong);
+}
+
+.v3 .heading-pill {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: var(--side-soft);
+  color: var(--side-strong);
+}
+
+.v3 .heading-tug > :is(.side-you, .side-opp) {
+  font-family: var(--font-heading);
+}
+
+.v3 .heading-tug-bar {
+  display: flex;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* ---------- Flame colour ---------- */
+
+/* Every fire effect reads these three, so swapping them recolours all of it. */
+.v3[data-flame='blue'] {
+  --fire-core: #a5f3fc;
+  --fire-mid: #38bdf8;
+  --fire-tip: #1d4ed8;
+}

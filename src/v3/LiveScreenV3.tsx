@@ -28,7 +28,11 @@ export function LiveScreenV3({
   boosterLine,
   myShoe,
   oppInHero,
+  winners,
+  heading,
 }: {
+  winners: ChartStyle['winners'];
+  heading: ChartStyle['heading'];
   oppInHero: OppInHero;
   myShoe: MyShoe;
   oppShoe: OppShoe;
@@ -124,7 +128,7 @@ export function LiveScreenV3({
                   if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
                 }}
               >
-                <PointsOverview v3={{ empty: emptyHours }} />
+                <PointsOverview v3={{ empty: emptyHours, winners, heading }} />
               </div>
               <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={openSlotPicker} theirs={theirs.tiles} theirsLive={oppLive} />
             </div>

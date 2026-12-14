@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { disclose, toggle } from '../motion';
 import { Glyph, Pressable, ScrollRootContext, useFillInView } from './atoms';
+import { breakdownHeadings, HourMark, type BreakdownHeading, type HourWinners } from './breakdown';
 
 export function SegmentedToggle<T extends string>({
   options,
@@ -101,6 +102,8 @@ const at = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / 
 export type ChartStyle = {
   /** How an hour with no winner is marked. */
   empty: 'dot' | 'dash';
+  winners: HourWinners;
+  heading: BreakdownHeading;
 };
 
 /** The breakdown lists 8 AM to 6 PM, latest first. */
@@ -145,7 +148,9 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         <circle cx={now.x} cy={now.y} r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
         <path d={`M${now.x} 4V118`} stroke="var(--text-primary)" strokeWidth="1.2" strokeDasharray="3 3" />
         {Array.from(strip, (kind, i) =>
-          v3 && (kind === '?' || kind === '_') ? (
+          v3 && kind !== '?' && kind !== '_' ? (
+            <HourMark key={i} winners={v3.winners} kind={kind} x={i * SQUARE_STEP} top={128} size={SQUARE} />
+          ) : v3 && v3.winners === 'all' ? null : v3 ? (
             <rect
               key={i}
               className={kind === '?' ? 'hour-mark is-unsynced' : 'hour-mark'}
@@ -254,6 +259,8 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
   const rows = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<{ row: number; wait: number; n: number }>();
   const [flash, setFlash] = useState<number>();
+  const Heading = v3 && breakdownHeadings[v3.heading];
+  const won = (state: HourRowState) => hours.filter(([s]) => s === state).length;
   const pick = (hour: number) => {
     setPicked((last) => ({ row: rowOf(hour), wait: open ? 0 : disclose.duration * 1000 + 50, n: (last?.n ?? 0) + 1 }));
     setFlash(undefined);
@@ -299,13 +306,17 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
       {/* Figma has one chart only, so Spread currently shows the same drawing. */}
       <DayChart v3={v3} onHour={pick} />
       {!v3 && <Legend />}
-      <Pressable className="breakdown-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="breakdown-label">Hourly breakdown</span>
-        <span className="breakdown-action">
-          {open ? 'Hide' : 'Show'}
-          <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />
-        </span>
-      </Pressable>
+      {Heading ? (
+        <Heading you={won('Won')} opp={won('Lost')} open={open} onToggle={() => setOpen(!open)} />
+      ) : (
+        <Pressable className="breakdown-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="breakdown-label">Hourly breakdown</span>
+          <span className="breakdown-action">
+            {open ? 'Hide' : 'Show'}
+            <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />
+          </span>
+        </Pressable>
+      )}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -316,10 +327,12 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
             transition={disclose}
           >
             <div className="hourly-inner">
-              <div className="hourly-summary">
-                <span className="side-you">You won 2 hours</span>
-                <span className="side-opp">Saksham won 4</span>
-              </div>
+              {!v3 && (
+                <div className="hourly-summary">
+                  <span className="side-you">You won 2 hours</span>
+                  <span className="side-opp">Saksham won 4</span>
+                </div>
+              )}
               <div className="hourly-columns">
                 <span>Hour</span>
                 <span>You</span>

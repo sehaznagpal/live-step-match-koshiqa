@@ -99,6 +99,39 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
           { id: 'edges', label: 'Edge flames' },
         ],
       },
+      {
+        id: 'hour-winners',
+        label: 'Hour winners',
+        hint: 'How won hours are marked on the hour strip.',
+        recommended: 'crown',
+        options: [
+          { id: 'crown', label: 'Crown for my wins' },
+          { id: 'mine', label: 'My wins only' },
+          { id: 'all', label: 'All wins' },
+          { id: 'gold', label: 'Gold crown on top' },
+        ],
+      },
+      {
+        id: 'breakdown-heading',
+        label: 'Hourly breakdown heading',
+        hint: 'What opens the hour-by-hour list.',
+        recommended: 'scoreline',
+        options: [
+          { id: 'scoreline', label: 'Scoreline' },
+          { id: 'pills', label: 'Two pills' },
+          { id: 'tug', label: 'Tug bar' },
+        ],
+      },
+      {
+        id: 'flame-colour',
+        label: 'Flame colour',
+        hint: 'The colour of every flame and 2× effect.',
+        recommended: 'orange',
+        options: [
+          { id: 'orange', label: 'Orange' },
+          { id: 'blue', label: 'Blue' },
+        ],
+      },
     ],
   },
   {

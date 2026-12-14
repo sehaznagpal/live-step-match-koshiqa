@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
+import type { ChartStyle } from '../components/analytics';
 import { FireContext } from '../components/fire';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
@@ -50,10 +51,13 @@ export function AppV3() {
             <div
               className="phone v3"
               data-pair={selection[colours.id]}
+              data-flame={selection['flame-colour']}
               style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}
             >
               <LiveScreenV3
                 key={run}
+                winners={selection['hour-winners'] as ChartStyle['winners']}
+                heading={selection['breakdown-heading'] as ChartStyle['heading']}
                 oppInHero={selection['opp-hero'] as OppInHero}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
