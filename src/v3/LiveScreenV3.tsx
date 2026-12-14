@@ -134,7 +134,7 @@ export function LiveScreenV3({
         <div className="scroller" ref={scroller}>
           <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} pointerAt={pointerAt} jumps={jumps} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
           <div className="v3-content">
-            <SwipeHint onClick={scrollToStats} />
+            <SwipeHint label="Swipe up" onClick={scrollToStats} />
             <MatchSummary data={data} onOpen={setSheet} />
           </div>
           <div className="v3-analytics">

@@ -86,9 +86,9 @@ function Zigzag() {
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
 
 /**
- * The speed lines, unsettled: each climbs in surges at its own pace, shivers
- * sideways, and stretches and shrinks. Dash and gap always add up to the same
- * length, so every loop joins up.
+ * The speed lines, unsettled: each climbs straight up at its own pace, bouncing a
+ * little as it goes, and stretches and squeezes. Dash and gap always add up to
+ * the same length, so every loop joins up.
  */
 function JitterLines() {
   const still = useReducedMotion();
@@ -101,26 +101,18 @@ function JitterLines() {
           const length = Math.min(period - 6, dash * (n % 5 ? k * (0.7 + scatter(i + n, 0.414) * 0.6) : 1));
           return `${length.toFixed(1)} ${(period - length).toFixed(1)}`;
         });
-        const sway = [0, 2.6, -1.8, 1.2, -2.8, 0.8, 0].map((n) => `${(n * (i % 2 ? -1 : 1)).toFixed(1)} 0`);
         return (
           <path key={x} d={`M${x} 320V-20`} strokeDasharray={`${dash} ${gap}`}>
             {!still && (
               <>
                 <animate
                   attributeName="stroke-dashoffset"
-                  values={[0, 0.42, 0.5, 0.86, 1].map((k) => -k * period).join(';')}
+                  values={[0, 0.46, 0.4, 0.92, 1].map((k) => -k * period).join(';')}
                   keyTimes={`0;${(0.15 + scatter(i, 0.733) * 0.2).toFixed(2)};0.55;${(0.68 + scatter(i, 0.271) * 0.2).toFixed(2)};1`}
                   dur={`${pace.toFixed(2)}s`}
                   repeatCount="indefinite"
                 />
                 <animate attributeName="stroke-dasharray" values={stretch.join(';')} dur={`${(1.1 + scatter(i, 0.577) * 1.4).toFixed(2)}s`} repeatCount="indefinite" />
-                <animateTransform
-                  attributeName="transform"
-                  type="translate"
-                  values={sway.join(';')}
-                  dur={`${(0.5 + scatter(i, 0.867) * 0.6).toFixed(2)}s`}
-                  repeatCount="indefinite"
-                />
               </>
             )}
           </path>

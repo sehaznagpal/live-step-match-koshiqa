@@ -17,6 +17,8 @@ const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
 
 /** The tallest a bar can show before the avatar runs into the top bar. */
 const TALLEST = 232;
+/** From the centre of the pointer tag (90px, tail and all) to the tip of its tail. */
+const TIP = 43.35;
 function Player({
   side,
   points,
@@ -128,8 +130,9 @@ export function Hero({
   const leader = leaderOf(data);
   // Both bars shrink together once the taller one would no longer fit.
   const scale = Math.min(BAR_SCALE, TALLEST / Math.max(data.you.points, data.opp.points));
-  // On the leader's bar: from the middle of the screen to the middle of that 124px column.
-  const shift = pointerAt === 'leader' && data.you.points !== data.opp.points ? COLUMN[leader] + 62 - 196.5 : 0;
+  // On the leader's bar: the tail's tip on the centre line of that 124px column, the body towards the gap.
+  const tip = 196.5 + (leader === 'You' ? -TIP : TIP);
+  const shift = pointerAt === 'leader' && data.you.points !== data.opp.points ? COLUMN[leader] + 62 - tip : 0;
   return (
     <section className="v3-hero">
       <motion.div
