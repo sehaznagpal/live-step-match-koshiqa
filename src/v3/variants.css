@@ -626,11 +626,8 @@
 }
 
 .v3 .swipe-track.is-striker .swipe-fill {
-  /* A soft yellow warming to orange at the leading edge, by way of the tone between them. */
-  --ember: color-mix(in srgb, var(--fire-core) 60%, var(--fire-mid));
-  --edge: color-mix(in srgb, var(--fire-tip) 55%, var(--fire-mid));
-  background: linear-gradient(90deg, var(--ember), color-mix(in srgb, var(--ember) 40%, var(--edge)) 50%, var(--edge));
-  box-shadow: 2px 0 8px 0 color-mix(in srgb, var(--edge) 60%, transparent);
+  /* The fill itself is .swipe-fill's var(--fire), as on Hold to ignite; this only softens its edge. */
+  box-shadow: 2px 0 8px 0 color-mix(in srgb, var(--fire-tip) 60%, transparent);
 }
 
 /* There for iOS to toggle, not to be seen. */
