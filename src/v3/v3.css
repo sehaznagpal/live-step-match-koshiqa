@@ -938,3 +938,24 @@
   margin: -8px 0;
   padding: 8px 24px;
 }
+
+/* The camera's lines, behind the bars and below the top bar. */
+.v3-marks {
+  position: absolute;
+  top: 94px;
+  right: 0;
+  bottom: -12px;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.v3-marks > i {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  /* In place and moving with the camera, but not drawn. */
+  background: transparent;
+}

@@ -147,9 +147,11 @@ export const takeoverV3 = {
   total: 3.4,
 };
 
-/** A big jump: the bar and its number move together, with the numbers flying beside. */
+/** The hero's camera: bars growing, panning and zooming all move together. */
+export const cameraMove = { duration: 0.6, ease: ease.out };
+
+/** A big jump: numbers fly up beside the bar as it grows. */
 export const bigJump = {
-  bar: { duration: 1.2, ease: ease.out },
   fly: { duration: 1.3, stagger: 0.14, rise: 120 },
   overlay: { hold: 2, fade: 0.2 },
 };

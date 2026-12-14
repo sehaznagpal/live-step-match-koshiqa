@@ -7,7 +7,7 @@ import { ShoeSheet, ShoesCard, slots, type ShoeSheetState, type Slot } from '../
 import { PointsOverview, type ChartStyle } from '../components/analytics';
 import { CollapsedV3 } from './Collapsed';
 import { MatchSummary } from './Content';
-import { jumpPoints, maxPoints, mySecondShoe, oppShoes, snapshots, withBonus, type MyShoe, type OppShoe } from './data';
+import { jumpPoints, mySecondShoe, oppShoes, snapshots, withBonus, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { PointerAt } from './LeadCircle';
@@ -70,11 +70,8 @@ export function LiveScreenV3({
   const oppLive = oppShoe === 'live';
   const tip = useTortyTip(sheet !== 'closed' || takingOver, theirs.tip);
 
-  // What a jump really adds: nothing once a player is at the cap.
-  const gain = (side: Side) => Math.min(jumpPoints[side], maxPoints - (side === 'You' ? data.you : data.opp).points);
   const land = ({ side, n }: { side: Side; n: number }) => {
-    const points = gain(side);
-    if (!points) return;
+    const points = jumpPoints[side];
     setBonus((sum) => ({ ...sum, [side]: sum[side] + points }));
     if (bigJump !== 'off') setJumps((now) => ({ ...now, [side]: { points, n } }));
   };
@@ -84,7 +81,7 @@ export function LiveScreenV3({
     handled.current = jump.n;
     setSheet('closed');
     scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
-    if (bigJump === 'overlay' && gain(jump.side) >= celebrateFrom) setCelebrate(jump);
+    if (bigJump === 'overlay' && jumpPoints[jump.side] >= celebrateFrom) setCelebrate(jump);
     else land(jump);
   }, [jump]);
   // Back to the usual motion once the numbers have flown.
@@ -201,7 +198,7 @@ export function LiveScreenV3({
             <JumpOverlay
               key={celebrate.n}
               side={celebrate.side}
-              points={gain(celebrate.side)}
+              points={jumpPoints[celebrate.side]}
               onDone={() => {
                 setCelebrate(undefined);
                 land(celebrate);
