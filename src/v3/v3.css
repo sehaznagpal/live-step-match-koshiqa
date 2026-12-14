@@ -897,3 +897,18 @@
     background: transparent;
   }
 }
+
+.v3 .day-chart .chart-label {
+  pointer-events: none;
+}
+
+.v3 .hourly-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 14px;
+}
+
+.v3 .hourly-footnote svg {
+  flex-shrink: 0;
+}

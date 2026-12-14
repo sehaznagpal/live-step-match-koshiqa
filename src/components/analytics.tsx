@@ -350,10 +350,17 @@ export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidd
               </div>
               <div ref={rows}>
                 {list.map(([state, hour, you, opp, diff], row) => (
-                  <HourRow key={hour} state={state} hour={{ hour, you, opp, diff }} flash={flash === row} />
+                  // v3 names an hour by when it starts.
+                  <HourRow key={hour} state={state} hour={{ hour: v3 ? clock(LATEST_ROW - row) : hour, you, opp, diff }} flash={flash === row} />
                 ))}
               </div>
               <p className="hourly-footnote">
+                {v3 && (
+                  <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden>
+                    <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                    <path d="M7 6.3v3.9M7 3.9v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                )}
                 Saksham hasn't synced since 2 PM. Their later hours show once they open the app.
               </p>
             </div>
