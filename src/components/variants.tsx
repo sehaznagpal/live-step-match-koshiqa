@@ -63,8 +63,9 @@ export function Match({ lit = false }: { lit?: boolean }) {
         </g>
       )}
       <path d="M16 25H45" stroke="#e2bd86" strokeWidth="6" strokeLinecap="round" />
-      <ellipse cx="12" cy="25" rx="10" ry="8" fill="var(--fire-tip)" />
-      <ellipse cx="9" cy="22" rx="3.5" ry="2.2" fill="var(--fire-core)" />
+      {/* Unlit, it is the deep colour of your buttons, to stand out on the fire; lighting it turns it to fire. */}
+      <ellipse cx="12" cy="25" rx="10" ry="8" fill={lit ? 'var(--fire-tip)' : 'var(--you-strong)'} />
+      <ellipse cx="9" cy="22" rx="3.5" ry="2.2" fill={lit ? 'var(--fire-core)' : 'var(--you)'} />
     </svg>
   );
 }
