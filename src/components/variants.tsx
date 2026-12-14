@@ -1,6 +1,6 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion';
 
 import type { ReadyStyle } from './ready';
 
@@ -37,23 +37,34 @@ export function ShoeEdge({ round = false }: { round?: boolean }) {
 
 const HOLD = 1000;
 /** How long the match burns on the knob before the sheet leaves, in ms. */
-const STRIKE = 350;
+const STRIKE = 450;
 /** Pixels of swipe between one spark and the next. */
 const SPARK_EVERY = 9;
 
-/** A match lying along the swipe, head first, in a 48px box. `lit` gives it its flame. */
+/** The head's centre in the match's 48px box. */
+export const MATCH_HEAD = { x: 12, y: 25 };
+
+/** A match lying along the track, head on the left, handle on the right. `lit` gives it its flame. */
 export function Match({ lit = false }: { lit?: boolean }) {
   return (
     <svg className="match" viewBox="0 0 48 48" width="48" height="48" aria-hidden>
       {lit && (
-        <g transform="translate(24 -2) scale(0.14)">
-          <path d={FLAME} fill="var(--fire-tip)" />
-          <path d={FLAME} fill="var(--fire-mid)" transform="translate(27 76) scale(0.64 0.62)" />
+        <g transform="translate(1.5 -2) scale(0.14)">
+          {/* Catches with a pop, then flickers from its base. */}
+          <motion.g
+            initial={{ scale: 0 }}
+            animate={{ scale: [0, 1.3, 0.92, 1.08, 1], skewX: [0, 0, -6, 5, 0] }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            style={{ transformBox: 'fill-box', originX: 0.5, originY: 1 }}
+          >
+            <path d={FLAME} fill="var(--fire-tip)" />
+            <path d={FLAME} fill="var(--fire-mid)" transform="translate(27 76) scale(0.64 0.62)" />
+          </motion.g>
         </g>
       )}
-      <path d="M3 25H32" stroke="#e2bd86" strokeWidth="6" strokeLinecap="round" />
-      <ellipse cx="36" cy="25" rx="10" ry="8" fill="var(--fire-tip)" />
-      <ellipse cx="39" cy="22" rx="3.5" ry="2.2" fill="var(--fire-core)" />
+      <path d="M16 25H45" stroke="#e2bd86" strokeWidth="6" strokeLinecap="round" />
+      <ellipse cx="12" cy="25" rx="10" ry="8" fill="var(--fire-tip)" />
+      <ellipse cx="9" cy="22" rx="3.5" ry="2.2" fill="var(--fire-core)" />
     </svg>
   );
 }
@@ -145,12 +156,18 @@ export function SwipeButton({
   const strike = (to: number) => {
     if (!match || reduced || Math.abs(to - struck.current.at) < SPARK_EVERY) return;
     struck.current = { at: to, id: struck.current.id + 1 };
-    const spark = { id: struck.current.id, x: to + INSET + 22 };
+    judder.jump(struck.current.id % 2 ? 2 : -2);
+    judder.set(0);
+    const spark = { id: struck.current.id, x: to + INSET + MATCH_HEAD.x };
     setSparks((now) => [...now.slice(-10), spark]);
   };
   const track = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const filled = useTransform(x, (v) => (v > 0 ? v + KNOB + INSET * 2 : 0));
+  // The match pivots on its head: faster swipes lift the handle, and it wobbles back to level.
+  const speed = useVelocity(x);
+  const lean = useSpring(useTransform(speed, [-500, 0, 500], [9, 0, -14]), { stiffness: 320, damping: 13 });
+  const judder = useSpring(0, { stiffness: 900, damping: 14 });
   // Where the drag began, how far the knob can go, and the phone's on-screen scale.
   const drag = useRef<{ from: number; max: number; scale: number } | null>(null);
   const fired = useRef(false);
@@ -158,7 +175,8 @@ export function SwipeButton({
   const done = () => {
     fired.current = true;
     drag.current = null;
-    x.set(room());
+    // Set down without a throw, so the match settles level as it lights.
+    x.jump(room());
     if (!match) return onDone();
     setLit(true);
     burning.current = setTimeout(onDone, STRIKE);
@@ -221,7 +239,14 @@ export function SwipeButton({
           done();
         }}
       >
-        {match && <Match lit={lit} />}
+        {match && (
+          <motion.span
+            className="match-body"
+            style={reduced ? undefined : { rotate: lean, y: judder, originX: MATCH_HEAD.x / 48, originY: MATCH_HEAD.y / 48 }}
+          >
+            <Match lit={lit} />
+          </motion.span>
+        )}
       </motion.button>
     </div>
   );

@@ -4,7 +4,7 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 
 import { motion, useReducedMotion } from 'framer-motion';
 import { takeoverV3 } from '../motion';
 import { ShoeIcon, type ShoeFlame } from '../components/atoms';
-import { Match, ShoeVariantContext, type ShoeVariants } from '../components/variants';
+import { Match, MATCH_HEAD, ShoeVariantContext, type ShoeVariants } from '../components/variants';
 
 const { release, total, fade, shake, line } = takeoverV3;
 /** Starts and ends gently. */
@@ -199,8 +199,8 @@ function Catch() {
 /** The lit match, from the swipe track to the shoe. It burns out once it has passed the flame on. */
 function LitMatch({ from }: { from: { x: number; y: number } }) {
   const all = release + 0.45;
-  // Its head, at (36, 25) in the 48px artwork, is what has to arrive.
-  const at = (point: { x: number; y: number }) => ({ x: point.x - 36, y: point.y - 25 });
+  // Its head is what has to arrive.
+  const at = (point: { x: number; y: number }) => ({ x: point.x - MATCH_HEAD.x, y: point.y - MATCH_HEAD.y });
   const start = { x: from.x - 24, y: from.y - 24 };
   const touch = at(TOUCH);
   return (
@@ -210,10 +210,12 @@ function LitMatch({ from }: { from: { x: number; y: number } }) {
       animate={{
         x: [start.x, touch.x, touch.x, touch.x + 30],
         y: [start.y, touch.y, touch.y, touch.y + 16],
-        rotate: [0, -24, -24, -10],
+        // The head leads up into the shoe, with the handle trailing below.
+        rotate: [0, 28, 20, 8],
         opacity: [1, 1, 1, 0],
       }}
       transition={{ duration: all, times: [0, release / all, (release + 0.15) / all, 1], ease: 'easeInOut' }}
+      style={{ originX: MATCH_HEAD.x / 48, originY: MATCH_HEAD.y / 48 }}
     >
       <Match lit />
     </motion.div>

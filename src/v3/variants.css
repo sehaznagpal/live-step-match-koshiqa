@@ -594,3 +594,7 @@
   height: 48px;
   pointer-events: none;
 }
+
+.v3 .match-body {
+  display: flex;
+}

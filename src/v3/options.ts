@@ -36,9 +36,9 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('pointer-at', 'Hero / Pointer tag position', 'between', [
-        ['between', 'Between bars'],
+      group('pointer-at', 'Hero / Pointer tag position', 'leader', [
         ['leader', 'On leader’s bar'],
+        ['between', 'Between bars'],
       ]),
       group('live-hero', 'Hero / Live Shoe pattern', 'chevrons', [
         ['chevrons', 'Chevron stripes'],
@@ -72,9 +72,9 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['crown', 'Crown'],
         ['gold', 'Gold crown'],
       ]),
-      group('empty-hours', 'Hour by hour / Empty hours', 'dash', [
-        ['dash', 'Dash'],
+      group('empty-hours', 'Hour by hour / Empty hours', 'dot', [
         ['dot', 'Dot'],
+        ['dash', 'Dash'],
         ['blank', 'Blank'],
       ]),
     ],
@@ -86,16 +86,16 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['dim', 'Dim flame'],
         ['full', 'Full flame'],
       ]),
-      group('shoe-button', 'Activation sheet / Activate button', 'ignite', [
-        ['ignite', 'Hold to ignite'],
+      group('shoe-button', 'Activation sheet / Activate button', 'swipe', [
         ['swipe', 'Swipe to activate'],
+        ['ignite', 'Hold to ignite'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Activation animation / Effect', 'surge', [
+      group('takeover', 'Activation animation / Effect', 'matchstick', [
+        ['matchstick', 'Matchstick'],
         ['surge', 'Ember surge'],
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],
-        ['matchstick', 'Matchstick'],
       ]),
       group('takeover-from', 'Activation animation / Starts from', 'sheet', [
         ['centre', 'Centre'],
