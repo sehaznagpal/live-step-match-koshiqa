@@ -952,10 +952,47 @@
 
 .v3-marks > i {
   position: absolute;
-  bottom: 24px;
+  /* Level with the foot of the bars, where the curve ends. */
+  bottom: 34px;
   left: 0;
   width: 100%;
   height: 1px;
   /* In place and moving with the camera, but not drawn. */
   background: transparent;
+}
+
+.v3-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* A bar too short for its points wears them just above its top face, under the avatar. */
+.v3-player.is-short .v3-label {
+  position: absolute;
+  bottom: calc(100% + 17px);
+  left: 0;
+  flex-direction: row;
+  justify-content: center;
+  align-items: baseline;
+  gap: 3px;
+  width: 100%;
+  color: var(--side-strong);
+  line-height: 22px;
+  animation: v3-label-in 0.3s 0.3s both;
+}
+
+.v3-player.is-short .v3-score {
+  font-size: 22px;
+}
+
+/* The avatar's shadow would fall across the label. */
+.v3-player.is-short .v3-avatar::after {
+  content: none;
+}
+
+@keyframes v3-label-in {
+  from {
+    opacity: 0;
+  }
 }

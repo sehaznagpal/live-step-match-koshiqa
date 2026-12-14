@@ -9,51 +9,42 @@ import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from '.
 import { LeadCircle, type PointerAt } from './LeadCircle';
 import { FlyingNumbers, type Jump } from './BigJump';
 
-/** The part of each bar hidden under the curve. */
-const HIDDEN = 24;
+/** How much of each bar's foot the curved edge covers, at the middle of a column. */
+const FOOT = 34;
 /** Left edge of each 124px column, from the Figma Arena. */
 const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
 
 /**
- * The camera. Heights are measured up from the foot of the arena.
+ * The camera. Heights are measured up from the bottom of the hero.
  *
  * TOPMOST is the tallest a bar can stand before its name runs past the safe top
  * line, 94px down the hero: 470 - 94, less the 126px of name and avatar on it.
  */
 const TOPMOST = 250;
-/** The shortest a bar may stand, curve included, so its "pts" stays clear of the curve. */
-const SHORTEST = 130;
-/** Pixels for one point, the same for both players: 1,000 fills 85% of the room. */
-const PER_POINT = (0.85 * (TOPMOST - HIDDEN)) / 1000;
+/** Pixels above the curve for one point, until the leader needs the camera back. */
+const PER_POINT = 0.18;
 /** Points between one background line and the next. */
 const MARK_EVERY = 250;
+/** Enough lines to fill the arena however far the camera pulls back. */
+const MARKS = 64;
+/** A bar shorter than this cannot hold its points; the leader's also carries the tag. */
+const HOLDS = { leader: 136, other: 106 };
+/** The room a label takes between a short bar and its avatar. */
+const LABEL_ROOM = 26;
 
-/**
- * How far the view has panned up, and how far zoomed out. It pans to keep the
- * leader under the top line, and zooms only when panning that far would take the
- * other bar below the shortest it may show.
- */
+/** One scale for both bars, so their heights are always in true proportion. */
 function camera(a: number, b: number) {
-  const top = Math.max(a, b) * PER_POINT;
-  const bottom = Math.min(a, b) * PER_POINT;
-  const panned = Math.max(0, top + HIDDEN - TOPMOST);
-  const zoom = panned > 0 && bottom + HIDDEN - panned < SHORTEST ? (TOPMOST - SHORTEST) / (top - bottom) : 1;
-  const pan = Math.max(0, Math.round(top * zoom + HIDDEN - TOPMOST));
-  return {
-    pan,
-    zoom,
-    height: (points: number) => Math.max(pan + SHORTEST, Math.round(points * PER_POINT * zoom) + HIDDEN),
-  };
+  const scale = Math.min(PER_POINT, (TOPMOST - FOOT) / Math.max(a, b));
+  return { scale, height: (points: number) => FOOT + points * scale };
 }
 
-/** A faint line every 250 points, so a pan reads as the view moving. */
-function Marks({ pan, zoom }: { pan: number; zoom: number }) {
+/** A faint line every 250 points, closing up as the camera pulls back. */
+function Marks({ scale }: { scale: number }) {
   const reduced = useReducedMotion();
-  const step = MARK_EVERY * PER_POINT * zoom;
   return (
     <span className="v3-marks" aria-hidden>
-      {Array.from({ length: Math.ceil((470 + pan) / step) }, (_, i) => {
-        const y = pan - (i + 1) * step;
+      {Array.from({ length: MARKS }, (_, i) => {
+        const y = -(i + 1) * MARK_EVERY * scale;
         return <motion.i key={i} initial={{ y }} animate={{ y }} transition={reduced ? { duration: 0 } : cameraMove} />;
       })}
     </span>
@@ -72,11 +63,8 @@ function Player({
   badge,
   jump,
   height,
-  pan,
 }: {
-  /** The bar's height, and how far the camera has moved everything down. */
   height: number;
-  pan: number;
   /** Set while this player's points are jumping. */
   jump?: Jump;
   badge: LiveBadge;
@@ -94,17 +82,13 @@ function Player({
   const you = side === 'You';
   // The bar grows in with a spring; after that it moves with the camera.
   const [first] = useState(height);
+  const short = height < HOLDS[leader ? 'leader' : 'other'];
+  const room = short ? LABEL_ROOM : 0;
   const status = you ? 'Live' : 'Stale';
   const label = you ? 'live now' : synced ? 'synced just now' : 'synced 2h ago';
 
   return (
-    <motion.div
-      className={`v3-player ${sideClass(side)}`}
-      style={{ left: COLUMN[side] }}
-      initial={{ y: pan }}
-      animate={{ y: pan }}
-      transition={reduced ? { duration: 0 } : cameraMove}
-    >
+    <div className={`v3-player ${sideClass(side)}${short ? ' is-short' : ''}`} style={{ left: COLUMN[side] }}>
       <motion.div
         className="v3-meta"
         initial={{ opacity: 0, y: reduced ? 0 : v3.meta.distance }}
@@ -143,18 +127,21 @@ function Player({
         aria-label={`${you ? 'Your' : "Saksham's"} ${points} points. Open the points breakdown`}
         onClick={onOpen}
         whileTap={reduced ? undefined : { scale: v3.press.scale }}
-        initial={{ height: reduced ? height : 0 }}
-        animate={{ height }}
+        initial={{ height: reduced ? height : 0, marginTop: room }}
+        animate={{ height, marginTop: room }}
         transition={reduced ? { duration: 0 } : height !== first || jump ? cameraMove : { ...v3.bar.spring, delay: synced ? 0 : delay }}
       >
         <span className="v3-face" />
         {hot && <BarHighlight kind={hot} />}
-        <span className="v3-score">
-          <CountUp value={points} fromZero delay={delay} duration={jump ? cameraMove.duration : undefined} />
+        {/* Stays put in the tree, so moving it above a short bar never restarts the count. */}
+        <span className="v3-label">
+          <span className="v3-score">
+            <CountUp value={points} fromZero delay={delay} duration={jump ? cameraMove.duration : undefined} />
+          </span>
+          <span className="v3-unit">pts</span>
         </span>
-        <span className="v3-unit">pts</span>
       </motion.button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -198,9 +185,9 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Marks pan={view.pan} zoom={view.zoom} />
-        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} jump={jumps.You} height={view.height(data.you.points)} pan={view.pan} />
-        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} height={view.height(data.opp.points)} pan={view.pan} />
+        <Marks scale={view.scale} />
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} jump={jumps.You} height={view.height(data.you.points)} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} height={view.height(data.opp.points)} />
       </div>
 
       {/* Just above the curve: between the two bars, or on the leader's. */}
