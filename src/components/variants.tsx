@@ -1,11 +1,10 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-import type { ReadyStyle, UsedStyle } from './ready';
+import type { ReadyStyle } from './ready';
 
 export type ShoeVariants = {
   ready: ReadyStyle;
-  used: UsedStyle;
   from: 'centre' | 'nav';
   count: 'show' | 'hide';
   button: 'ignite' | 'hold' | 'tap';

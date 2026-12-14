@@ -31,7 +31,8 @@ export const flame = {
 
 /** An unused Shoe's effects, and the flame as the sheet's hold brings it up. */
 export const flameReady = {
-  sparks: { min: 4, max: 6 },
+  /** Start to start: a burst of about a second, then 1.5 to 2 seconds off. */
+  sparks: { min: 2.6, max: 3 },
   /** Between the sparks and the flame, so a full round is 6 to 8 seconds. */
   alternate: { min: 3, max: 4 },
   breathe: { scale: [1, 1.1, 1], duration: 2.6 },

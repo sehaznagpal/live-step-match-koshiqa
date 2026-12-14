@@ -152,9 +152,9 @@ const rowFlame: Record<ShoeRowState, ShoeFlame> = {
   Scheduled: 'ready',
   Live: 'live',
   Locked: 'off',
-  Used: 'used',
+  Used: 'off',
   Missed: 'off',
-  'Opponent used': 'used',
+  'Opponent used': 'off',
   'Opponent idle': 'ready',
 };
 
@@ -394,7 +394,7 @@ export function ShoeSheet({
             <span className="sheet-count-shoes">
               {[false, true].map((isSecond) => (
                 <span key={String(isSecond)} className={isSecond === second ? 'is-used' : ''}>
-                  <ShoeIcon size={44} flame={isSecond === second ? 'ready' : second ? 'used' : 'off'} />
+                  <ShoeIcon size={44} flame={isSecond === second ? 'ready' : 'off'} />
                 </span>
               ))}
             </span>
@@ -468,7 +468,7 @@ export function ShoeSheet({
             <ShoeRow
               state={tile.live ? 'Live' : tile.used ? 'Opponent used' : tile.owner === 'Locked' ? 'Locked' : 'Opponent idle'}
               owner={tile.owner}
-              flame={tile.live ? 'live' : tile.used ? 'used' : tile.noFlame || tile.owner === 'Locked' ? 'off' : 'ready'}
+              flame={tile.live ? 'live' : tile.used || tile.owner === 'Locked' ? 'off' : 'ready'}
               title={tile.title}
               body={tile.body}
             />
@@ -544,7 +544,6 @@ export type Tile = {
   owner: ShoeOwner;
   live?: boolean;
   used?: boolean;
-  noFlame?: boolean;
   action?: 'Activate' | 'Locked';
 };
 
@@ -572,7 +571,7 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate?: () => void })
   const kind = tile.live ? 'live' : tile.owner.toLowerCase();
   return (
     <div className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}`}>
-      <ShoeIcon owner={tile.owner} size={56} flame={tile.live ? 'live' : tile.used ? 'used' : tile.noFlame ? 'off' : 'ready'} />
+      <ShoeIcon owner={tile.owner} size={56} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
       <p className="shoe-tile-title">{tile.title}</p>
       <p className="shoe-tile-body">{tile.body}</p>
       {tile.live && (

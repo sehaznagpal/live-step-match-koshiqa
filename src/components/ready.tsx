@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { flameReady } from '../motion';
 
-export type ReadyStyle = 'spark-flame' | 'sparks' | 'dim';
-export type UsedStyle = 'none' | 'wisps';
+export type ReadyStyle = 'spark-flame' | 'sparks' | 'dim' | 'full';
 
 /** Hidden inside the shoe's outline, so effects appear as they clear it. */
 const MIDDLE = 'translate(88 80)';
@@ -27,26 +26,28 @@ function useEvery({ min, max }: { min: number; max: number }) {
 
 /** Direction in degrees (-90 is straight up), travel and length. */
 const SPARKS = [
-  { angle: -112, reach: 36, length: 9 },
-  { angle: -86, reach: 44, length: 11 },
-  { angle: -62, reach: 38, length: 8 },
+  { angle: -90, reach: 58, length: 17 },
+  { angle: -114, reach: 50, length: 14 },
+  { angle: -66, reach: 52, length: 15 },
+  { angle: -134, reach: 44, length: 13 },
+  { angle: -46, reach: 46, length: 13 },
 ];
 
-/** Two or three small sparks going up, once. */
+/** A short burst of four or five sparks going up. */
 function Rise({ count }: { count: number }) {
   return (
     <g transform={MIDDLE}>
       {SPARKS.slice(0, count).map(({ angle, reach, length }, i) => (
         <g key={angle} transform={`rotate(${angle})`}>
           <motion.rect
-            y="-2"
+            y="-3.5"
             width={length}
-            height="4"
-            rx="2"
-            fill={i === 1 ? 'var(--fire-mid)' : 'var(--fire-tip)'}
+            height="7"
+            rx="3.5"
+            fill={`var(--fire-${['core', 'mid', 'tip'][i % 3]})`}
             initial={{ x: 8, opacity: 0 }}
-            animate={{ x: reach, opacity: [0, 1, 0] }}
-            transition={{ duration: 0.8, delay: i * 0.1, ease: 'easeOut' }}
+            animate={{ x: reach, opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 0.8, delay: i * 0.06, ease: 'easeOut', opacity: { duration: 0.8, delay: i * 0.06, times: [0, 0.1, 0.65, 1] } }}
           />
         </g>
       ))}
@@ -59,14 +60,14 @@ const SOFT = 'M0 6C-13 6-17-8-11-20C-7-28-2-32 0-44C1-47 5-47 6-43C9-33 17-26 16
 
 function Sparks() {
   const flick = useEvery(flameReady.sparks);
-  return flick ? <Rise key={flick} count={flick % 2 ? 3 : 2} /> : null;
+  return flick ? <Rise key={flick} count={flick % 2 ? 5 : 4} /> : null;
 }
 
 /** Sparks, a pause, a dim flame that grows and settles, a pause, and round again. */
 function SparkFlame() {
   const beat = useEvery(flameReady.alternate);
   if (!beat) return null;
-  if (beat % 2) return <Rise key={beat} count={beat % 4 === 1 ? 3 : 2} />;
+  if (beat % 2) return <Rise key={beat} count={beat % 4 === 1 ? 5 : 4} />;
   return (
     <g transform={`${MIDDLE} rotate(18)`}>
       <motion.path
@@ -99,27 +100,5 @@ function DimFlame() {
   );
 }
 
-/** Two short, thin wisps: what is left of a used Shoe. */
-function Wisps() {
-  const reduced = useReducedMotion();
-  return (
-    <g transform={MIDDLE}>
-      {['M-6-6c-4-4 4-7 0-11s2-7 1-9', 'M12-2c4-4-3-7 1-11s-2-7 1-9'].map((d, i) => (
-        <motion.path
-          key={d}
-          d={d}
-          fill="none"
-          stroke="#a9adb5"
-          strokeWidth="3"
-          strokeLinecap="round"
-          initial={{ y: 0, opacity: reduced ? 0.35 : 0 }}
-          animate={reduced ? undefined : { y: [2, -16], opacity: [0, 0.5, 0] }}
-          transition={{ duration: 4.4, delay: i * 2.2, repeat: Infinity, ease: 'linear' }}
-        />
-      ))}
-    </g>
-  );
-}
-
-export const readyEffects = { 'spark-flame': SparkFlame, sparks: Sparks, dim: DimFlame };
-export const usedEffects = { none: null, wisps: Wisps };
+/** `full` has nothing of its own: ShoeIcon draws the live flame. */
+export const readyEffects = { 'spark-flame': SparkFlame, sparks: Sparks, dim: DimFlame, full: null };
