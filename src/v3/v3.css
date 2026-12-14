@@ -281,9 +281,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   width: 361px;
-  padding: 10px 16px;
+  padding: 18px 16px;
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   background: var(--bg-card);
@@ -309,10 +309,10 @@
   top: -9px;
   left: 50%;
   transform: translateX(-50%);
-  color: #3d3d3d;
-  font-family: var(--font-heading);
+  color: #8a8a8a;
+  font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 18px;
   white-space: nowrap;
 }
