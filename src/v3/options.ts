@@ -100,7 +100,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],
       ]),
-      group('takeover-from', 'Activation animation / Starts from', 'centre', [
+      group('takeover-from', 'Activation animation / Starts from', 'nav', [
         ['centre', 'Centre'],
         ['nav', 'Nav button morph'],
       ]),
