@@ -9,7 +9,7 @@ import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl, type BoosterLine } from './options';
 import { OptionsPanel } from './OptionsPanel';
-import type { OppInHero } from './OppShoeHero';
+import type { LiveHighlight } from './LiveHighlight';
 import { forgetTip } from './Torty';
 
 const themeTiming = {
@@ -42,8 +42,10 @@ export function AppV3() {
         <ShoeVariantContext.Provider
           value={
             {
+              ready: selection['ready-shoe'],
               style: selection['shoe-style'],
-              sheet: selection['shoe-sheet'],
+              count: selection['shoe-count'],
+              button: selection['shoe-button'],
               takeover: selection.takeover,
             } as ShoeVariants
           }
@@ -61,7 +63,7 @@ export function AppV3() {
                 whose={selection['hour-whose'] as ChartStyle['whose']}
                 mark={selection['hour-mark'] as ChartStyle['mark']}
                 heading={selection['breakdown-heading'] as ChartStyle['heading']}
-                oppInHero={selection['opp-hero'] as OppInHero}
+                highlight={selection['live-hero'] as LiveHighlight}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}

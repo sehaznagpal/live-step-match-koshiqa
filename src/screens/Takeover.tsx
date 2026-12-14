@@ -9,12 +9,31 @@ import { ShoeVariantContext, takeoverEffects } from '../components/variants';
 const shoeAtCentre = { x: 0, y: 0, scale: 1 };
 const shoeAtButton = { x: 0, y: 452, scale: 58 / 140 };
 
+/** v3: how the shoe arrives at the centre. */
+const arrivals = {
+  ripple: {
+    from: { ...shoeAtCentre, scale: 0.3, opacity: 0 },
+    to: { ...shoeAtCentre, opacity: 1 },
+    transition: { duration: 0.25, delay: 0.2, ease: 'backOut' as const },
+  },
+  dash: {
+    from: { ...shoeAtCentre, x: -320, opacity: 1 },
+    to: { ...shoeAtCentre, opacity: 1 },
+    transition: { duration: takeover.enter, ease: 'backOut' as const },
+  },
+  stamp: {
+    from: { ...shoeAtCentre, scale: 2.4, opacity: 0 },
+    to: { ...shoeAtCentre, opacity: 1 },
+    transition: { duration: 0.3, ease: 'easeIn' as const },
+  },
+};
+
 export function Takeover({ onCovered, onDone }: { onCovered: () => void; onDone: () => void }) {
   const [phase, setPhase] = useState<'burst' | 'settle'>('burst');
   const fire = useContext(FireContext);
   const variant = useContext(ShoeVariantContext)?.takeover;
   const Effect = variant && takeoverEffects[variant];
-  const pop = variant === 'edges';
+  const arrival = variant && arrivals[variant];
   const callbacks = useRef({ onCovered, onDone });
   callbacks.current = { onCovered, onDone };
 
@@ -49,9 +68,9 @@ export function Takeover({ onCovered, onDone }: { onCovered: () => void; onDone:
       )}
       <motion.div
         className="takeover-shoe"
-        initial={pop ? { ...shoeAtCentre, scale: 0.3, opacity: 0 } : shoeAtButton}
-        animate={settling ? { ...shoeAtButton, opacity: 1 } : { ...shoeAtCentre, opacity: 1 }}
-        transition={transition}
+        initial={arrival ? arrival.from : shoeAtButton}
+        animate={settling ? { ...shoeAtButton, opacity: 1 } : (arrival?.to ?? { ...shoeAtCentre, opacity: 1 })}
+        transition={!settling && arrival ? arrival.transition : transition}
       >
         <ShoeIcon size={140} />
       </motion.div>

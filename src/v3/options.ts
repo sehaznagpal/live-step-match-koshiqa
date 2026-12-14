@@ -85,21 +85,27 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: '2× Shoe',
     groups: [
-      group('shoe-style', 'Active style', 'stroke', [
-        ['stroke', 'Fire stroke'],
-        ['flames', 'Flame edge'],
-        ['moving', 'Moving border'],
-        ['tint', 'Tinted fill'],
+      group('ready-shoe', 'Ready Shoe', 'pilot', [
+        ['pilot', 'Pilot light'],
+        ['dim', 'Dim flame'],
       ]),
-      group('shoe-sheet', 'Activation sheet', 'ignite', [
+      group('shoe-style', 'Active Shoe style', 'moving', [
+        ['moving', 'Moving border'],
+        ['stroke', 'Fire stroke'],
+      ]),
+      group('shoe-count', 'Shoe count', 'show', [
+        ['show', 'Show'],
+        ['hide', 'Hide'],
+      ]),
+      group('shoe-button', 'Activate button', 'ignite', [
         ['ignite', 'Hold to ignite'],
         ['hold', 'Hold to activate'],
-        ['count', 'Shoe count'],
+        ['tap', 'Tap'],
       ]),
-      group('takeover', 'Takeover', 'rising', [
-        ['rising', 'Rising flames'],
-        ['embers', 'Embers'],
-        ['edges', 'Edge flames'],
+      group('takeover', 'Takeover', 'ripple', [
+        ['ripple', 'Ripple'],
+        ['dash', 'Shoe dash'],
+        ['stamp', 'Stamp'],
       ]),
       group('flame-colour', 'Flame colour', 'orange', [
         ['orange', 'Orange'],
@@ -108,12 +114,13 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     ],
   },
   {
-    title: 'Opponent’s Shoe',
+    title: 'Live Shoe highlight',
     groups: [
-      group('opp-hero', 'In the hero', 'ring', [
+      group('live-hero', 'Live Shoe highlight', 'stripes', [
+        ['stripes', 'Bar stripes'],
+        ['chevrons', 'Rising chevrons'],
+        ['shimmer', 'Bar shimmer'],
         ['ring', 'Avatar flame ring'],
-        ['bars', 'Bar flames'],
-        ['tag', '2× tag on score'],
       ]),
     ],
   },

@@ -5,7 +5,7 @@ import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
-import { AvatarFlames, BarFlames, ScoreTag, type OppInHero } from './OppShoeHero';
+import { AvatarFlames, BarHighlight, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle, type MiddleCircle } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
@@ -27,7 +27,7 @@ function Player({
   leader: boolean;
   onOpen: () => void;
   /** Set while this player's 2× Shoe is live. */
-  hot?: OppInHero;
+  hot?: LiveHighlight;
 }) {
   const reduced = useReducedMotion();
   const { synced } = useContext(SyncContext);
@@ -80,10 +80,9 @@ function Player({
         transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
       >
         <span className="v3-face" />
-        {hot === 'bars' && <BarFlames />}
-        <span className={`v3-score${hot === 'tag' ? ' opp-score' : ''}`}>
+        {hot && hot !== 'ring' && <BarHighlight kind={hot} />}
+        <span className="v3-score">
           <CountUp value={points} fromZero delay={delay} />
-          {hot === 'tag' && <ScoreTag />}
         </span>
         <span className="v3-unit">pts</span>
       </motion.button>
@@ -98,10 +97,12 @@ export function Hero({
   onOpen,
   circle,
   onPrize,
+  youHot,
   oppHot,
 }: {
-  /** How to show the opponent's live Shoe; unset when it is not live. */
-  oppHot?: OppInHero;
+  /** How to show each player's live Shoe; unset when theirs is not live. */
+  youHot?: LiveHighlight;
+  oppHot?: LiveHighlight;
   circle: MiddleCircle;
   /** Opens the Booster Card from the gift. */
   onPrize: () => void;
@@ -125,7 +126,7 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} />
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} />
         <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} />
       </div>
 

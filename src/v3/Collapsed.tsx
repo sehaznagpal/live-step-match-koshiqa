@@ -38,9 +38,7 @@ export function CollapsedV3({
             <CountUp value={data.opp.points} fromZero start={shown} />
             {oppLive && (
               <span className="compact-flame" role="img" aria-label="2× Shoe live">
-                <span className="flicker">
-                  <Flame colour="tip" />
-                </span>
+                <Flame colour="tip" />
               </span>
             )}
             <Avatar size="S" side="Opponent" />

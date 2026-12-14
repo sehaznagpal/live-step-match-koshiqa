@@ -3,7 +3,8 @@ import { motion, useInView, useReducedMotion, type HTMLMotionProps } from 'frame
 import { barFill, fadeUp, flame, flameReady, halo, refresh, tap, vsBadge } from '../motion';
 import { youShare } from '../data';
 import { SyncContext } from './animated';
-import { FireContext, FireGradient, shoeFlame, shoeFlameBase } from './fire';
+import { BIG, FireContext, FireGradient, shoeFlame, shoeFlameBase } from './fire';
+import { ShoeVariantContext } from './variants';
 
 export type Side = 'You' | 'Opponent';
 export type Surface = 'Tint' | 'Solid';
@@ -145,22 +146,21 @@ function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeF
 /** `ready`: dim, growing now and then. `live`: always on. `igniting`, `flare`: the sheet's hold. */
 export type ShoeFlame = 'ready' | 'live' | 'off' | 'igniting' | 'flare';
 
-/** Sizes the flame for its state, from its base. */
-function FlameLevel({ mode, children }: { mode: ShoeFlame; children: ReactNode }) {
+/** True for a moment every 5 to 10 seconds while `active`. */
+function useNowAndThen(active: boolean) {
   const reduced = useReducedMotion();
-  const [grown, setGrown] = useState(false);
-  const ready = mode === 'ready';
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    setGrown(false);
-    if (reduced || !ready) return;
+    setOn(false);
+    if (reduced || !active) return;
     const { min, max } = flameReady.every;
     let timer: ReturnType<typeof setTimeout>;
     const wait = () => {
       timer = setTimeout(
         () => {
-          setGrown(true);
+          setOn(true);
           timer = setTimeout(() => {
-            setGrown(false);
+            setOn(false);
             wait();
           }, flameReady.stay * 1000);
         },
@@ -169,27 +169,57 @@ function FlameLevel({ mode, children }: { mode: ShoeFlame; children: ReactNode }
     };
     wait();
     return () => clearTimeout(timer);
-  }, [reduced, ready]);
+  }, [reduced, active]);
+  return on;
+}
 
+/** Scales from its own (0, 0). */
+const fromBase = { transformBox: 'view-box', originX: '0px', originY: '0px' } as const;
+
+/** One small steady tongue at the heel, growing a little now and then. */
+function PilotLight() {
+  const grown = useNowAndThen(true);
+  return (
+    // Its base is tucked behind the heel.
+    <g transform="translate(103 101) rotate(28)">
+      <motion.g
+        initial={false}
+        animate={{ scale: grown ? flameReady.pilot : 1 }}
+        transition={{ duration: flameReady.grow, ease: 'easeInOut' }}
+        style={fromBase}
+      >
+        <g transform="scale(0.23) translate(-75 -200)">
+          <path d={BIG} fill="var(--fire-tip)" />
+          <path d={BIG} fill="var(--fire-core)" transform="translate(37.5 90) scale(0.5 0.52)" />
+        </g>
+      </motion.g>
+    </g>
+  );
+}
+
+/** Sizes the flame for its state, from its base. */
+function FlameLevel({ mode, children }: { mode: ShoeFlame; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const ready = mode === 'ready';
+  const grown = useNowAndThen(ready);
   const { dim, grow, breathe, flare, ignite } = flameReady;
-  const full = { scale: 1, opacity: 1 };
+  const full = { scale: 1, opacity: 1, x: 0, y: 0 };
   const level =
-    mode === 'flare' ? { scale: flare.scale, opacity: 1 } : ready ? (grown ? flameReady.grown : dim) : full;
+    mode === 'flare' ? { ...full, scale: flare.scale } : ready ? (grown ? flameReady.grown : dim) : full;
   const duration = mode === 'igniting' ? ignite : mode === 'flare' ? flare.duration : grow;
-  const origin = { transformBox: 'view-box', originX: '0px', originY: '0px' } as const;
   // Grows from the base of the flame, at (92.7, 92.8) in the artboard.
   return (
     <g transform="translate(92.7 92.8)">
       <motion.g
-        initial={ready ? dim : false}
+        initial={mode === 'live' ? false : dim}
         animate={level}
         transition={{ duration, ease: mode === 'igniting' ? 'linear' : 'easeInOut' }}
-        style={origin}
+        style={fromBase}
       >
         <motion.g
           animate={{ scale: ready && !reduced ? breathe.scale : 1 }}
           transition={ready ? { duration: breathe.duration, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
-          style={origin}
+          style={fromBase}
         >
           <g transform="translate(-92.7 -92.8)">{children}</g>
         </motion.g>
@@ -213,6 +243,7 @@ export function ShoeIcon({
   const mode: ShoeFlame = !v3 ? 'live' : owner === 'Locked' ? 'off' : asked;
   const fire = v3 && mode !== 'off';
   const gradient = useId();
+  const readyStyle = useContext(ShoeVariantContext)?.ready;
   const paint = fire ? `url(#${gradient})` : undefined;
   const style = {
     '--shoe-body': shoeBody[owner],
@@ -232,8 +263,14 @@ export function ShoeIcon({
           <FireGradient id={gradient} />
         </defs>
       )}
+      {/* Only a live flame sits on top of the shoe; a ready one is behind it. */}
+      {v3 && mode === 'ready' && readyStyle === 'pilot' ? (
+        <PilotLight />
+      ) : (
+        v3 && mode !== 'off' && mode !== 'live' && <FlameLevel mode={mode}>{licks}</FlameLevel>
+      )}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
-      {!v3 ? licks : mode !== 'off' && <FlameLevel mode={mode}>{licks}</FlameLevel>}
+      {!v3 ? licks : mode === 'live' && <FlameLevel mode={mode}>{licks}</FlameLevel>}
     </svg>
   );
 }

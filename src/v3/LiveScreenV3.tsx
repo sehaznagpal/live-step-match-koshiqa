@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { collapse, refresh as refreshMotion } from '../motion';
 import { SyncContext } from '../components/animated';
-import { ScrollRootContext, StatusBar } from '../components/atoms';
+import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
 import { ShoeSheet, ShoesCard, type ShoeSheetState } from '../components/shoe';
 import { PointsOverview, type ChartStyle } from '../components/analytics';
@@ -12,7 +12,7 @@ import { MatchSummary, Prize } from './Content';
 import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import type { MiddleCircle } from './LeadCircle';
-import type { OppInHero } from './OppShoeHero';
+import type { LiveHighlight } from './LiveHighlight';
 import type { BoosterLine } from './options';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { RewardSheet } from './Sheets';
@@ -27,7 +27,7 @@ export function LiveScreenV3({
   circle,
   boosterLine,
   myShoe,
-  oppInHero,
+  highlight,
   whose,
   mark,
   heading,
@@ -35,7 +35,7 @@ export function LiveScreenV3({
   whose: ChartStyle['whose'];
   mark: ChartStyle['mark'];
   heading: ChartStyle['heading'];
-  oppInHero: OppInHero;
+  highlight: LiveHighlight;
   myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
@@ -102,22 +102,32 @@ export function LiveScreenV3({
     if (takingOver) scroller.current?.scrollTo({ top: 0 });
   }, [takingOver]);
 
-  const openShoe = () => setSheet('open');
-  const openSlotPicker = () => setSheet('pick');
-  const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' ? sheet : null;
+  // Which tab the use sheet shows, and where Cancel on the activation sheet returns to.
+  const [side, setSide] = useState<Side>('You');
+  const [pickedFromSheet, setPickedFromSheet] = useState(false);
+  const openShoe = () => {
+    setSide('You');
+    setSheet('open');
+  };
+  const openSlotPicker = (fromSheet = false) => {
+    setPickedFromSheet(fromSheet);
+    setSheet('pick');
+  };
+  const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' || sheet === 'shoes' ? sheet : null;
   const close = () => setSheet('closed');
   const openPrize = () => setSheet('reward');
   const shoeState = boosted ? 'Live' : 'Ready';
 
   let sheetState: ShoeSheetState = boosted ? 'You · Live' : 'You · Ready';
   if (sheet === 'pick') sheetState = 'You · Pick slot';
+  else if (side === 'Opponent') sheetState = 'Opponent';
 
   return (
     <ScrollRootContext.Provider value={scroller}>
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero oppHot={oppLive ? oppInHero : undefined} circle={circle} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+            <Hero youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} circle={circle} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
               {boosterLine === 'hero' && <Prize onPrize={openPrize} />}
               <SwipeHint onClick={scrollToStats} />
@@ -132,7 +142,7 @@ export function LiveScreenV3({
               >
                 <PointsOverview v3={{ empty: emptyHours, whose, mark, heading }} />
               </div>
-              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={openSlotPicker} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
+              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('shoes')} />
             </div>
           </div>
 
@@ -159,11 +169,15 @@ export function LiveScreenV3({
               <ShoeSheet
                 key="shoe"
                 state={sheetState}
-                bare
+                bare={sheet === 'pick'}
                 second={second}
+                shoesLeft={shoesLeft}
+                theirs={theirs.tiles}
+                onTab={setSide}
+                onHelp={() => setSheet('shoes')}
                 onClose={close}
-                onUse={() => setSheet('pick')}
-                onCancel={() => setSheet('open')}
+                onUse={() => openSlotPicker(true)}
+                onCancel={() => setSheet(pickedFromSheet ? 'open' : 'closed')}
                 onActivate={() => {
                   setSheet('closed');
                   setTakingOver(true);

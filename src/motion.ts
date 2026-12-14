@@ -32,8 +32,11 @@ export const flame = {
 /** An unused Shoe's flame: dim and breathing, growing toward full every few seconds. */
 export const flameReady = {
   every: { min: 5, max: 10 },
-  dim: { scale: 0.58, opacity: 0.55 },
-  grown: { scale: 0.96, opacity: 1 },
+  /** Dim flame: small and low behind the shoe. x and y are in the 145px artboard. */
+  dim: { scale: 0.5, opacity: 0.6, x: 4, y: 6 },
+  grown: { scale: 0.8, opacity: 0.95, x: 2, y: 3 },
+  /** How much the pilot light grows. */
+  pilot: 1.3,
   /** Time to grow, then time before it settles back. */
   grow: 0.45,
   stay: 0.9,

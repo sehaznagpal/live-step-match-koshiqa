@@ -37,8 +37,7 @@
 
 /* A 1.5px gradient ring: the middle is masked away. */
 .v3 .edge-stroke,
-.v3 .edge-moving,
-.v3 .edge-flames::before {
+.v3 .edge-moving {
   padding: 1.5px;
   background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -47,11 +46,9 @@
   mask-composite: exclude;
 }
 
-.v3 .edge-flames::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+/* The nav button's stroke, a little see-through. */
+.v3 .shoe-edge.is-round {
+  opacity: 0.92;
 }
 
 @property --sweep {
@@ -78,37 +75,9 @@
   }
 }
 
-.v3 .edge-tint {
-  z-index: -2;
-  background: color-mix(in srgb, var(--fire-mid) 14%, var(--bg-card));
-}
-
-/* One wide flame along the top edge. */
-.v3 .edge-flame {
-  position: absolute;
-  bottom: calc(100% - 3px);
-  left: 8%;
-  width: 84%;
-  height: 24px;
-}
-
 .v3 .big-flame {
   overflow: visible;
   pointer-events: none;
-}
-
-.v3 .shoe-art {
-  position: relative;
-  display: flex;
-}
-
-.v3 .art-flame {
-  position: absolute;
-  bottom: -2px;
-  left: -8%;
-  z-index: -1;
-  width: 116%;
-  height: 134%;
 }
 
 /* ---------- Activation sheet ---------- */
@@ -175,13 +144,6 @@
   opacity: 1;
 }
 
-.v3 .sheet-recap {
-  font-family: var(--font-heading);
-  font-size: 28px;
-  font-weight: 700;
-  text-align: center;
-}
-
 /* ---------- Takeover ---------- */
 
 .v3 .takeover {
@@ -197,64 +159,13 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
 
-.v3 .burst-rising,
-.v3 .burst-frame {
+.v3 .takeover-fx {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-}
-
-.v3 .burst-flame {
-  position: absolute;
-  bottom: -20px;
-  left: -30px;
-  width: 453px;
-  height: 540px;
-}
-
-.v3 .ember {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.v3 .frame-flame {
-  position: absolute;
-  width: 393px;
-  height: 110px;
-}
-
-.v3 .frame-fire {
   width: 100%;
   height: 100%;
-}
-
-.v3 .frame-top {
-  top: -16px;
-  left: 0;
-  transform: rotate(180deg);
-}
-
-.v3 .frame-bottom {
-  bottom: -16px;
-  left: 0;
-}
-
-.v3 .frame-left,
-.v3 .frame-right {
-  top: 381px;
-  width: 852px;
-  height: 90px;
-}
-
-.v3 .frame-left {
-  left: -387px;
-  transform: rotate(90deg);
-}
-
-.v3 .frame-right {
-  left: -72px;
-  transform: rotate(-90deg);
+  overflow: visible;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -263,7 +174,7 @@
   }
 }
 
-/* ---------- Opponent's live Shoe ---------- */
+/* ---------- A live Shoe in the hero and header ---------- */
 
 .v3 .opp-dot {
   display: inline-block;
@@ -273,6 +184,12 @@
   border-radius: 50%;
   background: var(--fire-tip);
   vertical-align: middle;
+}
+
+.v3 .compact-flame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .v3 .compact-flame {
@@ -301,67 +218,107 @@
   z-index: 3;
 }
 
-.v3 .opp-badge,
-.v3 .opp-tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 99px;
-  background: var(--fire-tip);
-  color: var(--text-on-color);
-  font-family: var(--font-heading);
-  font-size: 11px;
-  font-weight: 700;
+.v3 .side-you .bar-live {
+  --tint: var(--you-mid);
 }
 
-.v3 .opp-badge {
+.v3 .side-opp .bar-live {
+  --tint: var(--opp-mid);
+}
+
+.v3 .bar-live {
   position: absolute;
-  right: -8px;
-  bottom: -4px;
-  z-index: 1;
-  width: 24px;
-  height: 18px;
-  border: 2px solid var(--bg-card);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.v3 .opp-bar-flames {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  width: 124px;
-  height: 100px;
-}
-
-.v3 .opp-score {
+.v3 .v3-bar :is(.v3-score, .v3-unit) {
   position: relative;
 }
 
-.v3 .opp-tag {
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 2px);
-  width: 21px;
-  height: 17px;
-  margin-top: -8px;
-  border: 1px solid var(--bg-card);
-  animation: v3-tag-pulse 4s ease-in-out infinite;
+.v3 .bar-stripes {
+  background: linear-gradient(45deg, var(--tint) 25%, transparent 25% 50%, var(--tint) 50% 75%, transparent 75%) 0 0 / 34px 34px;
+  opacity: 0.3;
+  animation: v3-stripes 5s linear infinite;
 }
 
-@keyframes v3-tag-pulse {
-  0%,
-  70%,
-  100% {
-    transform: scale(1);
+@keyframes v3-stripes {
+  to {
+    background-position: 0 -34px;
   }
-  85% {
-    transform: scale(1.18);
+}
+
+.v3 .bar-chevrons i {
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border: solid var(--tint);
+  border-width: 3px 0 0 3px;
+  transform: rotate(45deg);
+  animation: v3-chevron 6s linear infinite;
+}
+
+@keyframes v3-chevron {
+  from {
+    top: 100%;
+    opacity: 0.9;
+  }
+  to {
+    top: 0%;
+    opacity: 0;
+  }
+}
+
+.v3 .bar-shimmer::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 70px;
+  background: linear-gradient(to bottom, transparent, var(--tint), transparent);
+  opacity: 0.7;
+  animation: v3-shimmer 3s ease-in-out infinite;
+}
+
+@keyframes v3-shimmer {
+  0% {
+    top: 100%;
+  }
+  60%,
+  100% {
+    top: -70px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 .opp-tag {
+  .v3 :is(.bar-stripes, .bar-chevrons i, .bar-shimmer::before) {
     animation: none;
   }
+}
+
+/* ---------- 2× sheets ---------- */
+
+.v3 .shoe-help {
+  display: flex;
+  justify-content: center;
+}
+
+.v3 .shoe-help .button-text {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.v3 .shoe-sheet.is-activation .note {
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+}
+
+.v3 .shoe-row.state-live.is-theirs {
+  background: var(--opp-soft);
 }
 
 /* ---------- Hour winners ---------- */
