@@ -270,10 +270,10 @@ export function Tabs({
   );
 }
 
-export function SheetHeader({ onClose, flame, sub, title = '2× Shoe' }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode; title?: string }) {
+export function SheetHeader({ onClose, flame, sub, title = '2× Shoe', origin = false }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode; title?: string; origin?: boolean }) {
   return (
     <div className="sheet-header">
-      <span className="sheet-art">
+      <span className="sheet-art" data-shoe-origin={origin || undefined}>
         <ShoeIcon size={60} flame={flame} />
       </span>
       <div className="sheet-title">
@@ -357,19 +357,24 @@ export function ShoeSheet({
   onCancel?: () => void;
   onActivate?: (slot: Slot) => void;
 }) {
-  const [slot, setSlot] = useState<Slot>('Now');
+  const [chosen, setSlot] = useState<Slot | null>(null);
   const { synced } = useContext(SyncContext);
   const variants = useContext(ShoeVariantContext);
   // v3 keeps two sheets apart: one to see your Shoes, one to activate.
   const activation = variants !== null && state === 'You · Pick slot';
   const use = variants !== null && !bare;
+  // Stage centres the Shoe and waits for a slot; the other layouts start on Now.
+  const stage = activation && variants.layout === 'stage';
+  const slot = chosen ?? (stage ? null : 'Now');
+  const [from, to] = slot ? slots[slot].time.split(' – ') : [];
+  const activate = () => slot && onActivate?.(slot);
   // Holding to ignite grows the header's flame; full, it flares and then activates.
   const [ignition, setIgnition] = useState<'ready' | 'igniting' | 'flare'>('ready');
   const flare = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(flare.current), []);
   const ignite = () => {
     setIgnition('flare');
-    flare.current = setTimeout(() => onActivate?.(slot), flameReady.flare.duration * 1000);
+    flare.current = setTimeout(activate, flameReady.flare.duration * 1000);
   };
   const note =
     state === 'Opponent' && synced
@@ -380,7 +385,7 @@ export function ShoeSheet({
 
   return (
     <motion.div
-      className={`shoe-sheet${activation ? ' is-activation' : ''}${use ? ' is-use' : ''}`}
+      className={`shoe-sheet${activation ? ' is-activation' : ''}${use ? ' is-use' : ''}${stage ? ' is-stage' : ''}`}
       role="dialog"
       aria-label={activation ? 'Activate 2× Shoe' : '2× Shoe'}
       initial={{ y: '100%' }}
@@ -397,17 +402,38 @@ export function ShoeSheet({
     >
       <span className="handle" />
       <Item order={0}>
-        <SheetHeader
-          onClose={onClose}
-          title={activation ? 'Activate 2× Shoe' : undefined}
-          sub={
-            activation ? (
-              <>
-                Using <b>{second ? 2 : 1}</b> of your <b>2</b> Shoes
-              </>
-            ) : undefined
-          }
-          flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : state === 'You · Pick slot' ? ignition : 'ready'} />
+        {stage ? (
+          <div className="stage-head">
+            <IconButton
+              icon="Back"
+              onClick={() => {
+                setSlot(null);
+                onCancel?.();
+              }}
+            />
+            {/* The activation animation can lift the Shoe from here. */}
+            <span className="stage-shoe" data-shoe-origin>
+              <ShoeIcon size={112} flame={ignition} />
+            </span>
+            <h2>Activate 2× Shoe</h2>
+            <p>
+              Using <b>{second ? 2 : 1}</b> of your <b>2</b> Shoes
+            </p>
+          </div>
+        ) : (
+          <SheetHeader
+            onClose={onClose}
+            title={activation ? 'Activate 2× Shoe' : undefined}
+            origin={activation}
+            sub={
+              activation ? (
+                <>
+                  Using <b>{second ? 2 : 1}</b> of your <b>2</b> Shoes
+                </>
+              ) : undefined
+            }
+            flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : state === 'You · Pick slot' ? ignition : 'ready'} />
+        )}
       </Item>
       {activation && (
         <Item order={1}>
@@ -518,22 +544,41 @@ export function ShoeSheet({
       )}
       {state === 'You · Pick slot' && (
         <>
+          {stage && (
+            <Item order={4}>
+              <p className="stage-line" aria-live="polite">
+                {slot && (
+                  <motion.span key={slot} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+                    Your steps count double from <b>{from}</b> to <b>{to}</b>
+                  </motion.span>
+                )}
+              </p>
+            </Item>
+          )}
           <Item order={5}>
             {variants?.button === 'ignite' ? (
               <HoldButton
                 label="Hold to ignite"
                 ignite
+                disabled={!slot}
                 onHold={(holding) => setIgnition(holding ? 'igniting' : 'ready')}
                 onDone={ignite}
               />
             ) : variants?.button === 'hold' ? (
-              <HoldButton label="Hold to activate" onDone={() => onActivate?.(slot)} />
+              <HoldButton label="Hold to activate" disabled={!slot} onDone={activate} />
             ) : (
-              <Button label={`Activate for ${slots[slot].time}`} onClick={() => onActivate?.(slot)} />
+              <Button label={slot ? `Activate for ${slots[slot].time}` : 'Activate'} disabled={!slot} onClick={activate} />
             )}
           </Item>
           <Item order={6}>
-            <Button kind="Text" label="Cancel" onClick={onCancel} />
+            <Button
+              kind="Text"
+              label="Cancel"
+              onClick={() => {
+                setSlot(null);
+                onCancel?.();
+              }}
+            />
           </Item>
         </>
       )}

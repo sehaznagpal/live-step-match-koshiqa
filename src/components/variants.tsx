@@ -5,7 +5,9 @@ import type { ReadyStyle } from './ready';
 
 export type ShoeVariants = {
   ready: ReadyStyle;
-  from: 'centre' | 'nav';
+  from: 'centre' | 'sheet';
+  /** The activation sheet's layout. */
+  layout: 'stage' | 'classic';
   button: 'ignite' | 'hold' | 'tap';
   takeover: 'surge' | 'charge' | 'slam';
 };
@@ -42,7 +44,9 @@ export function HoldButton({
   onDone,
   ignite = false,
   onHold,
+  disabled = false,
 }: {
+  disabled?: boolean;
   label: string;
   onDone: () => void;
   ignite?: boolean;
@@ -54,7 +58,7 @@ export function HoldButton({
   const fired = useRef(false);
   useEffect(() => () => clearTimeout(timer.current), []);
   const start = () => {
-    if (fired.current) return;
+    if (disabled || fired.current) return;
     since.current = performance.now();
     setHolding(true);
     onHold?.(true);
@@ -77,6 +81,7 @@ export function HoldButton({
   return (
     <button
       type="button"
+      disabled={disabled}
       className={`button button-primary hold-button${ignite ? ' is-ignite' : ''}${holding ? ' is-holding' : ''}`}
       onPointerDown={start}
       onPointerUp={() => stop(true)}

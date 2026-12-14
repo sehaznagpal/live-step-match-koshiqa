@@ -44,6 +44,7 @@ export function AppV3() {
             {
               ready: selection['ready-shoe'],
               from: selection['takeover-from'],
+              layout: selection['sheet-layout'],
               button: selection['shoe-button'],
               takeover: selection.takeover,
             } as ShoeVariants

@@ -1,6 +1,6 @@
 // v3's activation takeover: charge (gather inward), release (flash, shockwave, a
 // short shake), settle, then fade back to the screen. One piece per variant.
-import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { takeoverV3 } from '../motion';
 import { ShoeIcon, type ShoeFlame } from '../components/atoms';
@@ -12,13 +12,12 @@ const smooth = [0.4, 0, 0.2, 1] as const;
 /** The shoe's centre on the 393 × 852 board. */
 const CX = 196.5;
 const CY = 320;
-/** The nav Shoe button, and the shoe's size inside it. */
+/** The nav Shoe button, and the shoe's size inside it: where Sheet to nav ends. */
 const NAV = { x: 197, y: 768 };
-const atNav = { y: NAV.y - CY, scale: 58 / 140 };
-/** When the shoe leaves the button, then heads back and lands in it. */
-const lifts = { surge: 0.4, charge: 0.55, slam: 0.3 };
-/** How long the nav shoe stays ready before its flame starts to grow. */
+const atNav = { x: NAV.x - CX, y: NAV.y - CY, scale: 58 / 140 };
+/** How long a shoe leaving the sheet stays ready before its flame starts to grow. */
 const readyFor = 0.35;
+/** When the shoe heads for the nav button, and when it lands. */
 const back = 2.65;
 const land = 3.2;
 
@@ -115,7 +114,7 @@ function Shockwave({ stroke }: { stroke: string }) {
   );
 }
 
-function Surge({ nav }: { nav: boolean }) {
+function Surge() {
   const ring = useId();
   return (
     <>
@@ -126,7 +125,7 @@ function Surge({ nav }: { nav: boolean }) {
           <stop offset="1" style={{ stopColor: 'var(--fire-tip)' }} />
         </linearGradient>
       </defs>
-      <EmbersIn to={nav ? NAV : { x: CX, y: CY }} until={nav ? lifts.surge : release} />
+      <EmbersIn to={{ x: CX, y: CY }} until={release} />
       <Shockwave stroke={`url(#${ring})`} />
       <Burst angle={(i) => (i / 26) * Math.PI * 2} />
     </>
@@ -134,9 +133,8 @@ function Surge({ nav }: { nav: boolean }) {
 }
 
 /** A ring round the shoe that fills like a charge meter, then lets go. */
-function Charge({ nav }: { nav: boolean }) {
-  // Round the shoe, or round the button it is still in.
-  const at = nav ? { cx: NAV.x, cy: NAV.y, r: 46, until: lifts.charge } : { cx: CX, cy: CY, r: 92, until: release };
+function Charge() {
+  const at = { cx: CX, cy: CY, r: 92, until: release };
   return (
     <>
       <motion.g initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.3, delay: at.until }}>
@@ -215,28 +213,39 @@ const arrivals: Record<ShoeVariants['takeover'], object> = {
   },
 };
 
-/** Out of the nav button, to the centre for the release, and back into it. */
-function fromNav(variant: ShoeVariants['takeover']) {
-  const lift = lifts[variant];
+/** The sheet's Shoe, on the takeover's board. Read while the sheet is still in place. */
+function findOrigin() {
+  const marked = document.querySelector<HTMLElement>('.v3 [data-shoe-origin]');
+  const shoe = marked?.querySelector('.shoe-icon');
+  const screen = marked?.closest('.screen');
+  if (!marked || !shoe || !screen) return null;
+  const box = shoe.getBoundingClientRect();
+  const board = screen.getBoundingClientRect();
+  // The phone is scaled to fit the window.
+  const k = board.width / 393;
+  return {
+    marked,
+    x: (box.left + box.width / 2 - board.left) / k - CX,
+    y: (box.top + box.height / 2 - board.top) / k - CY,
+    scale: box.width / k / 140,
+  };
+}
+
+/** Up from the sheet to the centre for the release, then down into the nav button. */
+function fromSheet(variant: ShoeVariants['takeover'], origin: { x: number; y: number; scale: number }) {
   const slam = variant === 'slam';
   // Slam climbs past the centre, spinning, and drops onto it.
-  const moments = slam ? [0, lift, release - 0.18, release, back, land, total] : [0, lift, release, release + 0.22, back, land, total];
-  const times = moments.map((t) => t / total);
+  const moments = slam ? [0, release - 0.18, release, back, land, total] : [0, release, release + 0.22, back, land, total];
   const rise = slam ? [-64, 0] : [0, 0];
-  const { y, scale } = atNav;
   return {
-    initial: { y, scale, opacity: 1, rotate: 0 },
+    initial: { x: origin.x, y: origin.y, scale: origin.scale, opacity: 1, rotate: 0 },
     animate: {
-      y: [y, y, ...rise, 0, y, y],
-      scale: [scale, scale, ...(slam ? [1.25, 1] : [1.18, 1]), 1, scale, scale],
-      rotate: slam ? [0, 0, 360, 360, 360, 360, 360] : 0,
-      opacity: 1,
+      x: [origin.x, 0, 0, 0, atNav.x, atNav.x],
+      y: [origin.y, ...rise, 0, atNav.y, atNav.y],
+      scale: [origin.scale, ...(slam ? [1.25, 1] : [1.18, 1]), 1, atNav.scale, atNav.scale],
+      rotate: slam ? [0, 360, 360, 360, 360, 360] : 0,
     },
-    transition: {
-      duration: total,
-      times,
-      ease: 'easeInOut' as const,
-    },
+    transition: { duration: total, times: moments.map((t) => t / total), ease: 'easeInOut' as const },
   };
 }
 
@@ -274,11 +283,15 @@ function Shine() {
 export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovered: () => void; onDone: () => void }) {
   const choices = useContext(ShoeVariantContext);
   const variant = choices?.takeover ?? 'surge';
-  const nav = choices?.from === 'nav';
   const reduced = useReducedMotion();
   const Effect = effects[variant];
-  // Out of the nav button the shoe starts ready, then charges up to a full flame. A full one stays full.
-  const morph = nav && !reduced && choices?.ready !== 'full';
+  const [origin] = useState(() => (choices?.from === 'sheet' && !reduced ? findOrigin() : null));
+  // The sheet slides away without its Shoe, which is now the one flying.
+  useLayoutEffect(() => {
+    if (origin) origin.marked.style.visibility = 'hidden';
+  }, []);
+  // Hold to ignite hands over a full flame; the other buttons leave it to grow on the way up.
+  const morph = origin !== null && choices?.button !== 'ignite' && choices?.ready !== 'full';
   const [flame, setFlame] = useState<ShoeFlame>(morph ? 'ready' : 'live');
   const root = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onCovered, onDone });
@@ -321,10 +334,10 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
       <motion.div className="takeover-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} />
       {!reduced && (
         <svg className="takeover-fx" viewBox="0 0 393 852" aria-hidden>
-          <Effect nav={nav} />
+          <Effect />
         </svg>
       )}
-      <motion.div className="takeover-shoe" {...(reduced ? {} : nav ? fromNav(variant) : arrivals[variant])}>
+      <motion.div className="takeover-shoe" {...(reduced ? {} : origin ? fromSheet(variant, origin) : arrivals[variant])}>
         <ShoeIcon size={140} flame={flame} grow={release - readyFor} />
         {variant === 'surge' && !reduced && <Shine />}
       </motion.div>

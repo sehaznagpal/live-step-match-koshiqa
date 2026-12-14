@@ -129,6 +129,66 @@
   font-weight: 700;
 }
 
+/* Stage: the Shoe in the middle, a back arrow in the corner, the Use sheet's gap. */
+.v3 .shoe-sheet.is-stage {
+  gap: 14px;
+}
+
+.v3 .stage-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  text-align: center;
+}
+
+.v3 .stage-head .icon-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.v3 .stage-shoe {
+  display: flex;
+  margin: 16px 0 6px;
+}
+
+.v3 .stage-head h2 {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.v3 .stage-head p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.v3 .stage-head p b {
+  color: var(--you-strong);
+  font-weight: 700;
+}
+
+.v3 .stage-line {
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.v3 .stage-line b {
+  font-weight: 700;
+}
+
+.v3 .hold-button:disabled,
+.v3 .shoe-sheet.is-activation .button-primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* ---------- Takeover ---------- */
 
 .v3 .takeover {

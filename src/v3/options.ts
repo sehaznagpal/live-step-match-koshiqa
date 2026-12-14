@@ -86,6 +86,10 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['sparks', 'Sparks'],
         ['full', 'Full flame'],
       ]),
+      group('sheet-layout', 'Activation sheet / Layout', 'stage', [
+        ['stage', 'Stage'],
+        ['classic', 'Classic'],
+      ]),
       group('shoe-button', 'Activation sheet / Activate button', 'ignite', [
         ['ignite', 'Hold to ignite'],
         ['hold', 'Hold to activate'],
@@ -96,9 +100,9 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],
       ]),
-      group('takeover-from', 'Activation animation / Starts from', 'nav', [
+      group('takeover-from', 'Activation animation / Starts from', 'sheet', [
         ['centre', 'Centre'],
-        ['nav', 'Nav button morph'],
+        ['sheet', 'Sheet to nav'],
       ]),
       group('flame-colour', 'Everywhere / Flame colour', 'orange', [
         ['orange', 'Orange'],
