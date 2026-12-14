@@ -124,27 +124,9 @@
   background: var(--fire);
 }
 
-.v3 .sheet-count {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 13px;
+.v3 .shoe-sheet.is-activation .sheet-title p b {
+  color: var(--you-strong);
   font-weight: 700;
-}
-
-.v3 .sheet-count-shoes {
-  display: flex;
-  gap: 6px;
-}
-
-.v3 .sheet-count-shoes > span {
-  display: flex;
-}
-
-.v3 .sheet-count-shoes > span.is-idle {
-  filter: grayscale(1);
-  opacity: 0.4;
 }
 
 /* ---------- Takeover ---------- */
@@ -431,12 +413,12 @@
 .v3 :is(.heading-scoreline strong, .heading-pill b) {
   font-family: var(--font-heading);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .v3 .heading-scoreline :is(.side-you, .side-opp) {
   color: var(--side-strong);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .v3 .heading-pill {
@@ -461,4 +443,15 @@
   --fire-core: #a5f3fc;
   --fire-mid: #38bdf8;
   --fire-tip: #1d4ed8;
+}
+
+/* ---------- Excon weights ---------- */
+
+/* Numbers carry the most weight; headings, titles and labels sit a step under. */
+.v3 :is(.score-points, .stat-chip, .compact-player, .gap-pill, .gap-text strong .count, .count-badge, .tab-count, .shoe-button-label, .hour-row > span:not(:first-child), .hour-row.state-won > span:last-child, .hour-row.state-lost > span:last-child, .info-term strong, .info-figure, .info-part strong, .info-total strong, .info-fraction b, .info-fraction span, .info-formula strong, .info-sum > b, .info-total-pill strong) {
+  font-weight: 700;
+}
+
+.v3 :is(.top-bar h1, .overview-header h3, .shoes-header h3, .sheet-title h2, .takeover-title, .takeover-line, .info-title h2, .v3-summary-header > span:first-child) {
+  font-weight: 600;
 }

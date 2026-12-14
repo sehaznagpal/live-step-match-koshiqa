@@ -44,7 +44,6 @@ export function AppV3() {
             {
               ready: selection['ready-shoe'],
               from: selection['takeover-from'],
-              count: selection['shoe-count'],
               button: selection['shoe-button'],
               takeover: selection.takeover,
             } as ShoeVariants

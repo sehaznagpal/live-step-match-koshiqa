@@ -86,10 +86,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['sparks', 'Sparks'],
         ['full', 'Full flame'],
       ]),
-      group('shoe-count', 'Activation sheet / Shoe count', 'show', [
-        ['show', 'Show'],
-        ['hide', 'Hide'],
-      ]),
       group('shoe-button', 'Activation sheet / Activate button', 'ignite', [
         ['ignite', 'Hold to ignite'],
         ['hold', 'Hold to activate'],

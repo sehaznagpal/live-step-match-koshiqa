@@ -261,7 +261,7 @@ export function Tabs({
   );
 }
 
-export function SheetHeader({ onClose, flame }: { onClose?: () => void; flame?: ShoeFlame }) {
+export function SheetHeader({ onClose, flame, sub }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode }) {
   return (
     <div className="sheet-header">
       <span className="sheet-art">
@@ -269,7 +269,7 @@ export function SheetHeader({ onClose, flame }: { onClose?: () => void; flame?: 
       </span>
       <div className="sheet-title">
         <h2>2× Shoe</h2>
-        <p>Doubles your steps for one 30-min slot.</p>
+        <p>{sub ?? 'Doubles your steps for one 30-min slot.'}</p>
       </div>
       <IconButton icon="Close" onClick={onClose} />
     </div>
@@ -362,7 +362,6 @@ export function ShoeSheet({
     setIgnition('flare');
     flare.current = setTimeout(() => onActivate?.(slot), flameReady.flare.duration * 1000);
   };
-  const counting = activation && variants.count === 'show';
   const note =
     state === 'Opponent' && synced
       ? notes[state].replace('2h ago', opponent.after.syncLabel.replace('synced ', ''))
@@ -388,22 +387,17 @@ export function ShoeSheet({
       }}
     >
       <span className="handle" />
-      {counting && (
-        <Item order={0}>
-          <div className="sheet-count">
-            <span className="sheet-count-shoes">
-              {[false, true].map((isSecond) => (
-                <span key={String(isSecond)} className={isSecond === second ? '' : 'is-idle'}>
-                  <ShoeIcon size={36} flame={isSecond === second ? 'ready' : 'off'} />
-                </span>
-              ))}
-            </span>
-            Using {second ? 2 : 1} of 2
-          </div>
-        </Item>
-      )}
       <Item order={0}>
-        <SheetHeader onClose={onClose} flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : state === 'You · Pick slot' ? ignition : 'ready'} />
+        <SheetHeader
+          onClose={onClose}
+          sub={
+            activation ? (
+              <>
+                Using <b>{second ? 2 : 1}</b> of your <b>2</b> Shoes
+              </>
+            ) : undefined
+          }
+          flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : state === 'You · Pick slot' ? ignition : 'ready'} />
       </Item>
       {activation && (
         <Item order={1}>

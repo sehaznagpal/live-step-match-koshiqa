@@ -6,7 +6,6 @@ import type { ReadyStyle } from './ready';
 export type ShoeVariants = {
   ready: ReadyStyle;
   from: 'centre' | 'nav';
-  count: 'show' | 'hide';
   button: 'ignite' | 'hold' | 'tap';
   takeover: 'surge' | 'charge' | 'slam';
 };
