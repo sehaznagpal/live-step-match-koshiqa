@@ -44,7 +44,7 @@ export function Takeover({ onCovered, onDone }: { onCovered: () => void; onDone:
               <FireGradient id={gradient} />
             </defs>
             <path d={takeoverGlow.outer} fill={`url(#${gradient})`} />
-            <path d={takeoverGlow.inner} fill="var(--fire-gold)" />
+            <path d={takeoverGlow.inner} fill="var(--fire-mid)" />
           </>
         ) : (
           <use href="/assets/takeover-flame.svg#glow" width="150" height="200" />

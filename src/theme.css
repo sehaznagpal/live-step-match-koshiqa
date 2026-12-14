@@ -19,9 +19,9 @@
   --flame-ink: #ff7a2f;
   --flame-soft: #ffe8d9;
   /* v3 flames and 2× Shoe effects. Kept apart from the tangerine player colour. */
-  --fire-gold: #ffc400;
-  --fire-amber: #f59f00;
-  --fire-deep: #a65300;
+  --fire-core: #ffd43b;
+  --fire-mid: #ff9f1c;
+  --fire-tip: #ff5a1f;
   --status-live: #21a16b;
   --status-stale: #f5b830;
   --status-negative: #d64545;

@@ -3,7 +3,7 @@ import { motion, useInView, useReducedMotion, type HTMLMotionProps } from 'frame
 import { barFill, fadeUp, flame, halo, refresh, tap, vsBadge } from '../motion';
 import { youShare } from '../data';
 import { SyncContext } from './animated';
-import { FireContext, FireGradient, shoeFlame } from './fire';
+import { FireContext, FireGradient, shoeFlame, shoeFlameBase } from './fire';
 
 export type Side = 'You' | 'Opponent';
 export type Surface = 'Tint' | 'Solid';
@@ -112,6 +112,7 @@ const shoeBody: Record<ShoeOwner, string> = {
 /** One flame shape breathing from its bottom centre (x, y in the 145px artboard). */
 function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeFlame; x: number; y: number; duration: number; delay?: number; paint?: string }) {
   const reduced = useReducedMotion();
+  const clip = useId();
   return (
     <g transform={`translate(${x} ${y})`}>
       <motion.g
@@ -121,7 +122,17 @@ function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeF
       >
         <g transform={`translate(${-x} ${-y})`}>
           {paint ? (
-            <path d={shoeFlame[id]} fill={paint} />
+            <>
+              <path d={shoeFlame[id]} fill={id === 'flame' ? paint : 'var(--fire-tip)'} />
+              {id === 'flame' && (
+                <>
+                  <clipPath id={clip}>
+                    <path d={shoeFlame.flame} />
+                  </clipPath>
+                  <path d={shoeFlameBase} fill="none" stroke="var(--fire-core)" strokeWidth="9" clipPath={`url(#${clip})`} />
+                </>
+              )}
+            </>
           ) : (
             <use href={`/assets/shoe.svg#${id}`} width="145" height="145" />
           )}

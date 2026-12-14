@@ -453,7 +453,7 @@
 }
 
 .v3-shoe-pill .is-time {
-  color: var(--fire-deep);
+  color: var(--fire-tip);
 }
 
 .v3-shoe-pill .is-steps {
@@ -489,12 +489,12 @@
 /* ---------- Fire: 2× Shoe effects ---------- */
 
 .v3 {
-  --fire: linear-gradient(90deg, var(--fire-gold), var(--fire-amber), var(--fire-deep));
-  --fire-soft: color-mix(in srgb, var(--fire-gold) 22%, var(--bg-card));
+  --fire: linear-gradient(90deg, var(--fire-core) 0 6%, var(--fire-mid) 20%, var(--fire-tip) 55%);
+  --fire-soft: color-mix(in srgb, var(--fire-core) 25%, var(--bg-card));
 }
 
 .v3 .fab.glow {
-  box-shadow: 0 0 0 4px var(--bg-card), 0 0 16px 4px var(--fire-gold), 0 0 32px 6px var(--fire-amber),
+  box-shadow: 0 0 0 4px var(--bg-card), 0 0 16px 4px var(--fire-mid), 0 0 32px 6px var(--fire-tip),
     0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
@@ -505,11 +505,11 @@
 }
 
 .v3 .shoe-row.state-live {
-  box-shadow: 0 0 12px var(--fire-gold), 0 0 28px var(--fire-amber);
+  box-shadow: 0 0 12px var(--fire-mid), 0 0 28px var(--fire-tip);
 }
 
 .v3 .tile-live {
-  box-shadow: 0 0 24px color-mix(in srgb, var(--fire-amber) 50%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--fire-tip) 50%, transparent);
 }
 
 .v3 .shoe-row-progress span,

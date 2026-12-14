@@ -50,9 +50,9 @@ function LiveFire() {
           <FireGradient id={gradient} />
         </defs>
       )}
-      <motion.path d={FIRE} fill={fire ? `url(#${gradient})` : 'var(--accent-flame)'} fillOpacity={fire ? 0.8 : 0.55} {...layer('outer')} />
+      <motion.path d={FIRE} fill={fire ? `url(#${gradient})` : 'var(--accent-flame)'} fillOpacity={fire ? 1 : 0.55} {...layer('outer')} />
       <g transform="translate(18 36) scale(0.76 0.82)">
-        <motion.path d={FIRE} fill={fire ? 'var(--fire-gold)' : '#ff7a2f'} fillOpacity={0.9} {...layer('inner')} />
+        <motion.path d={FIRE} fill={fire ? 'var(--fire-mid)' : '#ff7a2f'} fillOpacity={fire ? 1 : 0.9} {...layer('inner')} />
       </g>
     </motion.svg>
   );
