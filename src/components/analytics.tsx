@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { disclose, toggle } from '../motion';
-import { Glyph, Pressable } from './atoms';
+import { Glyph, Pressable, ScrollRootContext, useFillInView } from './atoms';
 
 export function SegmentedToggle<T extends string>({
   options,
@@ -42,9 +42,9 @@ export type HourRowState = 'Won' | 'Lost' | 'Even' | 'Not synced' | 'Not played'
 
 export type Hour = { hour: string; you: string; opp: string; diff: string };
 
-export function HourRow({ state = 'Won', hour }: { state?: HourRowState; hour: Hour }) {
+export function HourRow({ state = 'Won', hour, flash = false }: { state?: HourRowState; hour: Hour; flash?: boolean }) {
   return (
-    <div className={`hour-row state-${state.toLowerCase().replace(' ', '-')}`}>
+    <div className={`hour-row state-${state.toLowerCase().replace(' ', '-')}${flash ? ' is-flash' : ''}`}>
       <span>{hour.hour}</span>
       <span>{hour.you}</span>
       <span>{hour.opp}</span>
@@ -97,16 +97,41 @@ const synced = { x: hourX(14.43), y: 29.5 };
 /** Places an HTML label on the board, so it keeps its type size at any width. */
 const at = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
 
+/** What v3 changes about the chart and breakdown. v2 passes nothing. */
+export type ChartStyle = {
+  /** How an hour with no winner is marked. */
+  empty: 'dot' | 'dash';
+};
+
+/** The breakdown lists 8 AM to 6 PM, latest first. */
+const LATEST_ROW = 17;
+const rowOf = (hour: number) => LATEST_ROW - hour;
+/** Only hours that have started and have a row can be tapped. */
+const tappable = (hour: number) => hour <= Math.floor(16.43) && rowOf(hour) < hours.length;
+const clock = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
+
+/** How long the Now and synced tags stay after the chart first comes into view. */
+const TAGS_HOLD = 6000;
+
 /** Lines and hour strip, after the Figma "Day chart". */
-function DayChart() {
+function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => void }) {
+  const [ref, seen] = useFillInView<HTMLDivElement>();
+  const [faded, setFaded] = useState(false);
+  useEffect(() => {
+    if (!v3 || !seen) return;
+    const timer = setTimeout(() => setFaded(true), TAGS_HOLD);
+    return () => clearTimeout(timer);
+  }, [seen, Boolean(v3)]);
+  const tag = v3 ? ` chart-tag${faded ? ' is-faded' : ''}` : '';
+
   return (
-    <div className="day-chart">
+    <div className="day-chart" ref={ref}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
         preserveAspectRatio="xMidYMid meet"
         fill="none"
-        role="img"
+        role={v3 ? 'group' : 'img'}
         aria-label="Steps through the day"
       >
         <rect x={now.x} y="4" width={W - now.x} height="114" fill="var(--bg-sunken)" />
@@ -120,7 +145,17 @@ function DayChart() {
         <circle cx={now.x} cy={now.y} r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
         <path d={`M${now.x} 4V118`} stroke="var(--text-primary)" strokeWidth="1.2" strokeDasharray="3 3" />
         {Array.from(strip, (kind, i) =>
-          kind === '?' ? (
+          v3 && (kind === '?' || kind === '_') ? (
+            <rect
+              key={i}
+              className={kind === '?' ? 'hour-mark is-unsynced' : 'hour-mark'}
+              x={i * SQUARE_STEP + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 4)}
+              y={128 + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 1.25)}
+              width={v3.empty === 'dot' ? 5 : 8}
+              height={v3.empty === 'dot' ? 5 : 2.5}
+              rx={v3.empty === 'dot' ? 2.5 : 1.25}
+            />
+          ) : kind === '?' ? (
             <rect
               key={i}
               x={i * SQUARE_STEP + 0.5}
@@ -143,10 +178,42 @@ function DayChart() {
             />
           ),
         )}
+        {/* Each column covers the hour's strip mark and its stretch of the chart. */}
+        {v3 &&
+          Array.from(strip, (_, hour) =>
+            tappable(hour) ? (
+              <rect
+                key={hour}
+                className="hour-hit"
+                x={hourX(hour)}
+                y="4"
+                width={W / 24}
+                height="138"
+                role="button"
+                tabIndex={0}
+                aria-label={`Show ${clock(hour)} in the hourly breakdown`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onHour?.(hour);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                  event.preventDefault();
+                  onHour?.(hour);
+                }}
+              />
+            ) : null,
+          )}
       </svg>
-      <span className="chart-label label-end label-above" style={at(W, 76.46)}>5k</span>
-      <span className="chart-label label-end label-above" style={at(W, 34.92)}>10k</span>
-      {['12a', '6a', '12p', '6p', '12a'].map((label, i) => (
+      {[
+        { label: '5k', y: 76.46 },
+        { label: '10k', y: 34.92 },
+      ].map(({ label, y }) => (
+        <span key={label} className={`chart-label ${v3 ? 'label-above-start' : 'label-end label-above'}`} style={at(v3 ? 0 : W, y)}>
+          {label}
+        </span>
+      ))}
+      {(v3 ? ['12 AM', '6 AM', '12 PM', '6 PM', '12 AM'] : ['12a', '6a', '12p', '6p', '12a']).map((label, i) => (
         <span
           key={i}
           className={`chart-label${i === 0 ? '' : i === 4 ? ' label-end' : ' label-middle'}`}
@@ -155,10 +222,10 @@ function DayChart() {
           {label}
         </span>
       ))}
-      <span className="chart-label chart-synced label-end label-centred" style={at(synced.x - 9, synced.y)}>
+      <span className={`chart-label chart-synced label-end label-centred${tag}`} style={at(synced.x - 9, synced.y)}>
         synced 2:26
       </span>
-      <span className="chart-label chart-now label-middle" style={at(now.x, -7)}>Now</span>
+      <span className={`chart-label chart-now label-middle${tag}`} style={at(now.x, -7)}>Now</span>
       <span className="chart-label label-middle label-centred" style={at((now.x + W) / 2, 55)}>7h left</span>
     </div>
   );
@@ -177,9 +244,41 @@ export function Legend() {
 
 type Metric = 'Steps' | 'Spread';
 
-export function PointsOverview({ breakdown = 'Hidden' }: { breakdown?: 'Hidden' | 'Shown' }) {
+export function PointsOverview({ breakdown = 'Hidden', v3 }: { breakdown?: 'Hidden' | 'Shown'; v3?: ChartStyle }) {
   const [metric, setMetric] = useState<Metric>('Steps');
   const [open, setOpen] = useState(breakdown === 'Shown');
+
+  // A tapped hour: open the breakdown, scroll to its row, then tint it for a moment.
+  const scroller = useContext(ScrollRootContext);
+  const reduced = useReducedMotion();
+  const rows = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState<{ row: number; wait: number; n: number }>();
+  const [flash, setFlash] = useState<number>();
+  const pick = (hour: number) => {
+    setPicked((last) => ({ row: rowOf(hour), wait: open ? 0 : disclose.duration * 1000 + 50, n: (last?.n ?? 0) + 1 }));
+    setFlash(undefined);
+    setOpen(true);
+  };
+  useEffect(() => {
+    if (!picked) return;
+    let clear: ReturnType<typeof setTimeout>;
+    const timer = setTimeout(() => {
+      const view = scroller?.current;
+      const row = rows.current?.children[picked.row];
+      if (!view || !row) return;
+      // The phone is scaled to fit the window, so measured distances are too.
+      const box = view.getBoundingClientRect();
+      const scale = box.height / view.offsetHeight;
+      const offset = (row.getBoundingClientRect().top - box.top) / scale;
+      view.scrollBy({ top: offset - view.offsetHeight / 2, behavior: reduced ? 'auto' : 'smooth' });
+      setFlash(picked.row);
+      clear = setTimeout(() => setFlash(undefined), 2600);
+    }, picked.wait);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(clear);
+    };
+  }, [picked]);
   return (
     <section className="points-overview">
       <div className="overview-header">
@@ -198,8 +297,8 @@ export function PointsOverview({ breakdown = 'Hidden' }: { breakdown?: 'Hidden' 
         />
       </div>
       {/* Figma has one chart only, so Spread currently shows the same drawing. */}
-      <DayChart />
-      <Legend />
+      <DayChart v3={v3} onHour={pick} />
+      {!v3 && <Legend />}
       <Pressable className="breakdown-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="breakdown-label">Hourly breakdown</span>
         <span className="breakdown-action">
@@ -227,9 +326,9 @@ export function PointsOverview({ breakdown = 'Hidden' }: { breakdown?: 'Hidden' 
                 <span>Saksham</span>
                 <span>Diff</span>
               </div>
-              <div>
-                {hours.map(([state, hour, you, opp, diff]) => (
-                  <HourRow key={hour} state={state} hour={{ hour, you, opp, diff }} />
+              <div ref={rows}>
+                {hours.map(([state, hour, you, opp, diff], row) => (
+                  <HourRow key={hour} state={state} hour={{ hour, you, opp, diff }} flash={flash === row} />
                 ))}
               </div>
               <p className="hourly-footnote">

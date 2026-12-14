@@ -18,7 +18,21 @@ export type OptionGroup = {
 };
 
 export const sections: { title: string; groups: OptionGroup[] }[] = [
-  { title: 'Variants', groups: [] },
+  {
+    title: 'Variants',
+    groups: [
+      {
+        id: 'empty-hours',
+        label: 'Empty hours',
+        hint: 'How hours without a winner look in the hour strip.',
+        recommended: 'dot',
+        options: [
+          { id: 'dot', label: 'Dot' },
+          { id: 'dash', label: 'Dash' },
+        ],
+      },
+    ],
+  },
   {
     title: 'States',
     groups: [

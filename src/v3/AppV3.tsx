@@ -40,7 +40,7 @@ export function AppV3() {
               data-pair={selection[colours.id]}
               style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}
             >
-              <LiveScreenV3 key={run} oppShoe={selection['opp-shoe'] as OppShoe} />
+              <LiveScreenV3 key={run} oppShoe={selection['opp-shoe'] as OppShoe} emptyHours={selection['empty-hours'] as 'dot' | 'dash'} />
             </div>
           </div>
 

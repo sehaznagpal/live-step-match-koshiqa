@@ -5,7 +5,7 @@ import { SyncContext } from '../components/animated';
 import { ScrollRootContext, StatusBar } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
 import { ShoeSheet, ShoesCard, type ShoeSheetState } from '../components/shoe';
-import { PointsOverview } from '../components/analytics';
+import { PointsOverview, type ChartStyle } from '../components/analytics';
 import { Takeover } from '../screens/Takeover';
 import { CollapsedV3 } from './Collapsed';
 import { MatchSummary, Prize } from './Content';
@@ -18,7 +18,7 @@ import { BottomBarV3, TortyBubble, useTortyTip } from './Torty';
 const HERO_HEIGHT = 470;
 const COLLAPSED_HEIGHT = 118;
 
-export function LiveScreenV3({ oppShoe }: { oppShoe: OppShoe }) {
+export function LiveScreenV3({ oppShoe, emptyHours }: { oppShoe: OppShoe; emptyHours: ChartStyle['empty'] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [boosted, setBoosted] = useState(false);
   const [takingOver, setTakingOver] = useState(false);
@@ -96,7 +96,7 @@ export function LiveScreenV3({ oppShoe }: { oppShoe: OppShoe }) {
                   if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
                 }}
               >
-                <PointsOverview />
+                <PointsOverview v3={{ empty: emptyHours }} />
               </div>
               <ShoesCard shoeState={shoeState} onActivate={openSlotPicker} theirs={theirs.tiles} />
             </div>

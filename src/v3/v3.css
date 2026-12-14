@@ -695,3 +695,67 @@
     transition: none;
   }
 }
+
+/* ---------- Hour by hour ---------- */
+
+.v3 .label-above-start {
+  transform: translateY(-100%);
+}
+
+/* Now and synced: loud at first, then gone. */
+.v3 .chart-tag {
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: var(--text-on-color);
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.v3 .chart-now.chart-tag {
+  background: var(--surface-inverse);
+}
+
+.v3 .chart-synced.chart-tag {
+  background: var(--opp-strong);
+}
+
+.v3 .chart-tag.is-faded {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
+}
+
+.v3 .hour-mark {
+  fill: #d2d2d7;
+}
+
+.v3 .hour-mark.is-unsynced {
+  fill: var(--text-muted);
+}
+
+.v3 .hour-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline-offset: -1px;
+}
+
+.v3 .hour-hit:focus-visible {
+  outline: 2px solid var(--text-primary);
+}
+
+.v3 .hour-row.is-flash {
+  animation: v3-row-flash 2.6s ease forwards;
+}
+
+@keyframes v3-row-flash {
+  0%,
+  77% {
+    background: var(--bg-sunken);
+  }
+  100% {
+    background: transparent;
+  }
+}
