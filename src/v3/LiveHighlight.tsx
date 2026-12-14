@@ -2,8 +2,8 @@
 // bar, and a 2× on the avatar. One piece per variant.
 import { useReducedMotion } from 'framer-motion';
 
-export type LiveHighlight = 'stripes' | 'chevrons' | 'footprints' | 'dots' | 'speed' | 'zigzag';
-export type LiveBadge = 'pill' | 'corner' | 'off';
+export type LiveHighlight = 'chevrons' | 'footprints' | 'dots' | 'speed' | 'zigzag';
+export type LiveBadge = 'ring' | 'pill' | 'corner' | 'off';
 
 /** `count` rows, `gap` apart, with one spare above the bar. */
 const rows = (count: number, gap: number) => Array.from({ length: count }, (_, i) => (i - 1) * gap);
@@ -22,20 +22,25 @@ function Chevrons() {
 /** A sole and a heel, toes up, centred on (0, 0). */
 const PRINT = 'M0 -10C3.6 -10 5 -6.4 5 -3S3.4 3 0 3S-5 .4 -5 -3S-3.6 -10 0 -10ZM0 5C2.2 5 3.5 6.2 3.5 8.2S2.2 11.5 0 11.5S-3.5 10.2 -3.5 8.2S-2.2 5 0 5Z';
 
-/** Two loose walking tracks, left and right foot in turn. x, y and tilt within a 64px step. */
-const STEPS = [
-  [22, 0, -12],
-  [42, 30, 9],
-  [84, 17, -8],
-  [103, 47, 13],
-];
+/** Seven steps up the bar, left and right foot in turn, in the order they are taken. */
+const WALK = Array.from({ length: 7 }, (_, i) => ({ x: i % 2 ? 84 : 40, y: 262 - i * 34, tilt: i % 2 ? 10 : -10 }));
+/** Seconds between one step and the next, and for the whole walk. */
+const STRIDE = 0.55;
+const WALK_SECONDS = 5.6;
 
+/** Someone walking up the bar: each print appears, then fades. */
 function Footprints() {
   return (
-    <g className="rise-footprints">
-      {rows(7, 64).flatMap((top) =>
-        STEPS.map(([x, y, tilt]) => <path key={`${top}-${x}`} d={PRINT} transform={`translate(${x} ${top + y}) rotate(${tilt})`} />),
-      )}
+    <g>
+      {WALK.map(({ x, y, tilt }, i) => (
+        <path
+          key={y}
+          className="walk-print"
+          d={PRINT}
+          transform={`translate(${x} ${y}) rotate(${tilt}) scale(1.25)`}
+          style={{ animationDelay: `${i * STRIDE - WALK_SECONDS}s` }}
+        />
+      ))}
     </g>
   );
 }
@@ -115,10 +120,9 @@ const patterns = { chevrons: Chevrons, footprints: Footprints, dots: Dots, speed
 
 /** Movement inside the bar, in a lighter tint of the player's colour. */
 export function BarHighlight({ kind }: { kind: LiveHighlight }) {
-  if (kind === 'stripes') return <span className="bar-live bar-stripes" aria-hidden />;
   const Pattern = patterns[kind];
   return (
-    <svg className="bar-live bar-pattern" viewBox="0 0 124 300" preserveAspectRatio="xMidYMin slice" aria-hidden>
+    <svg className="bar-live bar-pattern" viewBox="0 0 124 300" preserveAspectRatio={kind === 'footprints' ? 'xMidYMax slice' : 'xMidYMin slice'} aria-hidden>
       <Pattern />
     </svg>
   );
@@ -127,5 +131,14 @@ export function BarHighlight({ kind }: { kind: LiveHighlight }) {
 /** The 2× on a live player's avatar, on its lower edge. */
 export function AvatarBadge({ kind }: { kind: LiveBadge }) {
   if (kind === 'off') return null;
+  // The moving ring takes the solid ring's place, with the pill in the player's colour.
+  if (kind === 'ring') {
+    return (
+      <>
+        <span className="avatar-ring edge-moving" aria-hidden />
+        <span className="avatar-2x is-pill is-own">2×</span>
+      </>
+    );
+  }
   return <span className={`avatar-2x is-${kind}`}>2×</span>;
 }

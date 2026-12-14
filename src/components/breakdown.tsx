@@ -8,8 +8,8 @@ export type BreakdownHeading = 'scoreline' | 'pills';
 /** Flat crown, 10.6 wide and 8 tall, from its top-left corner. */
 const CROWN = 'M0 2L2.65 4.5L5.3 0L7.95 4.5L10.6 2L9.4 8H1.2Z';
 
-/** Deep enough to read on white. */
-const GOLD = { fill: '#d99a00', line: '#a66f00' };
+/** A yellow gold, with a darker edge so it reads on white. */
+const GOLD = { fill: '#ffd54a', line: '#a66f00' };
 
 const neutral = (x: number, size: number, top: number) => (
   <rect className="hour-neutral" x={x + size / 2 - 3} y={top + size / 2 - 3} width="6" height="6" rx="1.5" />

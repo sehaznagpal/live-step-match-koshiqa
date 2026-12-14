@@ -4,7 +4,7 @@ import { barFill, fadeUp, flame, flameReady, halo, refresh, tap, vsBadge } from 
 import { youShare } from '../data';
 import { SyncContext } from './animated';
 import { FireContext, FireGradient, shoeFlame, shoeFlameBase } from './fire';
-import { readyEffects } from './ready';
+import { readyEffects, usedEffects } from './ready';
 import { ShoeVariantContext } from './variants';
 
 export type Side = 'You' | 'Opponent';
@@ -144,8 +144,8 @@ function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeF
   );
 }
 
-/** `ready`: waiting, with a small effect. `live`: always on. `igniting`, `flare`: the sheet's hold. */
-export type ShoeFlame = 'ready' | 'live' | 'off' | 'igniting' | 'flare';
+/** `ready`: waiting, with a small effect. `used`: spent, smoking if asked. `live`: always on. `igniting`, `flare`: the sheet's hold. */
+export type ShoeFlame = 'ready' | 'live' | 'used' | 'off' | 'igniting' | 'flare';
 
 /** Sizes the flame for its state, from its base. */
 function FlameLevel({ mode, children }: { mode: ShoeFlame; children: ReactNode }) {
@@ -182,8 +182,9 @@ export function ShoeIcon({
   const mode: ShoeFlame = !v3 ? 'live' : owner === 'Locked' ? 'off' : asked;
   const fire = v3 && mode !== 'off';
   const gradient = useId();
-  const ready = readyEffects[useContext(ShoeVariantContext)?.ready ?? 'sparks'];
-  const waiting = v3 && mode === 'ready';
+  const choices = useContext(ShoeVariantContext);
+  const Ready = v3 && mode === 'ready' ? readyEffects[choices?.ready ?? 'spark-flame'] : null;
+  const Used = v3 && mode === 'used' ? usedEffects[choices?.used ?? 'none'] : null;
   const paint = fire ? `url(#${gradient})` : undefined;
   const style = {
     '--shoe-body': shoeBody[owner],
@@ -204,10 +205,10 @@ export function ShoeIcon({
         </defs>
       )}
       {/* Only a live flame sits on top of the shoe; everything else is behind it. */}
-      {waiting && ready.Behind && <ready.Behind />}
+      {Ready && <Ready />}
+      {Used && <Used />}
       {v3 && (mode === 'igniting' || mode === 'flare') && <FlameLevel mode={mode}>{licks}</FlameLevel>}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
-      {waiting && ready.Front && <ready.Front />}
       {!v3 ? licks : mode === 'live' && <FlameLevel mode={mode}>{licks}</FlameLevel>}
     </svg>
   );

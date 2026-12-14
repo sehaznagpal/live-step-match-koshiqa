@@ -81,11 +81,14 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: '2× Shoe',
     groups: [
-      group('ready-shoe', 'Ready Shoe', 'sparks', [
+      group('ready-shoe', 'Ready Shoe', 'spark-flame', [
+        ['spark-flame', 'Spark + flame'],
         ['sparks', 'Sparks'],
-        ['glint', 'Glint'],
-        ['wisps', 'Heat wisps'],
         ['dim', 'Dim flame'],
+      ]),
+      group('used-shoe', 'Used Shoe', 'none', [
+        ['none', 'None'],
+        ['wisps', 'Heat wisps'],
       ]),
       group('shoe-count', 'Shoe count', 'show', [
         ['show', 'Show'],
@@ -101,7 +104,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],
       ]),
-      group('takeover-from', 'Takeover starts from', 'centre', [
+      group('takeover-from', 'Activation animation starts from', 'centre', [
         ['centre', 'Centre'],
         ['nav', 'Nav button'],
       ]),
@@ -114,15 +117,15 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Live Shoe highlight',
     groups: [
-      group('live-hero', 'Live Shoe highlight', 'footprints', [
-        ['footprints', 'Footprints'],
-        ['stripes', 'Bar stripes'],
+      group('live-hero', 'Live Shoe highlight', 'chevrons', [
         ['chevrons', 'Chevron stripes'],
         ['dots', 'Rising dots'],
         ['speed', 'Speed lines'],
         ['zigzag', 'Zigzag'],
+        ['footprints', 'Footprints'],
       ]),
-      group('live-badge', '2× on avatar', 'pill', [
+      group('live-badge', '2× on avatar', 'ring', [
+        ['ring', 'Moving ring'],
         ['pill', 'Bottom pill'],
         ['corner', 'Corner badge'],
         ['off', 'Off'],

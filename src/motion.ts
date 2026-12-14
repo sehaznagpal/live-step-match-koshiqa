@@ -32,7 +32,8 @@ export const flame = {
 /** An unused Shoe's effects, and the flame as the sheet's hold brings it up. */
 export const flameReady = {
   sparks: { min: 4, max: 6 },
-  glint: { min: 5, max: 7 },
+  /** Between the sparks and the flame, so a full round is 6 to 8 seconds. */
+  alternate: { min: 3, max: 4 },
   breathe: { scale: [1, 1.1, 1], duration: 2.6 },
   /** Where the flame starts when holding the ignite button. x and y are in the 145px artboard. */
   dim: { scale: 0.5, opacity: 0.6, x: 4, y: 6 },
@@ -142,10 +143,10 @@ export const takeover = {
 export const takeoverV3 = {
   release: 0.8,
   shake: 0.2,
-  /** The line is fully in by 1.3s and stays until the fade starts at 3.4s. */
+  /** The line is fully in by 1.3s and stays until the fade starts at 2.9s. */
   line: { delay: 1, duration: 0.3 },
   fade: 0.5,
-  total: 3.9,
+  total: 3.4,
 };
 
 /** Hourly breakdown Show / Hide. */

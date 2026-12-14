@@ -17,8 +17,8 @@ const NAV = { x: 197, y: 768 };
 const atNav = { y: NAV.y - CY, scale: 58 / 140 };
 /** When the shoe leaves the button, then heads back and lands in it. */
 const lifts = { surge: 0.4, charge: 0.55, slam: 0.3 };
-const back = 3.15;
-const land = 3.7;
+const back = 2.65;
+const land = 3.2;
 
 /** Steady "random" numbers from 0 to 1, the same on every run. */
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
