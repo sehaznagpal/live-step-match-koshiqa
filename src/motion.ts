@@ -191,7 +191,7 @@ export const leadCircle = {
   badge: { scale: [1, 1.35, 0.95, 1], duration: 0.6, delay: 2.5, repeatDelay: 7.4 },
   /** Out from behind the shape: up, a second in the air with a tiny float, back down. */
   jump: {
-    y: [0, -66, -70, -64, -66, 0],
+    y: [0, -99, -105, -96, -99, 0],
     opacity: [0, 1, 1, 0],
     /** 350ms up, 1s in the air, 300ms down. */
     times: [0, 0.212, 0.414, 0.616, 0.818, 1],

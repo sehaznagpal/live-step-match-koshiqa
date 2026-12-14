@@ -277,75 +277,66 @@
   font-weight: 500;
 }
 
-/* Split: attached to the right of a round shape, tucked under its edge. */
+/*
+ * Split: attached to the top of the shape and tucked under its edge. The bars are
+ * only 45px apart, so every gift stays within that width.
+ */
 .v3-lead-compartment {
+  position: absolute;
+  bottom: calc(100% - 12px);
+  left: calc(50% - 22px);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 32px;
-  margin-left: -12px;
-  padding-left: 14px;
+  width: 44px;
+  height: 48px;
+  padding-bottom: 12px;
   border: 1.5px solid var(--side-strong);
-  border-radius: 0 99px 99px 0;
+  border-radius: 22px 22px 0 0;
   background: var(--bg-card);
-  box-shadow: inset 14px 0 0 var(--bg-card), inset 15px 0 0 var(--border-subtle);
+  box-shadow: inset 0 -12px 0 var(--bg-card), inset 0 -13px 0 var(--border-subtle);
   color: var(--side-strong);
 }
 
-/* Inside the pill it is only a divider and the gift. */
-.v3-lead-pointer .v3-lead-compartment {
-  width: 28px;
-  height: 18px;
-  margin: 0 6px 0 0;
-  padding: 0;
-  border: solid var(--border-subtle);
-  border-width: 0 0 0 1px;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
 .v3-lead-compartment .glyph {
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
 }
 
 .v3-lead-badge,
 .v3-lead-jump {
   position: absolute;
+  left: calc(50% - 16.5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 33px;
+  height: 33px;
   border-radius: 50%;
   background: var(--bg-card);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
   color: var(--side-strong);
 }
 
+/* High enough to clear the number. */
 .v3-lead-badge {
-  top: -6px;
-  right: -7px;
+  top: -18px;
   z-index: 2;
 }
 
-/* On the pill's own corner, not the tip of its tail. */
-.v3-lead-body:has(.tail-right) .v3-lead-badge {
-  right: 3px;
+.shape-pointer .v3-lead-badge {
+  top: -26px;
 }
 
 /* Behind the shape, centred, so it shows only once it clears the top. */
 .v3-lead-jump {
-  top: calc(50% - 11px);
-  left: calc(50% - 11px);
+  top: calc(50% - 16.5px);
 }
 
 .v3-lead-badge .glyph,
 .v3-lead-jump .glyph {
-  width: 14px;
-  height: 14px;
+  width: 21px;
+  height: 21px;
 }
 
 .v3-lead-circle.is-tied {
