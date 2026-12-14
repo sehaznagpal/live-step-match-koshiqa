@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { collapse } from '../motion';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
@@ -7,8 +7,9 @@ import { ShoeSheet, ShoesCard, slots, type ShoeSheetState, type Slot } from '../
 import { PointsOverview, type ChartStyle } from '../components/analytics';
 import { CollapsedV3 } from './Collapsed';
 import { MatchSummary } from './Content';
-import { mySecondShoe, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
+import { jumpPoints, mySecondShoe, oppShoes, snapshots, withBonus, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
+import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { PointerAt } from './LeadCircle';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
@@ -23,6 +24,8 @@ export function LiveScreenV3({
   oppShoe,
   emptyHours,
   pointerAt,
+  bigJump,
+  jump,
   myShoe,
   highlight,
   badge,
@@ -37,6 +40,9 @@ export function LiveScreenV3({
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
   pointerAt: PointerAt;
+  bigJump: BigJumpStyle;
+  /** The last "Simulate jump" pressed in the panel. */
+  jump: { side: Side; n: number } | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [activated, setActivated] = useState(false);
@@ -54,11 +60,36 @@ export function LiveScreenV3({
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
   const [collapsed, setCollapsed] = useState(false);
   const reduced = useReducedMotion();
-  const data = snapshots[0];
+  // Simulated jumps: what they have added, the ones still moving, and one waiting on its celebration.
+  const [bonus, setBonus] = useState({ You: 0, Opponent: 0 });
+  const [jumps, setJumps] = useState<Partial<Record<Side, Jump>>>({});
+  const [celebrate, setCelebrate] = useState<{ side: Side; n: number }>();
+  const data = withBonus(snapshots[0], bonus);
   const shoeOpen = sheet === 'open' || sheet === 'pick';
   const theirs = oppShoes[oppShoe];
   const oppLive = oppShoe === 'live';
   const tip = useTortyTip(sheet !== 'closed' || takingOver, theirs.tip);
+
+  const land = ({ side, n }: { side: Side; n: number }) => {
+    const points = jumpPoints[side];
+    setBonus((sum) => ({ ...sum, [side]: sum[side] + points }));
+    if (bigJump !== 'off') setJumps((now) => ({ ...now, [side]: { points, n } }));
+  };
+  const handled = useRef(0);
+  useEffect(() => {
+    if (!jump || jump.n === handled.current) return;
+    handled.current = jump.n;
+    setSheet('closed');
+    scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    if (bigJump === 'overlay' && jumpPoints[jump.side] >= celebrateFrom) setCelebrate(jump);
+    else land(jump);
+  }, [jump]);
+  // Back to the usual motion once the numbers have flown.
+  useEffect(() => {
+    if (!jumps.You && !jumps.Opponent) return;
+    const timer = setTimeout(() => setJumps({}), 2200);
+    return () => clearTimeout(timer);
+  }, [jumps]);
 
   const { scrollY } = useScroll({ container: scroller });
   const end = HERO_HEIGHT - COLLAPSED_HEIGHT;
@@ -101,7 +132,7 @@ export function LiveScreenV3({
     <ScrollRootContext.Provider value={scroller}>
       <div className="screen">
         <div className="scroller" ref={scroller}>
-          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} pointerAt={pointerAt} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} pointerAt={pointerAt} jumps={jumps} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
           <div className="v3-content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary data={data} onOpen={setSheet} />
@@ -160,6 +191,20 @@ export function LiveScreenV3({
           )}
           {infoKind && <InfoSheet key={infoKind} kind={infoKind} you={data.you} opp={data.opp} onClose={close} />}
           {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {celebrate && (
+            <JumpOverlay
+              key={celebrate.n}
+              side={celebrate.side}
+              points={jumpPoints[celebrate.side]}
+              onDone={() => {
+                setCelebrate(undefined);
+                land(celebrate);
+              }}
+            />
+          )}
         </AnimatePresence>
 
         {takingOver && <TakeoverV3 time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}

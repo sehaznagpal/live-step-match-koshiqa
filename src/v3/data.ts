@@ -31,6 +31,15 @@ export const snapshots: Snapshot[] = [
   { you: youAhead, opp: oppAhead },
 ];
 
+/** What each "Simulate jump" button adds. */
+export const jumpPoints = { You: 240, Opponent: 120 };
+
+/** A snapshot with simulated jumps added, to the total and its Step Points. */
+export const withBonus = ({ you, opp }: Snapshot, bonus: { You: number; Opponent: number }): Snapshot => {
+  const add = (n: Numbers, more: number) => ({ ...n, points: n.points + more, stepPoints: n.stepPoints + more });
+  return { you: add(you, bonus.You), opp: add(opp, bonus.Opponent) };
+};
+
 export const leaderOf = ({ you, opp }: Snapshot) => (you.points >= opp.points ? 'You' : 'Opponent') as 'You' | 'Opponent';
 
 export type OppShoe = 'unused' | 'live' | 'ended';

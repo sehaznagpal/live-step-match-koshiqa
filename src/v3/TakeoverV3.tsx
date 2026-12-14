@@ -4,7 +4,7 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 
 import { motion, useReducedMotion } from 'framer-motion';
 import { takeoverV3 } from '../motion';
 import { ShoeIcon, type ShoeFlame } from '../components/atoms';
-import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
+import { Match, ShoeVariantContext, type ShoeVariants } from '../components/variants';
 
 const { release, total, fade, shake, line } = takeoverV3;
 /** Starts and ends gently. */
@@ -186,7 +186,52 @@ function Slam() {
   );
 }
 
-const effects = { surge: Surge, charge: Charge, slam: Slam };
+/** Where the shoe's flame comes from, off its centre: the match touches it there. */
+const TOUCH = { x: CX + 22, y: CY + 18 };
+/** How long the shoe takes to catch, from the touch to a full flame. */
+const catching = 0.7;
+
+/** A small spray where the match touches. */
+function Catch() {
+  return <Burst angle={(i) => (i / 26) * Math.PI * 2} reach={110} />;
+}
+
+/** The lit match, from the swipe track to the shoe. It burns out once it has passed the flame on. */
+function LitMatch({ from }: { from: { x: number; y: number } }) {
+  const all = release + 0.45;
+  // Its head, at (36, 25) in the 48px artwork, is what has to arrive.
+  const at = (point: { x: number; y: number }) => ({ x: point.x - 36, y: point.y - 25 });
+  const start = { x: from.x - 24, y: from.y - 24 };
+  const touch = at(TOUCH);
+  return (
+    <motion.div
+      className="takeover-match"
+      initial={{ ...start, opacity: 1, rotate: 0 }}
+      animate={{
+        x: [start.x, touch.x, touch.x, touch.x + 30],
+        y: [start.y, touch.y, touch.y, touch.y + 16],
+        rotate: [0, -24, -24, -10],
+        opacity: [1, 1, 1, 0],
+      }}
+      transition={{ duration: all, times: [0, release / all, (release + 0.15) / all, 1], ease: 'easeInOut' }}
+    >
+      <Match lit />
+    </motion.div>
+  );
+}
+
+/** The swipe's match, on the takeover's board. Read while the sheet is still in place. */
+function findMatch() {
+  const knob = document.querySelector<HTMLElement>('.v3 [data-match-origin]');
+  const screen = knob?.closest('.screen');
+  if (!knob || !screen) return null;
+  const box = knob.getBoundingClientRect();
+  const board = screen.getBoundingClientRect();
+  const k = board.width / 393;
+  return { knob, x: (box.left + box.width / 2 - board.left) / k, y: (box.top + box.height / 2 - board.top) / k };
+}
+
+const effects = { surge: Surge, charge: Charge, slam: Slam, matchstick: Catch };
 
 /** How the shoe gets to the centre; each lands at the release. */
 const arrivals: Record<ShoeVariants['takeover'], object> = {
@@ -205,6 +250,11 @@ const arrivals: Record<ShoeVariants['takeover'], object> = {
     initial: { scale: 0.85, opacity: 0 },
     animate: { scale: [0.85, 0.92, 1.16, 1], opacity: 1 },
     transition: { duration: release + 0.4, times: [0, 0.67, 0.84, 1], ease: 'easeInOut', opacity: { duration: 0.3 } },
+  },
+  matchstick: {
+    initial: { scale: 0.85, opacity: 0 },
+    animate: { scale: 1, opacity: 1 },
+    transition: { duration: 0.4, ease: 'easeOut' },
   },
   slam: {
     initial: { y: -460, opacity: 1 },
@@ -286,13 +336,17 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
   const reduced = useReducedMotion();
   const Effect = effects[variant];
   const [origin] = useState(() => (choices?.from === 'sheet' && !reduced ? findOrigin() : null));
-  // The sheet slides away without its Shoe, which is now the one flying.
+  const matched = variant === 'matchstick' && !reduced;
+  const [match] = useState(() => (matched ? findMatch() : null));
+  // The sheet slides away without its Shoe and match, which are now the ones flying.
   useLayoutEffect(() => {
     if (origin) origin.marked.style.visibility = 'hidden';
+    if (match) match.knob.style.visibility = 'hidden';
   }, []);
   // Hold to ignite hands over a full flame; the other buttons leave it to grow on the way up.
-  const morph = origin !== null && choices?.button !== 'ignite' && choices?.ready !== 'full';
-  const [flame, setFlame] = useState<ShoeFlame>(morph ? 'ready' : 'live');
+  const morph = !matched && origin !== null && choices?.button !== 'ignite' && choices?.ready !== 'full';
+  // With a match the shoe is unlit until it is touched.
+  const [flame, setFlame] = useState<ShoeFlame>(matched ? 'off' : morph ? 'ready' : 'live');
   const root = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onCovered, onDone });
   callbacks.current = { onCovered, onDone };
@@ -309,13 +363,14 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
       // At the release the live screen switches to boosted, and the whole screen shakes.
       setTimeout(() => {
         callbacks.current.onCovered();
-        setFlame('live');
+        setFlame(matched ? 'igniting' : 'live');
         if (reduced) return;
         root.current?.parentElement?.animate(
           ['0px, 0px', '2px, -1px', '-2px, 1px', '1px, 1px', '-1px, 0px', '0px, 0px'].map((at) => ({ transform: `translate(${at})` })),
           { duration: ms(shake) },
         );
       }, ms(release)),
+      ...(matched ? [setTimeout(() => setFlame('live'), ms(release + catching))] : []),
       setTimeout(() => callbacks.current.onDone(), ms(total)),
     ];
     return () => timers.forEach(clearTimeout);
@@ -338,9 +393,10 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
         </svg>
       )}
       <motion.div className="takeover-shoe" {...(reduced ? {} : origin ? fromSheet(variant, origin) : arrivals[variant])}>
-        <ShoeIcon size={140} flame={flame} grow={release - readyFor} />
+        <ShoeIcon size={140} flame={flame} grow={matched ? catching : release - readyFor} />
         {variant === 'surge' && !reduced && <Shine />}
       </motion.div>
+      {match && <LitMatch from={match} />}
       {variant === 'charge' && !reduced && (
         <motion.div
           className="takeover-flash"

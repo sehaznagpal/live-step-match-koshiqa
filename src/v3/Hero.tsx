@@ -1,12 +1,13 @@
 import { useContext, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { v3 } from '../motion';
+import { bigJump, v3 } from '../motion';
 import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle, type PointerAt } from './LeadCircle';
+import { FlyingNumbers, type Jump } from './BigJump';
 
 const BAR_SCALE = 272 / 1000;
 /** The part of each bar hidden under the curve. */
@@ -14,7 +15,8 @@ const HIDDEN = 24;
 /** Left edge of each 124px column, from the Figma Arena. */
 const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
 
-const barHeight = (points: number) => Math.round(points * BAR_SCALE) + HIDDEN;
+/** The tallest a bar can show before the avatar runs into the top bar. */
+const TALLEST = 232;
 function Player({
   side,
   points,
@@ -22,7 +24,13 @@ function Player({
   onOpen,
   hot,
   badge,
+  scale,
+  jump,
 }: {
+  /** Pixels of bar for each point. */
+  scale: number;
+  /** Set while this player's points are jumping. */
+  jump?: Jump;
   badge: LiveBadge;
   side: Side;
   points: number;
@@ -36,6 +44,7 @@ function Player({
   // The stagger is decided on entry and does not change when the lead does.
   const [delay] = useState(leader ? v3.bar.leader : v3.bar.other);
   const you = side === 'You';
+  const height = Math.round(points * scale) + HIDDEN;
   const status = you ? 'Live' : 'Stale';
   const label = you ? 'live now' : synced ? 'synced just now' : 'synced 2h ago';
 
@@ -71,20 +80,22 @@ function Player({
         {hot && <AvatarBadge kind={badge} />}
       </motion.div>
 
+      {jump && <FlyingNumbers key={jump.n} points={jump.points} from={height} />}
+
       <motion.button
         type="button"
         className="v3-bar"
         aria-label={`${you ? 'Your' : "Saksham's"} ${points} points. Open the points breakdown`}
         onClick={onOpen}
         whileTap={reduced ? undefined : { scale: v3.press.scale }}
-        initial={{ height: reduced ? barHeight(points) : 0 }}
-        animate={{ height: barHeight(points) }}
-        transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
+        initial={{ height: reduced ? height : 0 }}
+        animate={{ height }}
+        transition={reduced ? { duration: 0 } : jump ? bigJump.bar : { ...v3.bar.spring, delay: synced ? 0 : delay }}
       >
         <span className="v3-face" />
         {hot && <BarHighlight kind={hot} />}
         <span className="v3-score">
-          <CountUp value={points} fromZero delay={delay} />
+          <CountUp value={points} fromZero delay={delay} duration={jump ? bigJump.bar.duration : undefined} />
         </span>
         <span className="v3-unit">pts</span>
       </motion.button>
@@ -100,7 +111,9 @@ export function Hero({
   youHot,
   oppHot,
   badge,
+  jumps,
 }: {
+  jumps: Partial<Record<Side, Jump>>;
   badge: LiveBadge;
   /** How to show each player's live Shoe; unset when theirs is not live. */
   youHot?: LiveHighlight;
@@ -113,6 +126,8 @@ export function Hero({
 }) {
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
+  // Both bars shrink together once the taller one would no longer fit.
+  const scale = Math.min(BAR_SCALE, TALLEST / Math.max(data.you.points, data.opp.points));
   // On the leader's bar: from the middle of the screen to the middle of that 124px column.
   const shift = pointerAt === 'leader' && data.you.points !== data.opp.points ? COLUMN[leader] + 62 - 196.5 : 0;
   return (
@@ -128,8 +143,8 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} />
-        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} />
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} scale={scale} jump={jumps.You} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} scale={scale} jump={jumps.Opponent} />
       </div>
 
       {/* Just above the curve: between the two bars, or on the leader's. */}

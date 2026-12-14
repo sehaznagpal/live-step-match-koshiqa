@@ -558,7 +558,7 @@ export function ShoeSheet({
                 onDone={ignite}
               />
             ) : variants?.button === 'swipe' ? (
-              <SwipeButton label="Swipe to activate" disabled={!slot} onDone={activate} />
+              <SwipeButton label="Swipe to activate" match={variants.takeover === 'matchstick'} disabled={!slot} onDone={activate} />
             ) : (
               <Button label={slot ? `Activate for ${slots[slot].time}` : 'Activate'} disabled={!slot} onClick={activate} />
             )}

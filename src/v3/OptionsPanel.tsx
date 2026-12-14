@@ -24,7 +24,9 @@ export function OptionsPanel({
   selection,
   onChange,
   onReset,
+  onJump,
 }: {
+  onJump: (side: 'You' | 'Opponent') => void;
   selection: Selection;
   onChange: (next: Selection) => void;
   onReset: () => void;
@@ -35,7 +37,7 @@ export function OptionsPanel({
       key={g.id}
       group={{ ...g, options: g.options.filter((o) => allowed(selection, g.id, o.id)) }}
       value={selection[g.id]}
-      onPick={(id) => onChange(settle({ ...selection, [g.id]: id }))}
+      onPick={(id) => onChange(settle({ ...selection, [g.id]: id }, g.id))}
     />
   );
   return (
@@ -56,6 +58,27 @@ export function OptionsPanel({
             <details key={section.title} open>
               <summary>{section.title}</summary>
               {section.groups.map(group)}
+              {section.title === 'States' && (
+                <div className="options-group options-chips">
+                  {(
+                    [
+                      ['You', 'Simulate my jump (+240)'],
+                      ['Opponent', 'Simulate Saksham’s jump (+120)'],
+                    ] as const
+                  ).map(([side, label]) => (
+                    <Pressable
+                      key={side}
+                      className="options-chip"
+                      onClick={() => {
+                        setOpen(false);
+                        onJump(side);
+                      }}
+                    >
+                      {label}
+                    </Pressable>
+                  ))}
+                </div>
+              )}
             </details>
           ))}
         </div>

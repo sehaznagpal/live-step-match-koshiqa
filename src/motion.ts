@@ -147,6 +147,13 @@ export const takeoverV3 = {
   total: 3.4,
 };
 
+/** A big jump: the bar and its number move together, with the numbers flying beside. */
+export const bigJump = {
+  bar: { duration: 1.2, ease: ease.out },
+  fly: { duration: 1.3, stagger: 0.14, rise: 120 },
+  overlay: { hold: 2, fade: 0.2 },
+};
+
 /** Hourly breakdown Show / Hide. */
 export const disclose = { duration: 0.35, ease: ease.out };
 

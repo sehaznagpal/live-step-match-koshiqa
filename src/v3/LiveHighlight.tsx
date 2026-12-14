@@ -2,7 +2,7 @@
 // bar, and a 2× on the avatar. One piece per variant.
 import { useReducedMotion } from 'framer-motion';
 
-export type LiveHighlight = 'chevrons' | 'footprints' | 'dots' | 'speed' | 'zigzag';
+export type LiveHighlight = 'chevrons' | 'footprints' | 'jitter' | 'speed' | 'zigzag';
 export type LiveBadge = 'pill' | 'corner' | 'off';
 
 /** `count` rows, `gap` apart, with one spare above the bar. */
@@ -45,40 +45,6 @@ function Footprints() {
   );
 }
 
-const DOT_ROWS = 18;
-const DOT_GAP = 16;
-const DOT_TRAVEL = DOT_ROWS * DOT_GAP;
-const DOT_SECONDS = 36;
-
-/** A halftone grid. Each row is a dotted line that grows as it rises. */
-function Dots() {
-  const still = useReducedMotion();
-  return (
-    <g className="rise-dots">
-      {Array.from({ length: DOT_ROWS }, (_, i) => {
-        const x = i % 2 ? 4 : 12;
-        const timing = { dur: `${DOT_SECONDS}s`, begin: `${-(i * DOT_SECONDS) / DOT_ROWS}s`, repeatCount: 'indefinite' };
-        return (
-          <path
-            key={i}
-            d={`M${x} 0H128`}
-            strokeDasharray={`0 ${DOT_GAP}`}
-            strokeWidth={6 - (i / DOT_ROWS) * 3}
-            transform={`translate(0 ${i * DOT_GAP})`}
-          >
-            {!still && (
-              <>
-                <animateTransform attributeName="transform" type="translate" from={`0 ${DOT_TRAVEL - DOT_GAP}`} to={`0 ${-DOT_GAP}`} {...timing} />
-                <animate attributeName="stroke-width" from="2.6" to="7" {...timing} />
-              </>
-            )}
-          </path>
-        );
-      })}
-    </g>
-  );
-}
-
 /** Each line's x, dash, gap and seconds per repeat. */
 const LINES = [
   [10, 22, 40, 2.6],
@@ -116,7 +82,55 @@ function Zigzag() {
   );
 }
 
-const patterns = { chevrons: Chevrons, footprints: Footprints, dots: Dots, speed: SpeedLines, zigzag: Zigzag };
+/** Steady "random" numbers from 0 to 1, the same on every run. */
+const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
+
+/**
+ * The speed lines, unsettled: each climbs in surges at its own pace, shivers
+ * sideways, and stretches and shrinks. Dash and gap always add up to the same
+ * length, so every loop joins up.
+ */
+function JitterLines() {
+  const still = useReducedMotion();
+  return (
+    <g className="rise-speed">
+      {LINES.map(([x, dash, gap, seconds], i) => {
+        const period = dash + gap;
+        const pace = seconds * (0.45 + scatter(i, 0.618) * 0.9);
+        const stretch = [1, 1.9, 0.45, 1.5, 0.7, 1].map((k, n) => {
+          const length = Math.min(period - 6, dash * (n % 5 ? k * (0.7 + scatter(i + n, 0.414) * 0.6) : 1));
+          return `${length.toFixed(1)} ${(period - length).toFixed(1)}`;
+        });
+        const sway = [0, 2.6, -1.8, 1.2, -2.8, 0.8, 0].map((n) => `${(n * (i % 2 ? -1 : 1)).toFixed(1)} 0`);
+        return (
+          <path key={x} d={`M${x} 320V-20`} strokeDasharray={`${dash} ${gap}`}>
+            {!still && (
+              <>
+                <animate
+                  attributeName="stroke-dashoffset"
+                  values={[0, 0.42, 0.5, 0.86, 1].map((k) => -k * period).join(';')}
+                  keyTimes={`0;${(0.15 + scatter(i, 0.733) * 0.2).toFixed(2)};0.55;${(0.68 + scatter(i, 0.271) * 0.2).toFixed(2)};1`}
+                  dur={`${pace.toFixed(2)}s`}
+                  repeatCount="indefinite"
+                />
+                <animate attributeName="stroke-dasharray" values={stretch.join(';')} dur={`${(1.1 + scatter(i, 0.577) * 1.4).toFixed(2)}s`} repeatCount="indefinite" />
+                <animateTransform
+                  attributeName="transform"
+                  type="translate"
+                  values={sway.join(';')}
+                  dur={`${(0.5 + scatter(i, 0.867) * 0.6).toFixed(2)}s`}
+                  repeatCount="indefinite"
+                />
+              </>
+            )}
+          </path>
+        );
+      })}
+    </g>
+  );
+}
+
+const patterns = { chevrons: Chevrons, footprints: Footprints, jitter: JitterLines, speed: SpeedLines, zigzag: Zigzag };
 
 /** Movement inside the bar, in a lighter tint of the player's colour. */
 export function BarHighlight({ kind }: { kind: LiveHighlight }) {

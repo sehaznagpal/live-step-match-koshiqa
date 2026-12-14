@@ -344,7 +344,7 @@
   opacity: 0.5;
 }
 
-.v3 :is(.rise-dots, .rise-speed, .rise-zigzag) {
+.v3 :is(.rise-speed, .rise-zigzag) {
   fill: none;
   stroke: var(--tint);
   stroke-linecap: round;
@@ -564,4 +564,33 @@
 
 .v3 :is(.top-bar h1, .overview-header h3, .shoes-header h3, .sheet-title h2, .takeover-title, .takeover-line, .info-title h2) {
   font-weight: 600;
+}
+
+/* ---------- Matchstick ---------- */
+
+.v3 .swipe-knob.is-match {
+  background: none;
+}
+
+.v3 .match {
+  overflow: visible;
+}
+
+.v3 .swipe-spark {
+  position: absolute;
+  top: 26px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fire-core);
+  pointer-events: none;
+}
+
+.v3 .takeover-match {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
 }

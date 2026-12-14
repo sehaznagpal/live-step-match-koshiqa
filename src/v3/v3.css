@@ -852,3 +852,62 @@
   position: relative;
   z-index: 1;
 }
+
+/* ---------- Big jump ---------- */
+
+/* Behind the bars, so the numbers come out from the arena. */
+.v3-fly {
+  position: absolute;
+  left: 0;
+  width: 124px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.v3-fly > span {
+  position: absolute;
+  color: var(--side-strong);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.v3-jump-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.v3-jump-overlay > strong {
+  color: var(--side-strong);
+  font-family: var(--font-heading);
+  font-size: 56px;
+  font-weight: 700;
+}
+
+.v3-jump-overlay > span {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+/* Flat confetti, every third piece a dot. */
+.v3-jump-overlay > i {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--side);
+}
+
+.v3-jump-overlay > i:nth-of-type(3n) {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}

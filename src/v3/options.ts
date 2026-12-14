@@ -42,7 +42,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       ]),
       group('live-hero', 'Hero / Live Shoe pattern', 'chevrons', [
         ['chevrons', 'Chevron stripes'],
-        ['dots', 'Rising dots'],
+        ['jitter', 'Jittery speed lines'],
         ['speed', 'Speed lines'],
         ['zigzag', 'Zigzag'],
         ['footprints', 'Footprints'],
@@ -50,6 +50,11 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('live-badge', 'Hero / 2× on avatar', 'corner', [
         ['corner', 'Corner badge'],
         ['pill', 'Bottom pill'],
+        ['off', 'Off'],
+      ]),
+      group('big-jump', 'Hero / Big jump', 'fly', [
+        ['fly', 'Flying numbers'],
+        ['overlay', 'Celebration overlay'],
         ['off', 'Off'],
       ]),
     ],
@@ -90,6 +95,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['surge', 'Ember surge'],
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],
+        ['matchstick', 'Matchstick'],
       ]),
       group('takeover-from', 'Activation animation / Starts from', 'sheet', [
         ['centre', 'Centre'],
@@ -129,8 +135,19 @@ export const recommended = (): Selection => Object.fromEntries(groups.map((g) =>
 export const allowed = (selection: Selection, group: string, option: string) =>
   !(group === 'hour-mark' && option === 'gold' && selection['hour-whose'] === 'both');
 
-export const settle = (selection: Selection): Selection =>
-  allowed(selection, 'hour-mark', selection['hour-mark']) ? selection : { ...selection, 'hour-mark': 'crown' };
+/**
+ * Gold gives way when both players are marked. Matchstick is struck by swiping,
+ * so it brings Swipe with it, and picking another button drops it.
+ */
+export const settle = (selection: Selection, changed?: string): Selection => {
+  const next = { ...selection };
+  if (!allowed(next, 'hour-mark', next['hour-mark'])) next['hour-mark'] = 'crown';
+  if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
+    if (changed === 'shoe-button') next.takeover = 'surge';
+    else next['shoe-button'] = 'swipe';
+  }
+  return next;
+};
 
 /** What the address asks for; anything missing or unknown falls back to recommended. */
 export function fromUrl(): Selection {

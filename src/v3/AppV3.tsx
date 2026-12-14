@@ -5,6 +5,7 @@ import { FireContext } from '../components/fire';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
 import type { PointerAt } from './LeadCircle';
+import type { BigJumpStyle } from './BigJump';
 import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl } from './options';
@@ -34,6 +35,7 @@ function usePhoneScale() {
 export function AppV3() {
   const [selection, setSelection] = useState(fromUrl);
   const [run, setRun] = useState(0);
+  const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
   const scale = usePhoneScale();
   useEffect(() => toUrl(selection), [selection]);
   return (
@@ -67,6 +69,8 @@ export function AppV3() {
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}
                 pointerAt={selection['pointer-at'] as PointerAt}
+                bigJump={selection['big-jump'] as BigJumpStyle}
+                jump={jump}
               />
             </div>
           </div>
@@ -74,8 +78,10 @@ export function AppV3() {
           <OptionsPanel
             selection={selection}
             onChange={setSelection}
+            onJump={(side) => setJump((last) => ({ side, n: (last?.n ?? 0) + 1 }))}
             onReset={() => {
               forgetTip();
+              setJump(null);
               setRun(run + 1);
             }}
           />
