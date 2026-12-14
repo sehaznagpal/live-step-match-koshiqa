@@ -367,6 +367,26 @@
   padding-block: 0;
 }
 
+/* The use sheet's tip has no fill, so its padding would only widen the gap. */
+.v3 .shoe-sheet.is-use:not(.is-activation) .note {
+  padding-block: 0;
+}
+
+.v3 .shoe-status {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.v3 .shoe-sheet.is-activation .note b {
+  color: var(--you-strong);
+  font-weight: 700;
+}
+
 .v3 .shoe-sheet.is-activation .note {
   background: var(--bg-sunken);
   color: var(--text-secondary);

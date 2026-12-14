@@ -158,6 +158,14 @@ const rowFlame: Record<ShoeRowState, ShoeFlame> = {
   'Opponent idle': 'ready',
 };
 
+const rowStatus: Partial<Record<ShoeRowState, string>> = {
+  Live: 'Live',
+  Locked: 'Locked',
+  Used: 'Used',
+  Missed: 'Missed',
+  'Opponent used': 'Used',
+};
+
 export function ShoeRow({
   state = 'Ready',
   body,
@@ -165,12 +173,9 @@ export function ShoeRow({
   onUse,
   owner,
   flame,
-  noUse = false,
 }: {
   owner?: ShoeOwner;
   flame?: ShoeFlame;
-  /** No "Use" pill: the sheet has its own Activate button. */
-  noUse?: boolean;
   state?: ShoeRowState;
   title?: string;
   /** Overrides the second line. */
@@ -178,13 +183,16 @@ export function ShoeRow({
   onUse?: () => void;
 }) {
   const row = shoeRows[state];
+  // v3 puts a row's status where its button would be.
+  const v3 = useContext(ShoeVariantContext) !== null;
+  const status = v3 ? rowStatus[state] : undefined;
   return (
     <div className={`shoe-row state-${state.toLowerCase().replace(' ', '-')}${owner === 'Opponent' ? ' is-theirs' : ''}`}>
       <ShoeIcon owner={owner ?? row.owner} size={48} flame={flame ?? rowFlame[state]} />
       <div className="shoe-row-text">
         <p className="shoe-row-title">
           {title ?? row.title}
-          {row.tag && <span className="tag">{row.tag}</span>}
+          {row.tag && !(status && state === 'Live') && <span className="tag">{row.tag}</span>}
         </p>
         <p className="shoe-row-body">{body ?? row.body}</p>
         {state === 'Live' && (
@@ -193,7 +201,8 @@ export function ShoeRow({
           </span>
         )}
       </div>
-      {state === 'Ready' && !noUse && <Button kind="Pill primary" label="Use" onClick={onUse} />}
+      {status && <span className="shoe-status">{status}</span>}
+      {state === 'Ready' && <Button kind="Pill primary" label="Use" onClick={onUse} />}
       {state === 'Scheduled' && <Button kind="Pill ghost" label="Change" />}
       {state === 'Live' && <ShoeEdge />}
     </div>
@@ -261,14 +270,14 @@ export function Tabs({
   );
 }
 
-export function SheetHeader({ onClose, flame, sub }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode }) {
+export function SheetHeader({ onClose, flame, sub, title = '2× Shoe' }: { onClose?: () => void; flame?: ShoeFlame; sub?: ReactNode; title?: string }) {
   return (
     <div className="sheet-header">
       <span className="sheet-art">
         <ShoeIcon size={60} flame={flame} />
       </span>
       <div className="sheet-title">
-        <h2>2× Shoe</h2>
+        <h2>{title}</h2>
         <p>{sub ?? 'Doubles your steps for one 30-min slot.'}</p>
       </div>
       <IconButton icon="Close" onClick={onClose} />
@@ -373,7 +382,7 @@ export function ShoeSheet({
     <motion.div
       className={`shoe-sheet${activation ? ' is-activation' : ''}${use ? ' is-use' : ''}`}
       role="dialog"
-      aria-label="2× Shoe"
+      aria-label={activation ? 'Activate 2× Shoe' : '2× Shoe'}
       initial={{ y: '100%' }}
       animate={{ y: 0 }}
       exit={{ y: '100%' }}
@@ -390,6 +399,7 @@ export function ShoeSheet({
       <Item order={0}>
         <SheetHeader
           onClose={onClose}
+          title={activation ? 'Activate 2× Shoe' : undefined}
           sub={
             activation ? (
               <>
@@ -401,7 +411,13 @@ export function ShoeSheet({
       </Item>
       {activation && (
         <Item order={1}>
-          <Note text={note} />
+          <Note
+            text={
+              <>
+                <b>Important:</b> Once activated, a Shoe can't be paused.
+              </>
+            }
+          />
         </Item>
       )}
       {!bare && (
@@ -415,11 +431,17 @@ export function ShoeSheet({
         </Item>
       )}
 
+      {/* The use sheet leads with its tip; each row has its own button. */}
+      {use && state === 'You · Ready' && (
+        <Item order={2}>
+          <Note text={note} />
+        </Item>
+      )}
       {state === 'You · Ready' && (
         <>
-          <Item order={2}>{second ? <ShoeRow state="Used" /> : <ShoeRow state="Ready" onUse={onUse} noUse={use} />}</Item>
+          <Item order={2}>{second ? <ShoeRow state="Used" /> : <ShoeRow state="Ready" onUse={onUse} />}</Item>
           <Item order={3}>
-            {second ? <ShoeRow state="Ready" title="Shoe 2" onUse={onUse} noUse={use} /> : <ShoeRow state="Locked" />}
+            {second ? <ShoeRow state="Ready" title="Shoe 2" onUse={onUse} /> : <ShoeRow state="Locked" />}
           </Item>
         </>
       )}
@@ -489,17 +511,11 @@ export function ShoeSheet({
         </>
       )}
 
-      {!activation && (
+      {!activation && !(use && state === 'You · Ready') && (
         <Item order={4}>
           <Note text={note} />
         </Item>
       )}
-      {use && state === 'You · Ready' && (
-        <Item order={4}>
-          <Button label="Activate" onClick={onUse} />
-        </Item>
-      )}
-
       {state === 'You · Pick slot' && (
         <>
           <Item order={5}>

@@ -120,7 +120,7 @@ export function Button({
   );
 }
 
-export function Note({ text }: { text: string }) {
+export function Note({ text }: { text: ReactNode }) {
   return (
     <p className="note">
       <img src="/assets/icons/note.svg" width={16} height={16} alt="" />
