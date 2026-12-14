@@ -453,7 +453,7 @@
 }
 
 .v3-shoe-pill .is-time {
-  color: var(--accent-flame);
+  color: var(--fire-deep);
 }
 
 .v3-shoe-pill .is-steps {
@@ -469,4 +469,205 @@
 .v3-reward-text {
   color: var(--text-secondary);
   font-size: 15px;
+}
+
+/* ---------- Player roles ---------- */
+
+/* Violet × Tangerine in v3: me is tangerine, the opponent violet. */
+.v3[data-pair='violet-tangerine'],
+.options .swatch[data-pair='violet-tangerine'] {
+  --you: #ff7a2f;
+  --you-strong: #c2410c;
+  --you-soft: #fff0e6;
+  --you-mid: #ffcdb0;
+  --opp: #8b5cf6;
+  --opp-strong: #6d3fd9;
+  --opp-soft: #f1ebfe;
+  --opp-mid: #d8c8fc;
+}
+
+/* ---------- Fire: 2× Shoe effects ---------- */
+
+.v3 {
+  --fire: linear-gradient(90deg, var(--fire-gold), var(--fire-amber), var(--fire-deep));
+  --fire-soft: color-mix(in srgb, var(--fire-gold) 22%, var(--bg-card));
+}
+
+.v3 .fab.glow {
+  box-shadow: 0 0 0 4px var(--bg-card), 0 0 16px 4px var(--fire-gold), 0 0 32px 6px var(--fire-amber),
+    0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.v3 .shoe-row.state-live,
+.v3 .tile-live {
+  border-color: transparent;
+  background: linear-gradient(var(--you-soft), var(--you-soft)) padding-box, var(--fire) border-box;
+}
+
+.v3 .shoe-row.state-live {
+  box-shadow: 0 0 12px var(--fire-gold), 0 0 28px var(--fire-amber);
+}
+
+.v3 .tile-live {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--fire-amber) 50%, transparent);
+}
+
+.v3 .shoe-row-progress span,
+.v3 .shoe-tile-progress span {
+  background: var(--fire);
+}
+
+/* ---------- Explore options ---------- */
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex-shrink: 0;
+  width: 240px;
+  max-height: calc(100dvh - 32px);
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Buttons and sections keep their height, so the panel scrolls instead of squashing. */
+.options > * {
+  flex-shrink: 0;
+}
+
+.options > .control {
+  justify-content: center;
+  margin-top: 0;
+}
+
+.options > .control + .control {
+  margin-top: -10px;
+}
+
+.options-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.options h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.options h3 {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.options-group + .options-group {
+  margin-top: 14px;
+}
+
+.options-label {
+  font-weight: 500;
+}
+
+.options-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.options-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.options-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  text-align: left;
+}
+
+.options-chip[aria-pressed='true'] {
+  border-color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--text-primary);
+}
+
+.options-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.options-open,
+.options-close,
+.options-backdrop {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .page.page-v3 {
+    flex-wrap: nowrap;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 699px) {
+  .options {
+    display: none;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 31;
+    width: auto;
+    max-height: 75dvh;
+    padding: 20px 20px 28px;
+    border-radius: 24px 24px 0 0;
+    background: var(--bg-card);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.14);
+  }
+
+  .options.is-open {
+    display: flex;
+  }
+
+  .options-close {
+    display: block;
+    padding: 6px 0;
+    font-weight: 700;
+  }
+
+  .options-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .options-open {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 25;
+    padding: 12px 18px;
+    border-radius: 99px;
+    background: var(--surface-inverse);
+    color: var(--text-on-color);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  }
 }

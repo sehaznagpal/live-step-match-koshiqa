@@ -129,7 +129,7 @@
 
 .info-chip-flame,
 .info-bonus .info-chip {
-  background: var(--flame-soft);
+  background: var(--fire-soft);
 }
 
 .info-equation {
@@ -168,7 +168,7 @@
 }
 
 .info-bonus strong {
-  color: var(--flame-ink);
+  color: var(--fire-deep);
 }
 
 .info-counted strong {

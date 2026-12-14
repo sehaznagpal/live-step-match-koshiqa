@@ -1,8 +1,9 @@
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { liveFire, sheet, toggle } from '../motion';
 import { opponent } from '../data';
 import { FadeUp, SyncContext } from './animated';
+import { FireContext, FireGradient } from './fire';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeOwner, type Side } from './atoms';
 import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
@@ -24,6 +25,8 @@ const FIRE =
 /** Fire flickering behind the Shoe button. Only while a Shoe is live. */
 function LiveFire() {
   const reduced = useReducedMotion();
+  const fire = useContext(FireContext);
+  const gradient = useId();
   const layer = (key: 'outer' | 'inner') => {
     const { times, duration, ...keyframes } = liveFire[key];
     return {
@@ -42,9 +45,14 @@ function LiveFire() {
       transition={liveFire.fadeIn}
       aria-hidden
     >
-      <motion.path d={FIRE} fill="var(--accent-flame)" fillOpacity={0.55} {...layer('outer')} />
+      {fire && (
+        <defs>
+          <FireGradient id={gradient} />
+        </defs>
+      )}
+      <motion.path d={FIRE} fill={fire ? `url(#${gradient})` : 'var(--accent-flame)'} fillOpacity={fire ? 0.8 : 0.55} {...layer('outer')} />
       <g transform="translate(18 36) scale(0.76 0.82)">
-        <motion.path d={FIRE} fill="#ff7a2f" fillOpacity={0.9} {...layer('inner')} />
+        <motion.path d={FIRE} fill={fire ? 'var(--fire-gold)' : '#ff7a2f'} fillOpacity={0.9} {...layer('inner')} />
       </g>
     </motion.svg>
   );
@@ -59,6 +67,8 @@ export function ShoeButton({
   onClick?: () => void;
 }) {
   const { label, count, ring, glow } = shoeButtons[state];
+  const fire = useContext(FireContext);
+  const gradient = useId();
   return (
     <Pressable
       className={`shoe-button state-${state.toLowerCase().replace(' ', '-')}`}
@@ -69,7 +79,12 @@ export function ShoeButton({
       <span className={`fab${glow ? ' glow' : ''}`}>
         {ring !== undefined && (
           <svg className="fab-ring" viewBox="0 0 76 76" width="76" height="76" aria-hidden>
-            <circle cx="38" cy="38" r="36.1" pathLength={1} strokeDasharray={`${ring} 1`} />
+            {fire && (
+              <defs>
+                <FireGradient id={gradient} />
+              </defs>
+            )}
+            <circle cx="38" cy="38" r="36.1" pathLength={1} strokeDasharray={`${ring} 1`} style={fire ? { stroke: `url(#${gradient})` } : undefined} />
           </svg>
         )}
         <span className="fab-shoe">

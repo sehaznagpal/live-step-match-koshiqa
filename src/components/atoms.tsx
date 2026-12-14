@@ -1,8 +1,9 @@
-import { createContext, useContext, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { motion, useInView, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import { barFill, fadeUp, flame, halo, refresh, tap, vsBadge } from '../motion';
 import { youShare } from '../data';
 import { SyncContext } from './animated';
+import { FireContext, FireGradient, shoeFlame } from './fire';
 
 export type Side = 'You' | 'Opponent';
 export type Surface = 'Tint' | 'Solid';
@@ -109,7 +110,7 @@ const shoeBody: Record<ShoeOwner, string> = {
 };
 
 /** One flame shape breathing from its bottom centre (x, y in the 145px artboard). */
-function Lick({ id, x, y, duration, delay = 0 }: { id: string; x: number; y: number; duration: number; delay?: number }) {
+function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeFlame; x: number; y: number; duration: number; delay?: number; paint?: string }) {
   const reduced = useReducedMotion();
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -119,7 +120,11 @@ function Lick({ id, x, y, duration, delay = 0 }: { id: string; x: number; y: num
         style={{ transformBox: 'view-box', originX: '0px', originY: '0px' }}
       >
         <g transform={`translate(${-x} ${-y})`}>
-          <use href={`/assets/shoe.svg#${id}`} width="145" height="145" />
+          {paint ? (
+            <path d={shoeFlame[id]} fill={paint} />
+          ) : (
+            <use href={`/assets/shoe.svg#${id}`} width="145" height="145" />
+          )}
         </g>
       </motion.g>
     </g>
@@ -128,6 +133,9 @@ function Lick({ id, x, y, duration, delay = 0 }: { id: string; x: number; y: num
 
 /** Shoe illustration. The flame is its own layer and always flickers. */
 export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size?: number }) {
+  const fire = useContext(FireContext) && owner !== 'Locked';
+  const gradient = useId();
+  const paint = fire ? `url(#${gradient})` : undefined;
   const style = {
     '--shoe-body': shoeBody[owner],
     // The flame stays orange whatever the player colour; locked Shoes are grey.
@@ -135,9 +143,14 @@ export function ShoeIcon({ owner = 'You', size = 48 }: { owner?: ShoeOwner; size
   } as CSSProperties;
   return (
     <svg className="shoe-icon" width={size} height={size} viewBox="0 0 145 145" style={style} aria-hidden>
+      {fire && (
+        <defs>
+          <FireGradient id={gradient} />
+        </defs>
+      )}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
-      <Lick id="flame" x={92.7} y={92.8} duration={flame.duration} />
-      <Lick id="spark" x={94} y={36.7} duration={flame.spark.duration} delay={flame.spark.delay} />
+      <Lick id="flame" x={92.7} y={92.8} duration={flame.duration} paint={paint} />
+      <Lick id="spark" x={94} y={36.7} duration={flame.spark.duration} delay={flame.spark.delay} paint={paint} />
     </svg>
   );
 }

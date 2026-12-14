@@ -1,0 +1,57 @@
+// Everything the "Explore options" panel offers, and how a choice is kept in the address.
+
+export const pairs = [
+  { id: 'violet-tangerine', name: 'Violet × Tangerine' },
+  { id: 'green-raspberry', name: 'Green × Raspberry' },
+  { id: 'green-plum', name: 'Green × Plum' },
+  { id: 'blue-red', name: 'Blue × Red' },
+];
+
+export type OptionGroup = {
+  /** Also the query parameter, so not "v" or "colours". */
+  id: string;
+  label: string;
+  hint: string;
+  /** The id of the default option. */
+  recommended: string;
+  options: { id: string; label: string }[];
+};
+
+export const sections: { title: string; groups: OptionGroup[] }[] = [
+  { title: 'Variants', groups: [] },
+  { title: 'States', groups: [] },
+];
+
+/** The colour pair is a group like any other; the panel adds swatches. */
+export const colours: OptionGroup = {
+  id: 'colours',
+  label: 'Colour pair',
+  hint: 'Your colour and your opponent’s.',
+  recommended: 'violet-tangerine',
+  options: pairs.map(({ id, name }) => ({ id, label: name })),
+};
+
+const groups = [colours, ...sections.flatMap((section) => section.groups)];
+
+export type Selection = Record<string, string>;
+
+export const recommended = (): Selection => Object.fromEntries(groups.map((g) => [g.id, g.recommended]));
+
+/** What the address asks for; anything missing or unknown falls back to recommended. */
+export function fromUrl(): Selection {
+  const params = new URLSearchParams(window.location.search);
+  return Object.fromEntries(
+    groups.map((g) => {
+      const asked = params.get(g.id);
+      return [g.id, g.options.some((o) => o.id === asked) ? asked! : g.recommended];
+    }),
+  );
+}
+
+/** Writes v=3 too, so a shared link does not open on someone's saved v2. */
+export function toUrl(selection: Selection) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('v', '3');
+  for (const [id, value] of Object.entries(selection)) url.searchParams.set(id, value);
+  window.history.replaceState(null, '', url);
+}
