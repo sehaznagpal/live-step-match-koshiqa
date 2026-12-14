@@ -1,9 +1,9 @@
 // v3's activation takeover: charge (gather inward), release (flash, shockwave, a
 // short shake), settle, then fade back to the screen. One piece per variant.
-import { useContext, useEffect, useId, useRef } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { takeoverV3 } from '../motion';
-import { ShoeIcon } from '../components/atoms';
+import { ShoeIcon, type ShoeFlame } from '../components/atoms';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 
 const { release, total, fade, shake, line } = takeoverV3;
@@ -17,6 +17,8 @@ const NAV = { x: 197, y: 768 };
 const atNav = { y: NAV.y - CY, scale: 58 / 140 };
 /** When the shoe leaves the button, then heads back and lands in it. */
 const lifts = { surge: 0.4, charge: 0.55, slam: 0.3 };
+/** How long the nav shoe stays ready before its flame starts to grow. */
+const readyFor = 0.35;
 const back = 2.65;
 const land = 3.2;
 
@@ -223,18 +225,17 @@ function fromNav(variant: ShoeVariants['takeover']) {
   const rise = slam ? [-64, 0] : [0, 0];
   const { y, scale } = atNav;
   return {
-    initial: { y, scale, opacity: 0, rotate: 0 },
+    initial: { y, scale, opacity: 1, rotate: 0 },
     animate: {
       y: [y, y, ...rise, 0, y, y],
       scale: [scale, scale, ...(slam ? [1.25, 1] : [1.18, 1]), 1, scale, scale],
       rotate: slam ? [0, 0, 360, 360, 360, 360, 360] : 0,
-      opacity: [0, 0, 1, 1],
+      opacity: 1,
     },
     transition: {
       duration: total,
       times,
       ease: 'easeInOut' as const,
-      opacity: { duration: total, times: [0, (lift - 0.08) / total, lift / total, 1] },
     },
   };
 }
@@ -276,6 +277,9 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
   const nav = choices?.from === 'nav';
   const reduced = useReducedMotion();
   const Effect = effects[variant];
+  // Out of the nav button the shoe starts ready, then charges up to a full flame. A full one stays full.
+  const morph = nav && !reduced && choices?.ready !== 'full';
+  const [flame, setFlame] = useState<ShoeFlame>(morph ? 'ready' : 'live');
   const root = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onCovered, onDone });
   callbacks.current = { onCovered, onDone };
@@ -288,9 +292,11 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
   useEffect(() => {
     const ms = (s: number) => s * 1000;
     const timers = [
+      ...(morph ? [setTimeout(() => setFlame('igniting'), ms(readyFor))] : []),
       // At the release the live screen switches to boosted, and the whole screen shakes.
       setTimeout(() => {
         callbacks.current.onCovered();
+        setFlame('live');
         if (reduced) return;
         root.current?.parentElement?.animate(
           ['0px, 0px', '2px, -1px', '-2px, 1px', '1px, 1px', '-1px, 0px', '0px, 0px'].map((at) => ({ transform: `translate(${at})` })),
@@ -319,7 +325,7 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
         </svg>
       )}
       <motion.div className="takeover-shoe" {...(reduced ? {} : nav ? fromNav(variant) : arrivals[variant])}>
-        <ShoeIcon size={140} />
+        <ShoeIcon size={140} flame={flame} grow={release - readyFor} />
         {variant === 'surge' && !reduced && <Shine />}
       </motion.div>
       {variant === 'charge' && !reduced && (

@@ -36,12 +36,12 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('lead-shape', 'Hero / Lead shape', 'circle', [
+      group('lead-shape', 'Hero / Lead shape', 'pointer', [
         ['circle', 'Circle'],
         ['coin', 'Coin'],
         ['pointer', 'Pointer tag'],
       ]),
-      group('lead-gift', 'Hero / Gift', 'badge', [
+      group('lead-gift', 'Hero / Gift', 'jump', [
         ['badge', 'Badge'],
         ['jump', 'Jump'],
         ['split', 'Split'],
@@ -51,7 +51,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hour by hour',
     groups: [
-      group('hour-whose', 'Hour by hour / Whose wins', 'mine', [
+      group('hour-whose', 'Hour by hour / Whose wins', 'both', [
         ['mine', 'Mine only'],
         ['mine-grey', 'Mine + theirs in grey'],
         ['both', 'Both players'],
@@ -62,9 +62,9 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['gold', 'Gold crown'],
         ['square-crown', 'Square with crown'],
       ]),
-      group('empty-hours', 'Hour by hour / Empty hours', 'dot', [
-        ['dot', 'Dot'],
+      group('empty-hours', 'Hour by hour / Empty hours', 'dash', [
         ['dash', 'Dash'],
+        ['dot', 'Dot'],
         ['blank', 'Blank'],
       ]),
     ],
@@ -81,10 +81,9 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: '2× Shoe',
     groups: [
-      group('ready-shoe', 'Shoe cards / Ready Shoe', 'spark-flame', [
-        ['spark-flame', 'Spark + flame'],
-        ['sparks', 'Sparks'],
+      group('ready-shoe', 'Shoe cards / Ready Shoe', 'dim', [
         ['dim', 'Dim flame'],
+        ['sparks', 'Sparks'],
         ['full', 'Full flame'],
       ]),
       group('shoe-count', 'Activation sheet / Shoe count', 'show', [
@@ -103,7 +102,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       ]),
       group('takeover-from', 'Activation animation / Starts from', 'centre', [
         ['centre', 'Centre'],
-        ['nav', 'Nav button'],
+        ['nav', 'Nav button morph'],
       ]),
       group('flame-colour', 'Everywhere / Flame colour', 'orange', [
         ['orange', 'Orange'],
@@ -121,7 +120,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['zigzag', 'Zigzag'],
         ['footprints', 'Footprints'],
       ]),
-      group('live-badge', 'Hero / 2× on avatar', 'ring', [
+      group('live-badge', 'Hero / 2× on avatar', 'pill', [
         ['ring', 'Moving ring'],
         ['pill', 'Bottom pill'],
         ['corner', 'Corner badge'],

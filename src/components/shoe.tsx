@@ -393,12 +393,12 @@ export function ShoeSheet({
           <div className="sheet-count">
             <span className="sheet-count-shoes">
               {[false, true].map((isSecond) => (
-                <span key={String(isSecond)} className={isSecond === second ? 'is-used' : ''}>
-                  <ShoeIcon size={44} flame={isSecond === second ? 'ready' : 'off'} />
+                <span key={String(isSecond)} className={isSecond === second ? '' : 'is-idle'}>
+                  <ShoeIcon size={36} flame={isSecond === second ? 'ready' : 'off'} />
                 </span>
               ))}
             </span>
-            Shoe {second ? 2 : 1} of 2
+            Using {second ? 2 : 1} of 2
           </div>
         </Item>
       )}

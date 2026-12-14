@@ -126,29 +126,25 @@
 
 .v3 .sheet-count {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 10px;
   font-size: 13px;
   font-weight: 700;
 }
 
 .v3 .sheet-count-shoes {
   display: flex;
-  gap: 12px;
+  gap: 6px;
 }
 
 .v3 .sheet-count-shoes > span {
-  padding: 4px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  opacity: 0.35;
+  display: flex;
 }
 
-.v3 .sheet-count-shoes > span.is-used {
-  border-color: var(--you-strong);
-  background: var(--you-soft);
-  opacity: 1;
+.v3 .sheet-count-shoes > span.is-idle {
+  filter: grayscale(1);
+  opacity: 0.4;
 }
 
 /* ---------- Takeover ---------- */

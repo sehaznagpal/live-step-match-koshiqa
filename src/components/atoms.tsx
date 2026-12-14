@@ -148,7 +148,7 @@ function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeF
 export type ShoeFlame = 'ready' | 'live' | 'off' | 'igniting' | 'flare';
 
 /** Sizes the flame for its state, from its base. */
-function FlameLevel({ mode, children }: { mode: ShoeFlame; children: ReactNode }) {
+function FlameLevel({ mode, grow, children }: { mode: ShoeFlame; grow?: number; children: ReactNode }) {
   const { dim, flare, ignite } = flameReady;
   const full = { scale: 1, opacity: 1, x: 0, y: 0 };
   const level = mode === 'flare' ? { ...full, scale: flare.scale } : full;
@@ -158,7 +158,7 @@ function FlameLevel({ mode, children }: { mode: ShoeFlame; children: ReactNode }
       <motion.g
         initial={mode === 'live' ? false : dim}
         animate={level}
-        transition={{ duration: mode === 'igniting' ? ignite : flare.duration, ease: mode === 'igniting' ? 'linear' : 'easeInOut' }}
+        transition={{ duration: mode === 'igniting' ? (grow ?? ignite) : flare.duration, ease: mode === 'igniting' ? 'linear' : 'easeInOut' }}
         style={{ transformBox: 'view-box', originX: '0px', originY: '0px' }}
       >
         <g transform="translate(-92.7 -92.8)">{children}</g>
@@ -172,18 +172,21 @@ export function ShoeIcon({
   owner = 'You',
   size = 48,
   flame: asked = 'live',
+  grow,
 }: {
   owner?: ShoeOwner;
   size?: number;
   /** v3 only. */
   flame?: ShoeFlame;
+  /** Seconds for an igniting flame to reach full, if not the usual. */
+  grow?: number;
 }) {
   const v3 = useContext(FireContext);
   const mode: ShoeFlame = !v3 ? 'live' : owner === 'Locked' ? 'off' : asked;
   const fire = v3 && mode !== 'off';
   const gradient = useId();
   const choices = useContext(ShoeVariantContext);
-  const Ready = v3 && mode === 'ready' ? readyEffects[choices?.ready ?? 'spark-flame'] : null;
+  const Ready = v3 && mode === 'ready' ? readyEffects[choices?.ready ?? 'dim'] : null;
   // A full flame looks just like a live one.
   const burning = mode === 'live' || (mode === 'ready' && choices?.ready === 'full');
   const paint = fire ? `url(#${gradient})` : undefined;
@@ -207,7 +210,7 @@ export function ShoeIcon({
       )}
       {/* Only a live flame sits on top of the shoe; everything else is behind it. */}
       {Ready && <Ready />}
-      {v3 && (mode === 'igniting' || mode === 'flare') && <FlameLevel mode={mode}>{licks}</FlameLevel>}
+      {v3 && (mode === 'igniting' || mode === 'flare') && <FlameLevel mode={mode} grow={grow}>{licks}</FlameLevel>}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
       {!v3 ? licks : burning && <FlameLevel mode="live">{licks}</FlameLevel>}
     </svg>

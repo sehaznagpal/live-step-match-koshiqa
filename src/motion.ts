@@ -33,8 +33,6 @@ export const flame = {
 export const flameReady = {
   /** Start to start: a burst of about a second, then 1.5 to 2 seconds off. */
   sparks: { min: 2.6, max: 3 },
-  /** Between the sparks and the flame, so a full round is 6 to 8 seconds. */
-  alternate: { min: 3, max: 4 },
   breathe: { scale: [1, 1.1, 1], duration: 2.6 },
   /** Where the flame starts when holding the ignite button. x and y are in the 145px artboard. */
   dim: { scale: 0.5, opacity: 0.6, x: 4, y: 6 },
