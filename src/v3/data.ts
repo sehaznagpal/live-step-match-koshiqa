@@ -31,12 +31,18 @@ export const snapshots: Snapshot[] = [
   { you: youAhead, opp: oppAhead },
 ];
 
+/** The most Match Points a player can have. */
+export const maxPoints = pointsMax.steps + pointsMax.spread;
+
 /** What each "Simulate jump" button adds. */
 export const jumpPoints = { You: 240, Opponent: 120 };
 
-/** A snapshot with simulated jumps added, to the total and its Step Points. */
+/** A snapshot with simulated jumps added, to the total and its Step Points, up to the cap. */
 export const withBonus = ({ you, opp }: Snapshot, bonus: { You: number; Opponent: number }): Snapshot => {
-  const add = (n: Numbers, more: number) => ({ ...n, points: n.points + more, stepPoints: n.stepPoints + more });
+  const add = (n: Numbers, more: number) => {
+    const points = Math.min(maxPoints, n.points + more);
+    return { ...n, points, stepPoints: n.stepPoints + points - n.points };
+  };
   return { you: add(you, bonus.You), opp: add(opp, bonus.Opponent) };
 };
 

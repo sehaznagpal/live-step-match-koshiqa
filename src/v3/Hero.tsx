@@ -4,19 +4,22 @@ import { bigJump, v3 } from '../motion';
 import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
-import { leaderOf, type Snapshot } from './data';
+import { leaderOf, maxPoints, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle, type PointerAt } from './LeadCircle';
 import { FlyingNumbers, type Jump } from './BigJump';
 
-const BAR_SCALE = 272 / 1000;
 /** The part of each bar hidden under the curve. */
 const HIDDEN = 24;
 /** Left edge of each 124px column, from the Figma Arena. */
 const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
 
-/** The tallest a bar can show before the avatar runs into the top bar. */
-const TALLEST = 232;
+/** The bar at 1,000 points: the tallest that keeps the avatar clear of the top bar. */
+const USABLE = 232;
+/** The shortest a bar gets, so its points stay readable. */
+const SHORTEST = 100;
+/** One fixed scale, so a bar moves only when its own player's points do. */
+const barHeight = (points: number) => Math.max(SHORTEST, Math.round((points / maxPoints) * USABLE) + HIDDEN);
 /** From the centre of the pointer tag (90px, tail and all) to the tip of its tail. */
 const TIP = 43.35;
 function Player({
@@ -26,11 +29,8 @@ function Player({
   onOpen,
   hot,
   badge,
-  scale,
   jump,
 }: {
-  /** Pixels of bar for each point. */
-  scale: number;
   /** Set while this player's points are jumping. */
   jump?: Jump;
   badge: LiveBadge;
@@ -46,7 +46,7 @@ function Player({
   // The stagger is decided on entry and does not change when the lead does.
   const [delay] = useState(leader ? v3.bar.leader : v3.bar.other);
   const you = side === 'You';
-  const height = Math.round(points * scale) + HIDDEN;
+  const height = barHeight(points);
   const status = you ? 'Live' : 'Stale';
   const label = you ? 'live now' : synced ? 'synced just now' : 'synced 2h ago';
 
@@ -128,8 +128,6 @@ export function Hero({
 }) {
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
-  // Both bars shrink together once the taller one would no longer fit.
-  const scale = Math.min(BAR_SCALE, TALLEST / Math.max(data.you.points, data.opp.points));
   // On the leader's bar: the tail's tip on the centre line of that 124px column, the body towards the gap.
   const tip = 196.5 + (leader === 'You' ? -TIP : TIP);
   const shift = pointerAt === 'leader' && data.you.points !== data.opp.points ? COLUMN[leader] + 62 - tip : 0;
@@ -146,8 +144,8 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} scale={scale} jump={jumps.You} />
-        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} scale={scale} jump={jumps.Opponent} />
+        <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} jump={jumps.You} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} />
       </div>
 
       {/* Just above the curve: between the two bars, or on the leader's. */}
