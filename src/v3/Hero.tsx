@@ -112,7 +112,6 @@ export function Hero({
 }) {
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
-  const heights = (barHeight(data.you.points) + barHeight(data.opp.points)) / 2;
   return (
     <section className="v3-hero">
       <motion.div
@@ -130,13 +129,8 @@ export function Hero({
         <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} />
       </div>
 
-      {/* Stays centred between the two avatars as the bars move. */}
-      <motion.div
-        className="v3-vs"
-        initial={false}
-        animate={{ bottom: heights + 33 }}
-        transition={reduced ? { duration: 0 } : v3.bar.spring}
-      >
+      {/* A fixed spot between the two bars, just above the curve. */}
+      <div className="v3-vs">
         <motion.div
           initial={reduced ? { opacity: 0 } : { opacity: 0, ...v3.vs.from }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}
@@ -149,7 +143,7 @@ export function Hero({
             onPrize={onPrize}
           />
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* Static: the bars grow up from behind it. */}
       <svg className="v3-curve" viewBox="0 0 393 56" width="100%" height="56" preserveAspectRatio="none" aria-hidden>

@@ -38,7 +38,7 @@
 /* A 1.5px gradient ring: the middle is masked away. */
 .v3 .edge-stroke,
 .v3 .edge-moving,
-.v3 .edge-flames.is-round::before {
+.v3 .edge-flames::before {
   padding: 1.5px;
   background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -47,11 +47,11 @@
   mask-composite: exclude;
 }
 
-.v3 .edge-flames.is-round::before {
+.v3 .edge-flames::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: inherit;
 }
 
 @property --sweep {
@@ -79,54 +79,36 @@
 }
 
 .v3 .edge-tint {
-  z-index: -1;
+  z-index: -2;
   background: color-mix(in srgb, var(--fire-mid) 14%, var(--bg-card));
 }
 
-.v3 .edge-flames:not(.is-round) {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 0 16px;
-}
-
-.v3 .edge-flames:not(.is-round) .edge-flame {
-  width: 11px;
-  height: 14px;
-  margin-top: -10px;
-}
-
-.v3 .edge-flames.is-round .edge-flame {
+/* One wide flame along the top edge. */
+.v3 .edge-flame {
   position: absolute;
-  top: calc(50% - 7px);
-  left: calc(50% - 5px);
-  width: 10px;
-  height: 14px;
+  bottom: calc(100% - 3px);
+  left: 8%;
+  width: 84%;
+  height: 24px;
 }
 
-.v3 .flicker,
-.v3 .flicker svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.v3 .big-flame {
+  overflow: visible;
+  pointer-events: none;
 }
 
-.v3 .flicker {
-  transform-origin: 50% 100%;
-  animation: v3-flicker 1.4s ease-in-out infinite;
+.v3 .shoe-art {
+  position: relative;
+  display: flex;
 }
 
-@keyframes v3-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  35% {
-    transform: scale(0.94, 1.14);
-  }
-  70% {
-    transform: scale(1.04, 0.88);
-  }
+.v3 .art-flame {
+  position: absolute;
+  bottom: -2px;
+  left: -8%;
+  z-index: -1;
+  width: 116%;
+  height: 134%;
 }
 
 /* ---------- Activation sheet ---------- */
@@ -158,70 +140,12 @@
   position: relative;
 }
 
-.v3 .shoe-sheet.is-dark,
-.v3 .shoe-sheet.is-dark::after {
-  background: #141416;
+.v3 .hold-button.is-ignite {
+  background: var(--surface-inverse);
 }
 
-.v3 .shoe-sheet.is-dark {
-  color: #fff;
-}
-
-.v3 .is-dark .handle {
-  background: rgba(255, 255, 255, 0.25);
-}
-
-.v3 .is-dark :is(.sheet-title p, .shoe-row-body, .slot-body, .button-text) {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.v3 .is-dark .shoe-row.state-ready {
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: transparent;
-}
-
-.v3 .is-dark .shoe-row.state-locked .shoe-row-title {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.v3 .is-dark .slot-option {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: transparent;
-}
-
-.v3 .is-dark .slot-option.selected {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.v3 .is-dark .radio {
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
-.v3 .is-dark .selected .radio {
-  border-color: var(--you);
-  background: var(--you);
-}
-
-.v3 .is-dark .note {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.v3 .is-dark .note img {
-  filter: invert(1);
-}
-
-.v3 .is-dark .icon-button-close {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.v3 .is-dark .icon-button-close img {
-  filter: invert(1);
-}
-
-.v3 .sheet-calm {
-  font-size: 13px;
-  text-align: center;
+.v3 .hold-button.is-ignite .hold-fill {
+  background: var(--fire);
 }
 
 .v3 .sheet-count {
@@ -282,8 +206,10 @@
 
 .v3 .burst-flame {
   position: absolute;
-  bottom: -24px;
-  width: 58px;
+  bottom: -20px;
+  left: -30px;
+  width: 453px;
+  height: 540px;
 }
 
 .v3 .ember {
@@ -294,31 +220,45 @@
 
 .v3 .frame-flame {
   position: absolute;
-  width: 36px;
-  height: 46px;
+  width: 393px;
+  height: 110px;
+}
+
+.v3 .frame-fire {
+  width: 100%;
+  height: 100%;
 }
 
 .v3 .frame-top {
-  top: -12px;
+  top: -16px;
+  left: 0;
   transform: rotate(180deg);
 }
 
 .v3 .frame-bottom {
-  bottom: -12px;
+  bottom: -16px;
+  left: 0;
+}
+
+.v3 .frame-left,
+.v3 .frame-right {
+  top: 381px;
+  width: 852px;
+  height: 90px;
 }
 
 .v3 .frame-left {
-  left: -7px;
+  left: -387px;
   transform: rotate(90deg);
 }
 
 .v3 .frame-right {
-  right: -7px;
+  left: -72px;
   transform: rotate(-90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 :is(.flicker, .edge-moving) {
+  .v3 .edge-moving {
     animation: none;
   }
 }
@@ -348,16 +288,17 @@
 
 .v3 .opp-ring {
   position: absolute;
-  inset: 0;
+  bottom: -14px;
+  left: -18px;
   z-index: -1;
+  width: 108px;
+  height: 104px;
 }
 
-.v3 .opp-ring .opp-flame {
-  position: absolute;
-  top: calc(50% - 8px);
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 16px;
+/* The flame's tip stays under the name. */
+.v3 .v3-meta {
+  position: relative;
+  z-index: 3;
 }
 
 .v3 .opp-badge,
@@ -385,16 +326,10 @@
 
 .v3 .opp-bar-flames {
   position: absolute;
-  right: 6px;
-  bottom: 100%;
-  left: 6px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.v3 .opp-bar-flames .opp-flame {
-  width: 12px;
-  height: 15px;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: 124px;
+  height: 100px;
 }
 
 .v3 .opp-score {
@@ -437,7 +372,7 @@
 
 /* ---------- Hourly breakdown heading ---------- */
 
-.v3 :is(.heading-scoreline, .heading-pills, .heading-tug) {
+.v3 :is(.heading-scoreline, .heading-pills) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -449,44 +384,42 @@
 
 .v3 .heading-scoreline {
   align-self: center;
-  padding: 8px 14px;
+  padding: 6px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: 99px;
 }
 
-.v3 .heading-scoreline img {
-  width: 20px;
-  height: 20px;
+.v3 :is(.heading-scoreline, .heading-pill) img {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.v3 .heading-scoreline strong {
+.v3 :is(.heading-scoreline strong, .heading-pill b) {
   font-family: var(--font-heading);
-  font-size: 15px;
+  font-size: 24px;
+  font-weight: 800;
 }
 
-.v3 :is(.heading-scoreline, .heading-tug) :is(.side-you, .side-opp) {
+.v3 .heading-scoreline :is(.side-you, .side-opp) {
   color: var(--side-strong);
+  font-weight: 800;
 }
 
 .v3 .heading-pill {
-  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px 5px 6px;
   border-radius: 99px;
   background: var(--side-soft);
   color: var(--side-strong);
 }
 
-.v3 .heading-tug > :is(.side-you, .side-opp) {
-  font-family: var(--font-heading);
-}
-
-.v3 .heading-tug-bar {
-  display: flex;
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
+.v3 .heading-pill small {
+  font-size: 11px;
+  font-weight: 500;
 }
 
 /* ---------- Flame colour ---------- */

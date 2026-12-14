@@ -18,7 +18,9 @@ const themeTiming = {
 };
 
 function usePhoneScale() {
-  const fit = () => Math.min(1, (window.innerHeight - 32) / 852, (window.innerWidth - 32) / 393);
+  // From 700px the options column takes 320px on the right.
+  const fit = () =>
+    Math.min(1, (window.innerHeight - 32) / 852, (window.innerWidth - 32 - (window.innerWidth >= 700 ? 320 : 0)) / 393);
   const [scale, setScale] = useState(fit);
   useEffect(() => {
     const onResize = () => setScale(fit());
@@ -56,12 +58,13 @@ export function AppV3() {
             >
               <LiveScreenV3
                 key={run}
-                winners={selection['hour-winners'] as ChartStyle['winners']}
+                whose={selection['hour-whose'] as ChartStyle['whose']}
+                mark={selection['hour-mark'] as ChartStyle['mark']}
                 heading={selection['breakdown-heading'] as ChartStyle['heading']}
                 oppInHero={selection['opp-hero'] as OppInHero}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
-                emptyHours={selection['empty-hours'] as 'dot' | 'dash'}
+                emptyHours={selection['empty-hours'] as ChartStyle['empty']}
                 circle={selection['middle-circle'] as MiddleCircle}
                 boosterLine={selection['booster-line'] as BoosterLine}
               />

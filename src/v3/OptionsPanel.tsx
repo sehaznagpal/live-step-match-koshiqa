@@ -6,13 +6,12 @@ function Group({ group, value, onPick }: { group: OptionGroup; value: string; on
   return (
     <div className="options-group" role="group" aria-label={group.label}>
       <p className="options-label">{group.label}</p>
-      <p className="options-hint">{group.hint}</p>
       <div className="options-chips">
         {group.options.map(({ id, label }) => (
           <Pressable key={id} className="options-chip" aria-pressed={value === id} onClick={() => onPick(id)}>
             {group.id === colours.id && <span className="swatch" data-pair={id} />}
             {label}
-            {group.recommended === id && <span className="options-tag">Recommended</span>}
+            {group.recommended === id && <span className="options-dot" role="img" aria-label="Recommended" title="Recommended" />}
           </Pressable>
         ))}
       </div>
@@ -47,22 +46,22 @@ export function OptionsPanel({
             Done
           </Pressable>
         </div>
-        <section>
-          <h3>Colours</h3>
-          {group(colours)}
-        </section>
-        {sections.map((section) => (
-          <section key={section.title}>
-            <h3>{section.title}</h3>
-            {section.groups.length ? section.groups.map(group) : <p className="options-hint">None yet.</p>}
-          </section>
-        ))}
-        <Pressable className="control" onClick={() => onChange(recommended())}>
-          Reset to recommended
-        </Pressable>
-        <Pressable className="control control-reset" onClick={onReset}>
-          Reset
-        </Pressable>
+        <div className="options-body">
+          {sections.map((section) => (
+            <details key={section.title} open>
+              <summary>{section.title}</summary>
+              {section.groups.map(group)}
+            </details>
+          ))}
+        </div>
+        <div className="options-foot">
+          <Pressable className="control" onClick={() => onChange(recommended())}>
+            Reset to recommended
+          </Pressable>
+          <Pressable className="control control-reset" onClick={onReset}>
+            Reset
+          </Pressable>
+        </div>
       </aside>
     </>
   );

@@ -11,168 +11,126 @@ export type OptionGroup = {
   /** Also the query parameter, so not "v" or "colours". */
   id: string;
   label: string;
-  hint: string;
   /** The id of the default option. */
   recommended: string;
   options: { id: string; label: string }[];
 };
 
+/** The colour pair is a group like any other; the panel adds swatches. */
+export const colours: OptionGroup = {
+  id: 'colours',
+  label: 'Pair',
+  recommended: 'violet-tangerine',
+  options: pairs.map(({ id, name }) => ({ id, label: name })),
+};
+
+const group = (id: string, label: string, recommended: string, options: [string, string][]): OptionGroup => ({
+  id,
+  label,
+  recommended,
+  options: options.map(([optionId, name]) => ({ id: optionId, label: name })),
+});
+
 export const sections: { title: string; groups: OptionGroup[] }[] = [
+  { title: 'Colours', groups: [colours] },
   {
-    title: 'Variants',
+    title: 'Hero',
     groups: [
-      {
-        id: 'middle-circle',
-        label: 'Middle circle',
-        hint: 'The circle between the bars.',
-        recommended: 'number',
-        options: [
-          { id: 'number', label: 'Lead number' },
-          { id: 'gift', label: 'Gift loop' },
-          { id: 'peek', label: 'Number + gift peek' },
-          { id: 'pulse', label: 'Lead pulse' },
-        ],
-      },
-      {
-        id: 'opp-hero',
-        label: 'Opponent’s Shoe in the hero',
-        hint: 'Shows while their 2× Shoe is live.',
-        recommended: 'ring',
-        options: [
-          { id: 'ring', label: 'Avatar flame ring' },
-          { id: 'bars', label: 'Bar flames' },
-          { id: 'tag', label: '2× tag on score' },
-        ],
-      },
-      {
-        id: 'booster-line',
-        label: 'Booster Card line',
-        hint: 'Where the prize is mentioned.',
-        recommended: 'tap',
-        options: [
-          { id: 'tap', label: 'Tap the circle' },
-          { id: 'hero', label: 'Under the hero' },
-          { id: 'summary', label: 'In Match summary' },
-        ],
-      },
-      {
-        id: 'empty-hours',
-        label: 'Empty hours',
-        hint: 'How hours without a winner look in the hour strip.',
-        recommended: 'dot',
-        options: [
-          { id: 'dot', label: 'Dot' },
-          { id: 'dash', label: 'Dash' },
-        ],
-      },
-      {
-        id: 'shoe-style',
-        label: 'Active Shoe style',
-        hint: 'How a live Shoe is marked.',
-        recommended: 'stroke',
-        options: [
-          { id: 'stroke', label: 'Fire stroke' },
-          { id: 'flames', label: 'Flame edge' },
-          { id: 'moving', label: 'Moving border' },
-          { id: 'tint', label: 'Tinted fill' },
-        ],
-      },
-      {
-        id: 'shoe-sheet',
-        label: 'Activation sheet',
-        hint: 'The step before a Shoe starts.',
-        recommended: 'hold',
-        options: [
-          { id: 'hold', label: 'Hold to activate' },
-          { id: 'dark', label: 'Darker sheet' },
-          { id: 'count', label: 'Shoe count' },
-        ],
-      },
-      {
-        id: 'takeover',
-        label: 'Activation takeover',
-        hint: 'The moment a Shoe starts.',
-        recommended: 'rising',
-        options: [
-          { id: 'rising', label: 'Rising flames' },
-          { id: 'embers', label: 'Embers' },
-          { id: 'edges', label: 'Edge flames' },
-        ],
-      },
-      {
-        id: 'hour-winners',
-        label: 'Hour winners',
-        hint: 'How won hours are marked on the hour strip.',
-        recommended: 'crown',
-        options: [
-          { id: 'crown', label: 'Crown for my wins' },
-          { id: 'mine', label: 'My wins only' },
-          { id: 'all', label: 'All wins' },
-          { id: 'gold', label: 'Gold crown on top' },
-        ],
-      },
-      {
-        id: 'breakdown-heading',
-        label: 'Hourly breakdown heading',
-        hint: 'What opens the hour-by-hour list.',
-        recommended: 'scoreline',
-        options: [
-          { id: 'scoreline', label: 'Scoreline' },
-          { id: 'pills', label: 'Two pills' },
-          { id: 'tug', label: 'Tug bar' },
-        ],
-      },
-      {
-        id: 'flame-colour',
-        label: 'Flame colour',
-        hint: 'The colour of every flame and 2× effect.',
-        recommended: 'orange',
-        options: [
-          { id: 'orange', label: 'Orange' },
-          { id: 'blue', label: 'Blue' },
-        ],
-      },
+      group('middle-circle', 'Middle circle', 'badge', [
+        ['badge', 'Number + gift badge'],
+        ['peek', 'Number + gift peek'],
+        ['split', 'Split chip'],
+        ['pulse', 'Lead pulse + gift'],
+      ]),
+      group('booster-line', 'Booster Card line', 'tap', [
+        ['tap', 'Tap the circle'],
+        ['hero', 'Under the hero'],
+        ['summary', 'In Match summary'],
+      ]),
+    ],
+  },
+  {
+    title: 'Hour by hour',
+    groups: [
+      group('hour-whose', 'Whose wins', 'mine', [
+        ['mine', 'Mine only'],
+        ['both', 'Both players'],
+      ]),
+      group('hour-mark', 'Win mark', 'crown', [
+        ['square', 'Square'],
+        ['crown', 'Crown'],
+        ['gold', 'Gold crown'],
+        ['square-crown', 'Square with crown'],
+      ]),
+      group('empty-hours', 'Empty hours', 'dot', [
+        ['dot', 'Dot'],
+        ['dash', 'Dash'],
+        ['blank', 'Blank'],
+      ]),
+    ],
+  },
+  {
+    title: 'Hourly breakdown',
+    groups: [
+      group('breakdown-heading', 'Heading', 'scoreline', [
+        ['scoreline', 'Scoreline'],
+        ['pills', 'Two pills'],
+      ]),
+    ],
+  },
+  {
+    title: '2× Shoe',
+    groups: [
+      group('shoe-style', 'Active style', 'stroke', [
+        ['stroke', 'Fire stroke'],
+        ['flames', 'Flame edge'],
+        ['moving', 'Moving border'],
+        ['tint', 'Tinted fill'],
+      ]),
+      group('shoe-sheet', 'Activation sheet', 'ignite', [
+        ['ignite', 'Hold to ignite'],
+        ['hold', 'Hold to activate'],
+        ['count', 'Shoe count'],
+      ]),
+      group('takeover', 'Takeover', 'rising', [
+        ['rising', 'Rising flames'],
+        ['embers', 'Embers'],
+        ['edges', 'Edge flames'],
+      ]),
+      group('flame-colour', 'Flame colour', 'orange', [
+        ['orange', 'Orange'],
+        ['blue', 'Blue'],
+      ]),
+    ],
+  },
+  {
+    title: 'Opponent’s Shoe',
+    groups: [
+      group('opp-hero', 'In the hero', 'ring', [
+        ['ring', 'Avatar flame ring'],
+        ['bars', 'Bar flames'],
+        ['tag', '2× tag on score'],
+      ]),
     ],
   },
   {
     title: 'States',
     groups: [
-      {
-        id: 'my-shoe',
-        label: 'My 2× Shoe',
-        hint: 'Where your Shoe 1 is.',
-        recommended: 'ready',
-        options: [
-          { id: 'ready', label: 'Ready' },
-          { id: 'live', label: 'Live' },
-          { id: 'used', label: 'Used' },
-        ],
-      },
-      {
-        id: 'opp-shoe',
-        label: 'Opponent’s 2× Shoe',
-        hint: 'What Saksham’s Shoe has done today.',
-        recommended: 'unused',
-        options: [
-          { id: 'unused', label: 'Not used' },
-          { id: 'live', label: 'Live now' },
-          { id: 'ended', label: 'Just ended' },
-        ],
-      },
+      group('my-shoe', 'My 2× Shoe', 'ready', [
+        ['ready', 'Ready'],
+        ['live', 'Live'],
+        ['used', 'Used'],
+      ]),
+      group('opp-shoe', 'Opponent’s 2× Shoe', 'unused', [
+        ['unused', 'Not used'],
+        ['live', 'Live now'],
+        ['ended', 'Just ended'],
+      ]),
     ],
   },
 ];
 
-/** The colour pair is a group like any other; the panel adds swatches. */
-export const colours: OptionGroup = {
-  id: 'colours',
-  label: 'Colour pair',
-  hint: 'Your colour and your opponent’s.',
-  recommended: 'violet-tangerine',
-  options: pairs.map(({ id, name }) => ({ id, label: name })),
-};
-
-const groups = [colours, ...sections.flatMap((section) => section.groups)];
+const groups = sections.flatMap((section) => section.groups);
 
 export type BoosterLine = 'tap' | 'hero' | 'summary';
 

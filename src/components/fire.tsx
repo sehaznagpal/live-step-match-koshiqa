@@ -1,5 +1,7 @@
 // Fire paint for v3's flames. Off by default, so v2 keeps its own colours.
-import { createContext } from 'react';
+import { createContext, useId } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { liveFire } from '../motion';
 
 export const FireContext = createContext(false);
 
@@ -23,3 +25,35 @@ export const shoeFlame = {
 
 /** Where the flame meets the shoe: drawn in yellow to keep the two apart. */
 export const shoeFlameBase = 'M100.814 92.771C100.713 92.7809 100.615 92.7837 100.512 92.7837C100.418 92.5877 100.032 92.2063 99.8496 92.0194C98.5411 90.6841 96.801 89.2014 95.0342 88.5309C94.1825 88.208 93.3696 88.4879 92.604 88.851C92.5321 88.2644 92.5102 87.5009 92.4552 86.8875C92.3523 85.8271 92.2211 84.7696 92.0632 83.7163C91.1142 77.3526 88.8807 71.9937 82.2245 70.1459C78.3475 69.0699 74.7229 68.9688 70.767 69.5957C70.8093 68.1896 70.9813 66.1583 70.2688 64.9591C69.2156 63.1874 66.7638 62.5711 64.9266 62.092';
+
+// Same soft flame shape as the Figma "Flame glow".
+const BIG =
+  'M75 0C82.5 32.5 110 50 127.5 82.5C145 115 147.5 152.5 130 175C115 192.5 97.5 200 75 200C52.5 200 35 192.5 20 175C2.5 152.5 5 117.5 22.5 90C32.5 75 45 67.5 50 47.5C60 62.5 62.5 72.5 65 82.5C72.5 55 77.5 30 75 0Z';
+
+/** The large two-layer flame behind a live Shoe, stretched to its box by `className`. */
+export function BigFlame({ className }: { className: string }) {
+  const reduced = useReducedMotion();
+  const gradient = useId();
+  const layer = (key: 'outer' | 'inner') => {
+    const { times, duration, ...keyframes } = liveFire[key];
+    return {
+      animate: reduced ? undefined : keyframes,
+      transition: { duration, times, ease: liveFire.ease, repeat: Infinity },
+      style: { originX: 0.5, originY: 1 },
+    };
+  };
+  return (
+    <svg className={`big-flame ${className}`} viewBox="0 0 150 200" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--fire-core)' }} />
+          <stop offset="0.45" style={{ stopColor: 'var(--fire-mid)' }} />
+        </linearGradient>
+      </defs>
+      <motion.path d={BIG} fill="var(--fire-tip)" {...layer('outer')} />
+      <g transform="translate(18 36) scale(0.76 0.82)">
+        <motion.path d={BIG} fill={`url(#${gradient})`} {...layer('inner')} />
+      </g>
+    </svg>
+  );
+}

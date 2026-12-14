@@ -1,11 +1,12 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
-import { createContext, useContext, useRef, useState, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { takeover } from '../motion';
+import { BigFlame } from './fire';
 
 export type ShoeVariants = {
   style: 'stroke' | 'flames' | 'moving' | 'tint';
-  sheet: 'hold' | 'dark' | 'count';
+  sheet: 'ignite' | 'hold' | 'count';
   takeover: 'rising' | 'embers' | 'edges';
 };
 
@@ -23,50 +24,64 @@ export function Flame({ colour }: { colour: 'mid' | 'tip' }) {
   );
 }
 
-const shade = (i: number) => (i % 2 ? 'mid' : 'tip');
-/** Staggers a row of flames, so they do not flicker together. */
-const lag = (i: number) => ({ animationDelay: `${-((i * 0.37) % 1.4)}s` });
-
-/** Marks an active Shoe's box. `round` is the nav button. */
+/** Marks an active Shoe's box. `round` is the nav button, which has its flame already. */
 export function ShoeEdge({ round = false }: { round?: boolean }) {
   const variants = useContext(ShoeVariantContext);
   if (!variants) return null;
-  const places = round ? [-48, -24, 0, 24] : [0, 1, 2, 3, 4, 5, 6];
   return (
     <span className={`shoe-edge edge-${variants.style}${round ? ' is-round' : ''}`} aria-hidden>
-      {variants.style === 'flames' &&
-        places.map((place, i) => (
-          <span key={place} className="edge-flame" style={round ? { transform: `rotate(${place}deg) translateY(-43px)` } : undefined}>
-            <span className="flicker" style={lag(i)}>
-              <Flame colour={shade(i)} />
-            </span>
-          </span>
-        ))}
+      {variants.style === 'flames' && !round && <BigFlame className="edge-flame" />}
     </span>
   );
 }
 
 const HOLD = 1000;
 
-/** Fills while held. Letting go early resets it; letting go once full activates. */
-export function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
+/**
+ * Fills while held. Letting go early resets it. Letting go once full activates,
+ * or with `ignite` the fill is fire and it activates as soon as it is full.
+ */
+export function HoldButton({
+  label,
+  onDone,
+  ignite = false,
+  onHold,
+}: {
+  label: string;
+  onDone: () => void;
+  ignite?: boolean;
+  onHold?: (holding: boolean) => void;
+}) {
   const [holding, setHolding] = useState(false);
   const since = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const fired = useRef(false);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const start = () => {
+    if (fired.current) return;
     since.current = performance.now();
     setHolding(true);
+    onHold?.(true);
+    if (!ignite) return;
+    timer.current = setTimeout(() => {
+      fired.current = true;
+      onDone();
+    }, HOLD);
   };
   const stop = (release: boolean) => {
-    const done = since.current !== null && performance.now() - since.current >= HOLD;
+    clearTimeout(timer.current);
+    if (fired.current || since.current === null) return;
+    const done = performance.now() - since.current >= HOLD;
     since.current = null;
     setHolding(false);
-    if (release && done) onDone();
+    onHold?.(false);
+    if (release && done && !ignite) onDone();
   };
   const isKey = (key: string) => key === ' ' || key === 'Enter';
   return (
     <button
       type="button"
-      className={`button button-primary hold-button${holding ? ' is-holding' : ''}`}
+      className={`button button-primary hold-button${ignite ? ' is-ignite' : ''}${holding ? ' is-holding' : ''}`}
       onPointerDown={start}
       onPointerUp={() => stop(true)}
       onPointerLeave={() => stop(false)}
@@ -100,13 +115,7 @@ function RisingFlames() {
       animate={{ y: ['100%', '0%', '0%', '-8%'], opacity: [0, 1, 1, 0] }}
       transition={{ duration: TOTAL, times, ease: 'easeOut' }}
     >
-      {Array.from({ length: 11 }, (_, i) => (
-        <span key={i} className="burst-flame" style={{ left: i * 39 - 24, height: 120 + scatter(i, 0.618) * 130 }}>
-          <span className="flicker" style={lag(i)}>
-            <Flame colour={shade(i)} />
-          </span>
-        </span>
-      ))}
+      <BigFlame className="burst-flame" />
     </motion.div>
   );
 }
@@ -138,19 +147,8 @@ function Embers() {
   );
 }
 
+/** One large flame in from each edge. */
 function EdgeFrame() {
-  const row = (side: 'top' | 'bottom' | 'left' | 'right', count: number) =>
-    Array.from({ length: count }, (_, i) => (
-      <span
-        key={`${side}-${i}`}
-        className={`frame-flame frame-${side}`}
-        style={{ [side === 'top' || side === 'bottom' ? 'left' : 'top']: `${(i / count) * 100}%` }}
-      >
-        <span className="flicker" style={lag(i)}>
-          <Flame colour={shade(i)} />
-        </span>
-      </span>
-    ));
   return (
     <motion.div
       className="burst-frame"
@@ -158,10 +156,11 @@ function EdgeFrame() {
       animate={{ opacity: [0, 1, 1, 0] }}
       transition={{ duration: TOTAL, times }}
     >
-      {row('top', 12)}
-      {row('bottom', 12)}
-      {row('left', 24)}
-      {row('right', 24)}
+      {['top', 'bottom', 'left', 'right'].map((side) => (
+        <span key={side} className={`frame-flame frame-${side}`}>
+          <BigFlame className="frame-fire" />
+        </span>
+      ))}
     </motion.div>
   );
 }

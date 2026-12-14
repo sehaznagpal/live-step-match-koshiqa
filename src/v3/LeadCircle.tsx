@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'framer-motion';
 import { countUp, leadCircle, v3 } from '../motion';
 import { CountUp } from '../components/animated';
 import { Glyph, sideClass, type Side } from '../components/atoms';
 
-export type MiddleCircle = 'number' | 'gift' | 'peek' | 'pulse';
+export type MiddleCircle = 'badge' | 'peek' | 'split' | 'pulse';
 
 function Gap({ gap }: { gap: number }) {
   return <CountUp value={gap} fromZero delay={v3.vs.delay} format={(n) => `+${n}`} />;
 }
 
 /** The number counts to a new score, then the circle gives a small pop. */
-function LeadNumber({ gap }: { gap: number }) {
+function Face({ gap }: { gap: number }) {
   const reduced = useReducedMotion();
   const [scope, animate] = useAnimate<HTMLSpanElement>();
   const last = useRef(gap);
@@ -23,53 +23,70 @@ function LeadNumber({ gap }: { gap: number }) {
   }, [gap]);
   return (
     <span className="v3-lead-face" ref={scope}>
-      <Gap gap={gap} />
+      {gap === 0 ? 'Tied' : <Gap gap={gap} />}
     </span>
   );
 }
 
-/** A gift that bounces and tilts now and then. */
-function GiftLoop() {
+/** A small gift on the circle's corner that pops now and then. */
+function GiftBadge() {
   const reduced = useReducedMotion();
-  const { scale, rotate, ...timing } = leadCircle.gift;
+  const { scale, ...timing } = leadCircle.badge;
   return (
     <motion.span
-      className="v3-lead-face"
-      animate={reduced ? undefined : { scale, rotate }}
+      className="v3-lead-badge"
+      aria-hidden
+      animate={reduced ? undefined : { scale }}
       transition={{ ...timing, repeat: Infinity }}
     >
-      <span className="v3-lead-gift">
-        <Glyph icon="Gift" />
-      </span>
+      <Glyph icon="Gift" />
     </motion.span>
   );
 }
 
-/** The number, with a small gift that rises out of the top and tucks back in. */
-function GiftPeek({ gap }: { gap: number }) {
-  const reduced = useReducedMotion();
-  const { y, opacity, ...timing } = leadCircle.peek;
+function NumberBadge({ gap }: { gap: number }) {
   return (
     <>
-      {!reduced && (
-        <motion.span
-          className="v3-lead-peek"
-          aria-hidden
-          initial={{ opacity: 0 }}
-          animate={{ y, opacity }}
-          transition={{ ...timing, repeat: Infinity }}
-        >
-          <Glyph icon="Gift" />
-        </motion.span>
-      )}
-      <span className="v3-lead-face">
-        <Gap gap={gap} />
+      <Face gap={gap} />
+      <GiftBadge />
+    </>
+  );
+}
+
+/** The number, with a gift peeking over the top that rises out now and then. */
+function GiftPeek({ gap }: { gap: number }) {
+  const reduced = useReducedMotion();
+  const { rest, y, ...timing } = leadCircle.peek;
+  return (
+    <>
+      <motion.span
+        className="v3-lead-peek"
+        aria-hidden
+        initial={{ y: rest }}
+        animate={{ y: reduced ? rest : y }}
+        transition={reduced ? undefined : { ...timing, repeat: Infinity }}
+      >
+        <Glyph icon="Gift" />
+      </motion.span>
+      <Face gap={gap} />
+    </>
+  );
+}
+
+/** One pill: the number, a thin divider, the gift. */
+function SplitChip({ gap }: { gap: number }) {
+  return (
+    <>
+      <Face gap={gap} />
+      <span className="v3-lead-divider" aria-hidden />
+      <span className="v3-lead-split-gift">
+        <Glyph icon="Gift" />
       </span>
     </>
   );
 }
 
-/** The number, with a soft ring that pulses outward. */
+/** The number with a soft ring that pulses outward, and the gift badge. */
 function LeadPulse({ gap }: { gap: number }) {
   const reduced = useReducedMotion();
   const { scale, opacity, ...timing } = leadCircle.pulse;
@@ -84,14 +101,18 @@ function LeadPulse({ gap }: { gap: number }) {
           transition={{ ...timing, repeat: Infinity }}
         />
       )}
-      <span className="v3-lead-face">
-        <Gap gap={gap} />
-      </span>
+      <Face gap={gap} />
+      <GiftBadge />
     </>
   );
 }
 
-const variants = { number: LeadNumber, gift: GiftLoop, peek: GiftPeek, pulse: LeadPulse };
+const variants: Record<MiddleCircle, (props: { gap: number }) => ReactNode> = {
+  badge: NumberBadge,
+  peek: GiftPeek,
+  split: SplitChip,
+  pulse: LeadPulse,
+};
 
 /**
  * The gap between the two players, in the leader's colour. With `onPrize` it is a
@@ -123,8 +144,8 @@ export function LeadCircle({
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
-  const face = tied ? <span className="v3-lead-face">Tied</span> : <Variant gap={gap} />;
-  const className = `v3-lead-circle ${tied ? 'is-tied' : sideClass(leader)}`;
+  const face = <Variant gap={gap} />;
+  const className = `v3-lead-circle is-${variant} ${tied ? 'is-tied' : sideClass(leader)}`;
 
   return (
     <span className="v3-lead-anchor" ref={root}>

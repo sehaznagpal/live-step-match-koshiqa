@@ -29,13 +29,18 @@ export const flame = {
   spark: { duration: 1.25, delay: 0.4 },
 };
 
-/** An unused Shoe's flame: hidden, then a short flicker every few seconds. */
-export const flameTease = {
+/** An unused Shoe's flame: dim and breathing, growing toward full every few seconds. */
+export const flameReady = {
   every: { min: 5, max: 10 },
-  duration: 0.8,
-  scale: [0.3, 1.1, 0.92, 1, 0.7],
-  opacity: [0, 1, 1, 1, 0],
-  times: [0, 0.25, 0.45, 0.7, 1],
+  dim: { scale: 0.58, opacity: 0.55 },
+  grown: { scale: 0.96, opacity: 1 },
+  /** Time to grow, then time before it settles back. */
+  grow: 0.45,
+  stay: 0.9,
+  breathe: { scale: [1, 1.09, 1], duration: 2.6 },
+  /** Holding the ignite button. */
+  ignite: 1,
+  flare: { scale: [1, 1.4, 1.1], duration: 0.45 },
 };
 
 /** Fire behind the Shoe button while a Shoe is live. */
@@ -175,11 +180,12 @@ export const v3 = {
 /** The middle circle's options. Each loop repeats no faster than every 5 s. */
 export const leadCircle = {
   pop: { scale: [1, 1.14, 1], duration: 0.35 },
-  gift: { scale: [1, 1.14, 0.96, 1.04, 1], rotate: [0, -10, 7, -3, 0], duration: 0.7, delay: 2.5, repeatDelay: 7.3 },
-  /** Up, hold for about a second, back in. */
+  /** The gift badge on the circle's corner. */
+  badge: { scale: [1, 1.35, 0.95, 1], duration: 0.6, delay: 2.5, repeatDelay: 7.4 },
+  /** From half out of the top: up, hold for about a second, back. */
   peek: {
-    y: [0, -30, -30, 0],
-    opacity: [0, 1, 1, 0],
+    rest: -22,
+    y: [-22, -40, -40, -22],
     times: [0, 0.2, 0.8, 1],
     duration: 1.7,
     delay: 2.5,
