@@ -599,14 +599,15 @@
   display: flex;
 }
 
-/* A matchbox striker: three grids of grit that never quite line up. */
+/*
+ * A matchbox striker: 3px dots, 7px apart in rows 6px apart, every other row
+ * half a step along. Two layers of one tile, the second shifted to fill the gaps.
+ */
 .v3 .swipe-track.is-striker {
-  background-image:
-    radial-gradient(circle at 30% 40%, #4a4a4f 0.8px, transparent 1.3px),
-    radial-gradient(circle at 70% 65%, #3c3c41 1px, transparent 1.6px),
-    radial-gradient(circle at 45% 75%, #515156 0.6px, transparent 1.1px);
-  background-size:
-    5px 6px,
-    7px 5px,
-    11px 9px;
+  --dot: radial-gradient(circle, #332a2a 1.5px, transparent 1.9px);
+  background-image: var(--dot), var(--dot);
+  background-size: 7px 12px;
+  background-position:
+    0 -2px,
+    3.5px 4px;
 }
