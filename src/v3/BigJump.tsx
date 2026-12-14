@@ -10,7 +10,7 @@ export type BigJumpStyle = 'fly' | 'overlay' | 'off';
 export type Jump = { points: number; n: number };
 
 /** The overlay is kept for jumps this big; smaller ones only fly. */
-export const celebrateFrom = 200;
+export const celebrateFrom = 50;
 
 /** The small numbers each jump is shown as. */
 const parts: Record<number, number[]> = { 240: [50, 100, 40, 50], 120: [50, 40, 30] };
