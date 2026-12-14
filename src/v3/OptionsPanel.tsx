@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { allowed, colours, recommended, sections, settle, type OptionGroup, type Selection } from './options';
+import { allowed, colours, sections, settle, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick }: { group: OptionGroup; value: string; onPick: (id: string) => void }) {
   return (
@@ -24,7 +24,10 @@ export function OptionsPanel({
   selection,
   onChange,
   onJump,
+  onResetDemo,
 }: {
+  /** Clears what has happened in the demo, leaving the variants as they are. */
+  onResetDemo: () => void;
   onJump: (side: 'You' | 'Opponent') => void;
   selection: Selection;
   onChange: (next: Selection) => void;
@@ -84,8 +87,11 @@ export function OptionsPanel({
           ))}
         </div>
         <div className="options-foot">
-          <Pressable className="control" onClick={() => onChange(recommended())}>
+          <Pressable className="control" onClick={() => onChange(variantDefaults(selection))}>
             Reset to defaults
+          </Pressable>
+          <Pressable className="control control-reset" onClick={onResetDemo}>
+            Reset demo
           </Pressable>
         </div>
       </aside>

@@ -8,8 +8,9 @@ import type { PointerAt } from './LeadCircle';
 import type { BigJumpStyle } from './BigJump';
 import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
-import { colours, fromUrl, toUrl } from './options';
+import { colours, fromUrl, startingStates, toUrl } from './options';
 import { OptionsPanel } from './OptionsPanel';
+import { forgetTip } from './Torty';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 
 const themeTiming = {
@@ -30,9 +31,10 @@ function usePhoneScale() {
   return scale;
 }
 
-/** v3 has no arena tones; the panel holds colours, variants and states. */
+/** v3 has no arena tones; the panel holds colours, variants, states and the resets. */
 export function AppV3() {
   const [selection, setSelection] = useState(fromUrl);
+  const [run, setRun] = useState(0);
   const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
   const scale = usePhoneScale();
   useEffect(() => toUrl(selection), [selection]);
@@ -58,6 +60,7 @@ export function AppV3() {
               style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}
             >
               <LiveScreenV3
+                key={run}
                 whose={selection['hour-whose'] as ChartStyle['whose']}
                 mark={selection['hour-mark'] as ChartStyle['mark']}
                 highlight={selection['live-hero'] as LiveHighlight}
@@ -75,6 +78,12 @@ export function AppV3() {
           <OptionsPanel
             selection={selection}
             onChange={setSelection}
+            onResetDemo={() => {
+              forgetTip();
+              setJump(null);
+              setSelection(startingStates);
+              setRun(run + 1);
+            }}
             onJump={(side) => setJump((last) => ({ side, n: (last?.n ?? 0) + 1 }))}
           />
         </main>

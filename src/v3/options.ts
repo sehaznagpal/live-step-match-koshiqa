@@ -128,7 +128,19 @@ const groups = sections.flatMap((section) => section.groups);
 
 export type Selection = Record<string, string>;
 
-export const recommended = (): Selection => Object.fromEntries(groups.map((g) => [g.id, g.recommended]));
+const defaultsOf = (list: OptionGroup[]): Selection => Object.fromEntries(list.map((g) => [g.id, g.recommended]));
+
+/** The States section describes the demo, not a variant. */
+const states = sections.find((section) => section.title === 'States')!.groups;
+
+/** Every variant back to its default, with the States as they are. */
+export const variantDefaults = (selection: Selection): Selection => ({
+  ...selection,
+  ...defaultsOf(groups.filter((g) => !states.includes(g))),
+});
+
+/** The States back to the start, with the variants as they are. */
+export const startingStates = (selection: Selection): Selection => ({ ...selection, ...defaultsOf(states) });
 
 /** Gold would not tell two players apart, so it goes when both are marked. */
 export const allowed = (selection: Selection, group: string, option: string) =>

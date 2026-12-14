@@ -42,12 +42,10 @@ const STRIKE = 450;
 const SPARK_EVERY = 9;
 /** A tick under the finger for each 15% of the strike, and a thump as it lights, in ms. */
 const TICK = { every: 0.15, pulse: 8, ignite: 30 };
-/** The striker's fire is let through to the black, so it is easy on the eyes. */
-const FIRE_OPACITY = 0.75;
 /** How far the label takes to fade out ahead of the fire, in px. */
 const LABEL_FADE = 28;
 /** How far the fire runs in front of the match, as a share of the track, to show past the thumb. */
-const FIRE_LEAD = 0.22;
+const FIRE_LEAD = 0.09;
 
 /** The head's centre in the match's 48px box. */
 export const MATCH_HEAD = { x: 12, y: 25 };
@@ -194,7 +192,7 @@ export function SwipeButton({
     // The match's fire runs ahead, easing out from under the thumb as the swipe starts.
     return match ? Math.min(width, edge + Math.min(v * 4, width * FIRE_LEAD)) : edge;
   });
-  const glow = useTransform(x, (v) => (v > 0 ? FIRE_OPACITY : 0));
+  const glow = useTransform(x, (v) => (v > 0 ? 1 : 0));
   // The label gives way just ahead of the fire, so neither it nor the match ever sits over the words.
   const wipe = useTransform(filled, (edge) =>
     edge > 0 ? `linear-gradient(90deg, transparent ${edge}px, #000 ${edge + LABEL_FADE}px)` : 'none',
