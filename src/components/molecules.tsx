@@ -137,7 +137,7 @@ export function SwipeHint({
   onClick?: () => void;
 }) {
   return (
-    <Pressable className="swipe-hint" onClick={onClick}>
+    <Pressable className="swipe-hint" aria-label={label || 'Scroll to stats'} onClick={onClick}>
       <span className="handle" />
       {label}
     </Pressable>

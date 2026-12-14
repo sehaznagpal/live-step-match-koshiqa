@@ -85,10 +85,33 @@ function Zigzag() {
 /** Steady "random" numbers from 0 to 1, the same on every run. */
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
 
+/** Where each flicker's keyframes fall in its loop: a quick stretch, then a slower catch-up, twice. */
+const FLICKER = [0, 0.14, 0.48, 0.66, 1];
+
 /**
- * The speed lines, unsettled: each climbs straight up at its own pace, bouncing a
- * little as it goes, and stretches and squeezes. Dash and gap always add up to
- * the same length, so every loop joins up.
+ * One line's loop: how far its tail has climbed and how long it is, at each
+ * keyframe. A stretch throws the head ahead; a squeeze lets the tail catch up.
+ * Both ends only ever move up, and over one loop both climb exactly `period`, so
+ * it joins up.
+ */
+function flicker(i: number, period: number) {
+  const between = (seed: number, low: number, high: number) => period * (low + scatter(i, seed) * (high - low));
+  const long = [between(0.618, 0.36, 0.46), between(0.271, 0.32, 0.46)];
+  const short = [between(0.414, 0.08, 0.16), between(0.733, 0.08, 0.16)];
+  const grow = [long[0] - short[1], long[1] - short[0]];
+  // What is left of the climb once the stretches have had theirs.
+  const rest = period - grow[0] - grow[1];
+  const lean = 0.3 + scatter(i, 0.577) * 0.4;
+  const length = [short[1], long[0], short[0], long[1], short[1]];
+  // How far the head climbs in each of the four steps.
+  const head = [grow[0] + rest * 0.1, rest * 0.8 * lean, grow[1] + rest * 0.1, rest * 0.8 * (1 - lean)];
+  const tail = head.reduce((up, step, n) => [...up, up[n] + step - (length[n + 1] - length[n])], [0]);
+  return { tail, length };
+}
+
+/**
+ * The speed lines as tongues of flame: each climbs straight up, licking ahead in
+ * quick, uneven stretches.
  */
 function JitterLines() {
   const still = useReducedMotion();
@@ -96,23 +119,19 @@ function JitterLines() {
     <g className="rise-speed">
       {LINES.map(([x, dash, gap, seconds], i) => {
         const period = dash + gap;
-        const pace = seconds * (0.45 + scatter(i, 0.618) * 0.9);
-        const stretch = [1, 1.9, 0.45, 1.5, 0.7, 1].map((k, n) => {
-          const length = Math.min(period - 6, dash * (n % 5 ? k * (0.7 + scatter(i + n, 0.414) * 0.6) : 1));
-          return `${length.toFixed(1)} ${(period - length).toFixed(1)}`;
-        });
+        const { tail, length } = flicker(i, period);
+        const timing = {
+          keyTimes: FLICKER.join(';'),
+          dur: `${(seconds * (0.35 + scatter(i, 0.867) * 0.3)).toFixed(2)}s`,
+          begin: `-${scatter(i, 0.618).toFixed(2)}s`,
+          repeatCount: 'indefinite',
+        };
         return (
           <path key={x} d={`M${x} 320V-20`} strokeDasharray={`${dash} ${gap}`}>
             {!still && (
               <>
-                <animate
-                  attributeName="stroke-dashoffset"
-                  values={[0, 0.46, 0.4, 0.92, 1].map((k) => -k * period).join(';')}
-                  keyTimes={`0;${(0.15 + scatter(i, 0.733) * 0.2).toFixed(2)};0.55;${(0.68 + scatter(i, 0.271) * 0.2).toFixed(2)};1`}
-                  dur={`${pace.toFixed(2)}s`}
-                  repeatCount="indefinite"
-                />
-                <animate attributeName="stroke-dasharray" values={stretch.join(';')} dur={`${(1.1 + scatter(i, 0.577) * 1.4).toFixed(2)}s`} repeatCount="indefinite" />
+                <animate attributeName="stroke-dashoffset" values={tail.map((up) => (-up).toFixed(2)).join(';')} {...timing} />
+                <animate attributeName="stroke-dasharray" values={length.map((l) => `${l.toFixed(2)} ${(period - l).toFixed(2)}`).join(';')} {...timing} />
               </>
             )}
           </path>

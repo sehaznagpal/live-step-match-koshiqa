@@ -40,6 +40,10 @@ const HOLD = 1000;
 const STRIKE = 450;
 /** Pixels of swipe between one spark and the next. */
 const SPARK_EVERY = 9;
+/** A tick under the finger for each 15% of the strike, and a thump as it lights, in ms. */
+const TICK = { every: 0.15, pulse: 8, ignite: 30 };
+/** Silent where there is no vibration motor or API. */
+const buzz = (ms: number) => navigator.vibrate?.(ms);
 
 /** The head's centre in the match's 48px box. */
 export const MATCH_HEAD = { x: 12, y: 25 };
@@ -152,6 +156,7 @@ export function SwipeButton({
   // Sparks left behind the head, and where the last one was struck.
   const [sparks, setSparks] = useState<{ id: number; x: number }[]>([]);
   const struck = useRef({ at: 0, id: 0 });
+  const ticks = useRef(0);
   const burning = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(burning.current), []);
   const strike = (to: number) => {
@@ -180,6 +185,7 @@ export function SwipeButton({
     x.jump(room());
     if (!match) return onDone();
     setLit(true);
+    buzz(TICK.ignite);
     burning.current = setTimeout(onDone, STRIKE);
   };
   const release = () => {
@@ -190,7 +196,7 @@ export function SwipeButton({
   return (
     <div
       ref={track}
-      className={`swipe-track${disabled ? ' is-disabled' : ''}`}
+      className={`swipe-track${match ? ' is-striker' : ''}${disabled ? ' is-disabled' : ''}`}
       // Captured, so the sheet's own drag never sees it.
       onPointerDownCapture={(event) => {
         event.stopPropagation();
@@ -209,6 +215,9 @@ export function SwipeButton({
         else {
           x.set(next);
           strike(next);
+          const tick = Math.floor(next / max / TICK.every);
+          if (match && tick > ticks.current) buzz(TICK.pulse);
+          ticks.current = tick;
         }
       }}
       onPointerUp={release}

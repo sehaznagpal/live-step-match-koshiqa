@@ -268,12 +268,16 @@
 .v3-content {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 17px;
   width: 393px;
   padding: 8px 16px 16px;
 }
 
 .v3-summary {
+  /* Numbers, labels, padding and width, all together. */
+  zoom: 0.9;
+  align-self: center;
+  margin: 0 auto;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -926,4 +930,11 @@
 .v3 .day-chart .chart-left {
   color: #aeaeb2;
   font-size: 10px;
+}
+
+/* The bare handle keeps a finger-sized target without taking more room. */
+.v3 .swipe-hint {
+  align-self: center;
+  margin: -8px 0;
+  padding: 8px 24px;
 }
