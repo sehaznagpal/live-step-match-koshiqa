@@ -42,8 +42,8 @@ const STRIKE = 450;
 const SPARK_EVERY = 9;
 /** A tick under the finger for each 15% of the strike, and a thump as it lights, in ms. */
 const TICK = { every: 0.15, pulse: 8, ignite: 30 };
-/** Silent where there is no vibration motor or API. */
-const buzz = (ms: number) => navigator.vibrate?.(ms);
+/** How far the fire runs in front of the match, as a share of the track, to show past the thumb. */
+const FIRE_LEAD = 0.22;
 
 /** The head's centre in the match's 48px box. */
 export const MATCH_HEAD = { x: 12, y: 25 };
@@ -153,23 +153,44 @@ export function SwipeButton({
 }) {
   const [lit, setLit] = useState(false);
   const reduced = useReducedMotion();
-  // Sparks left behind the head, and where the last one was struck.
+  // Sparks thrown off the head, and where the last spray was struck.
   const [sparks, setSparks] = useState<{ id: number; x: number }[]>([]);
   const struck = useRef({ at: 0, id: 0 });
   const ticks = useRef(0);
   const burning = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(burning.current), []);
   const strike = (to: number) => {
-    if (!match || reduced || Math.abs(to - struck.current.at) < SPARK_EVERY) return;
-    struck.current = { at: to, id: struck.current.id + 1 };
-    judder.jump(struck.current.id % 2 ? 2 : -2);
+    const moved = Math.abs(to - struck.current.at);
+    if (!match || reduced || moved < SPARK_EVERY) return;
+    // Two sparks a strike, and up to three more the further the head got since the last.
+    const count = 2 + Math.min(3, Math.floor(moved / SPARK_EVERY) - 1);
+    const from = struck.current.id;
+    struck.current = { at: to, id: from + count };
+    judder.jump(from % 2 ? 2 : -2);
     judder.set(0);
-    const spark = { id: struck.current.id, x: to + INSET + MATCH_HEAD.x };
-    setSparks((now) => [...now.slice(-10), spark]);
+    const spray = Array.from({ length: count }, (_, i) => ({ id: from + i + 1, x: to + INSET + MATCH_HEAD.x }));
+    setSparks((now) => [...now, ...spray].slice(-24));
+  };
+  // iOS has no vibrate, but toggling a native switch ticks. Where it does not, nothing happens.
+  const toggle = useRef<HTMLLabelElement>(null);
+  const buzz = (ms: number) => {
+    navigator.vibrate?.(ms);
+    try {
+      toggle.current?.click();
+    } catch {
+      // Haptics are a bonus: fail silently.
+    }
   };
   const track = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
-  const filled = useTransform(x, (v) => (v > 0 ? v + KNOB + INSET * 2 : 0));
+  const filled = useTransform(x, (v) => {
+    if (v <= 0) return 0;
+    const edge = v + KNOB + INSET * 2;
+    const width = track.current?.clientWidth ?? 0;
+    // The match's fire runs ahead, easing out from under the thumb as the swipe starts.
+    return match ? Math.min(width, edge + Math.min(v * 4, width * FIRE_LEAD)) : edge;
+  });
+  const glow = useTransform(x, (v) => (v > 0 ? 1 : 0));
   // The match pivots on its head: faster swipes lift the handle, and it wobbles back to level.
   const speed = useVelocity(x);
   const lean = useSpring(useTransform(speed, [-500, 0, 500], [9, 0, -14]), { stiffness: 320, damping: 13 });
@@ -223,19 +244,27 @@ export function SwipeButton({
       onPointerUp={release}
       onPointerCancel={release}
     >
-      <motion.span className="swipe-fill" style={{ width: filled }} />
+      <motion.span className="swipe-fill" style={match ? { width: filled, opacity: glow } : { width: filled }} />
       <span className="swipe-label">{label}</span>
       {sparks.map((spark) => (
         <motion.i
           key={spark.id}
           className="swipe-spark"
           style={{ left: spark.x }}
-          initial={{ x: 0, y: 0, opacity: 1 }}
-          animate={{ x: -14 - (spark.id % 3) * 7, y: ((spark.id * 7) % 5) * 9 - 16, opacity: 0 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
+          // Up and forward, clear of the thumb, each on its own line.
+          initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+          animate={{ x: 10 + ((spark.id * 13) % 37), y: -22 - ((spark.id * 29) % 31), opacity: 0, scale: 0.5 }}
+          transition={{ duration: 0.55, ease: 'easeOut' }}
           onAnimationComplete={() => setSparks((now) => now.filter((other) => other.id !== spark.id))}
         />
       ))}
+      {match && (
+        // Its own click must not reach the sheet.
+        <span className="visually-hidden" aria-hidden onClick={(event) => event.stopPropagation()}>
+          <input id="match-haptic" type="checkbox" tabIndex={-1} {...{ switch: '' }} />
+          <label ref={toggle} htmlFor="match-haptic" />
+        </span>
+      )}
       <motion.button
         type="button"
         className={`swipe-knob${match ? ' is-match' : ''}`}

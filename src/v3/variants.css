@@ -578,12 +578,20 @@
 
 .v3 .swipe-spark {
   position: absolute;
-  top: 26px;
-  width: 5px;
-  height: 5px;
+  z-index: 1;
+  top: -3px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--fire-core);
+  background: var(--fire-mid);
+  box-shadow: 0 0 6px var(--fire-core);
   pointer-events: none;
+}
+
+.v3 .swipe-spark:nth-of-type(odd) {
+  width: 4px;
+  height: 4px;
+  background: var(--fire-tip);
 }
 
 .v3 .takeover-match {
@@ -610,4 +618,36 @@
   background-position:
     0 -2px,
     3.5px 4px;
+}
+
+/* The striker lets its sparks and the fire's glow out past its edges. */
+.v3 .swipe-track.is-striker {
+  overflow: visible;
+}
+
+.v3 .swipe-track.is-striker .swipe-fill {
+  box-shadow: 3px 0 14px 1px var(--fire-mid);
+}
+
+/* A soft, bright leading edge. */
+.v3 .swipe-track.is-striker .swipe-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  max-width: 100%;
+  border-radius: 0 99px 99px 0;
+  background: linear-gradient(to right, transparent, var(--fire-core));
+}
+
+/* There for iOS to toggle, not to be seen. */
+.v3 .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
