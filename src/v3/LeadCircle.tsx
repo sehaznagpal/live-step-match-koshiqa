@@ -67,8 +67,8 @@ function PointerShape({ width, flip, tail }: { width: number; flip: boolean; tai
 }
 
 /** "+147 pts" in a pill whose tail points to the leader's bar. */
-function Pointer({ gap, leader }: { gap: number; leader: Side }) {
-  const width = 80;
+function Pointer({ gap, leader, split }: { gap: number; leader: Side; split: boolean }) {
+  const width = split ? 122 : 80;
   const you = leader === 'You';
   const tail = gap !== 0;
   return (
@@ -84,11 +84,12 @@ function Pointer({ gap, leader }: { gap: number; leader: Side }) {
           </>
         )}
       </span>
+      {split && <Compartment />}
     </span>
   );
 }
 
-/** The gift attached on top of the shape, behind a thin divider. */
+/** The gift attached on the right, behind a thin divider. */
 function Compartment() {
   return (
     <span className="v3-lead-compartment" aria-hidden>
@@ -97,7 +98,7 @@ function Compartment() {
   );
 }
 
-/** A gift on the shape's top edge that pops now and then. */
+/** A small gift on the top-right corner that pops now and then. */
 function GiftBadge() {
   const reduced = useReducedMotion();
   const { scale, ...timing } = leadCircle.badge;
@@ -156,7 +157,7 @@ export function LeadCircle({
   const label = tied ? 'Scores are tied' : `${leader === 'You' ? 'You lead' : 'Saksham leads'} by ${gap} points`;
   const body: ReactNode =
     shape === 'pointer' ? (
-      <Pointer gap={gap} leader={leader} />
+      <Pointer gap={gap} leader={leader} split={split} />
     ) : shape === 'coin' ? (
       <Coin gap={gap} />
     ) : (
@@ -174,7 +175,7 @@ export function LeadCircle({
         {body}
         {gift === 'badge' && <GiftBadge />}
       </span>
-      {split && <Compartment />}
+      {split && shape !== 'pointer' && <Compartment />}
     </button>
   );
 }
