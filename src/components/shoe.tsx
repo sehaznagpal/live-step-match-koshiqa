@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { flameReady, liveFire, sheet, toggle } from '../motion';
 import { opponent } from '../data';
 import { FadeUp, SyncContext } from './animated';
@@ -278,7 +278,7 @@ export function SheetHeader({ onClose, flame, sub, title = '2× Shoe', origin = 
       </span>
       <div className="sheet-title">
         <h2>{title}</h2>
-        <p>{sub ?? 'Doubles your steps for one 30-min slot.'}</p>
+        {sub !== null && <p>{sub ?? 'Doubles your steps for one 30-min slot.'}</p>}
       </div>
       <IconButton icon="Close" onClick={onClose} />
     </div>
@@ -430,7 +430,7 @@ export function ShoeSheet({
                 <>
                   Using <b>{second ? 2 : 1}</b> of your <b>2</b> Shoes
                 </>
-              ) : undefined
+              ) : variants ? null : undefined
             }
             flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : state === 'You · Pick slot' ? ignition : 'ready'} />
         )}
@@ -544,18 +544,21 @@ export function ShoeSheet({
       )}
       {state === 'You · Pick slot' && (
         <>
-          {stage && (
-            <Item order={4}>
-              <p className="stage-line" aria-live="polite">
-                {slot && (
-                  <motion.span key={slot} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-                    Your steps count double from <b>{from}</b> to <b>{to}</b>
-                  </motion.span>
-                )}
-              </p>
-            </Item>
-          )}
           <Item order={5}>
+            <AnimatePresence initial={false}>
+              {stage && slot && (
+                <motion.div
+                  className="stage-line"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  transition={{ duration: 0.25, ease: 'easeInOut' }}
+                >
+                  <p>
+                    Your steps count double from <b>{from}</b> to <b>{to}</b>
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
             {variants?.button === 'ignite' ? (
               <HoldButton
                 label="Hold to ignite"

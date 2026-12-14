@@ -106,6 +106,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       ]),
       group('flame-colour', 'Everywhere / Flame colour', 'orange', [
         ['orange', 'Orange'],
+        ['green', 'Green'],
         ['blue', 'Blue'],
       ]),
     ],
