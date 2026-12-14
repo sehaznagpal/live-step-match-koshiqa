@@ -7,6 +7,7 @@ import { FireContext, FireGradient } from './fire';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeFlame, type ShoeOwner, type Side } from './atoms';
 import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
+import { HoldButton, ShoeEdge, ShoeVariantContext } from './variants';
 
 export type ShoeButtonState = 'Ready' | 'Recommended' | 'Scheduled' | 'Live' | 'Used up';
 
@@ -25,8 +26,6 @@ const FIRE =
 /** Fire flickering behind the Shoe button. Only while a Shoe is live. */
 function LiveFire() {
   const reduced = useReducedMotion();
-  const fire = useContext(FireContext);
-  const gradient = useId();
   const layer = (key: 'outer' | 'inner') => {
     const { times, duration, ...keyframes } = liveFire[key];
     return {
@@ -45,14 +44,9 @@ function LiveFire() {
       transition={liveFire.fadeIn}
       aria-hidden
     >
-      {fire && (
-        <defs>
-          <FireGradient id={gradient} />
-        </defs>
-      )}
-      <motion.path d={FIRE} fill={fire ? `url(#${gradient})` : 'var(--accent-flame)'} fillOpacity={fire ? 1 : 0.55} {...layer('outer')} />
+      <motion.path d={FIRE} fill="var(--accent-flame)" fillOpacity={0.55} {...layer('outer')} />
       <g transform="translate(18 36) scale(0.76 0.82)">
-        <motion.path d={FIRE} fill={fire ? 'var(--fire-mid)' : '#ff7a2f'} fillOpacity={fire ? 1 : 0.9} {...layer('inner')} />
+        <motion.path d={FIRE} fill="#ff7a2f" fillOpacity={0.9} {...layer('inner')} />
       </g>
     </motion.svg>
   );
@@ -61,12 +55,20 @@ function LiveFire() {
 export function ShoeButton({
   state = 'Ready',
   onClick,
+  left,
 }: {
   layout?: 'Raised';
   state?: ShoeButtonState;
   onClick?: () => void;
+  /** Overrides your Shoes left. */
+  left?: number;
 }) {
-  const { label, count, ring, glow } = shoeButtons[state];
+  const preset = shoeButtons[state];
+  const { ring, glow } = preset;
+  const label = left !== undefined && state === 'Ready' ? `${left} left` : preset.label;
+  const count = left === 0 ? undefined : (left ?? preset.count);
+  // v3 marks a live Shoe with its chosen style, in place of the glow and timer ring.
+  const styled = useContext(ShoeVariantContext) !== null && state === 'Live';
   const fire = useContext(FireContext);
   const gradient = useId();
   return (
@@ -75,9 +77,9 @@ export function ShoeButton({
       aria-label={`2× Shoe, ${label}`}
       onClick={onClick}
     >
-      {state === 'Live' && <LiveFire />}
-      <span className={`fab${glow ? ' glow' : ''}`}>
-        {ring !== undefined && (
+      {state === 'Live' && !styled && <LiveFire />}
+      <span className={`fab${glow && !styled ? ' glow' : ''}`}>
+        {ring !== undefined && !styled && (
           <svg className="fab-ring" viewBox="0 0 76 76" width="76" height="76" aria-hidden>
             {fire && (
               <defs>
@@ -94,6 +96,7 @@ export function ShoeButton({
             flame={state === 'Live' ? 'live' : 'ready'}
           />
         </span>
+        {styled && <ShoeEdge round />}
         {count !== undefined && <CountBadge count={count} />}
       </span>
       <span className="shoe-button-label">{label}</span>
@@ -158,9 +161,11 @@ const rowFlame: Record<ShoeRowState, ShoeFlame> = {
 export function ShoeRow({
   state = 'Ready',
   body,
+  title,
   onUse,
 }: {
   state?: ShoeRowState;
+  title?: string;
   /** Overrides the second line. */
   body?: string;
   onUse?: () => void;
@@ -171,7 +176,7 @@ export function ShoeRow({
       <ShoeIcon owner={row.owner} size={48} flame={rowFlame[state]} />
       <div className="shoe-row-text">
         <p className="shoe-row-title">
-          {row.title}
+          {title ?? row.title}
           {row.tag && <span className="tag">{row.tag}</span>}
         </p>
         <p className="shoe-row-body">{body ?? row.body}</p>
@@ -183,6 +188,7 @@ export function ShoeRow({
       </div>
       {state === 'Ready' && <Button kind="Pill primary" label="Use" onClick={onUse} />}
       {state === 'Scheduled' && <Button kind="Pill ghost" label="Change" />}
+      {state === 'Live' && <ShoeEdge />}
     </div>
   );
 }
@@ -314,7 +320,10 @@ export function ShoeSheet({
   onCancel,
   onActivate,
   bare = false,
+  second = false,
 }: {
+  /** Shoe 1 is used, so this is about Shoe 2. */
+  second?: boolean;
   state: ShoeSheetState;
   /** No You / opponent tabs and no help link. */
   bare?: boolean;
@@ -328,14 +337,20 @@ export function ShoeSheet({
 }) {
   const [slot, setSlot] = useState<Slot>('Now');
   const { synced } = useContext(SyncContext);
+  const variant = useContext(ShoeVariantContext)?.sheet;
+  const activating = state === 'You · Ready' || state === 'You · Pick slot';
+  const dark = activating && variant === 'dark';
+  const counting = activating && variant === 'count';
   const note =
     state === 'Opponent' && synced
       ? notes[state].replace('2h ago', opponent.after.syncLabel.replace('synced ', ''))
-      : notes[state];
+      : second && state === 'You · Pick slot'
+        ? "Once activated, a Shoe can't be paused."
+        : notes[state];
 
   return (
     <motion.div
-      className="shoe-sheet"
+      className={`shoe-sheet${dark ? ' is-dark' : ''}`}
       role="dialog"
       aria-label="2× Shoe"
       initial={{ y: '100%' }}
@@ -351,6 +366,20 @@ export function ShoeSheet({
       }}
     >
       <span className="handle" />
+      {counting && (
+        <Item order={0}>
+          <div className="sheet-count">
+            <span className="sheet-count-shoes">
+              {[false, true].map((isSecond) => (
+                <span key={String(isSecond)} className={isSecond === second ? 'is-used' : ''}>
+                  <ShoeIcon size={44} flame={isSecond === second ? 'ready' : 'off'} />
+                </span>
+              ))}
+            </span>
+            Shoe {second ? 2 : 1} of 2
+          </div>
+        </Item>
+      )}
       <Item order={0}>
         <SheetHeader onClose={onClose} flame={state === 'You · Live' ? 'live' : state === 'You · Capped' ? 'off' : 'ready'} />
       </Item>
@@ -367,12 +396,8 @@ export function ShoeSheet({
 
       {state === 'You · Ready' && (
         <>
-          <Item order={2}>
-            <ShoeRow state="Ready" onUse={onUse} />
-          </Item>
-          <Item order={3}>
-            <ShoeRow state="Locked" />
-          </Item>
+          <Item order={2}>{second ? <ShoeRow state="Used" /> : <ShoeRow state="Ready" onUse={onUse} />}</Item>
+          <Item order={3}>{second ? <ShoeRow state="Ready" title="Shoe 2" onUse={onUse} /> : <ShoeRow state="Locked" />}</Item>
         </>
       )}
       {state === 'You · Pick slot' && (
@@ -402,11 +427,9 @@ export function ShoeSheet({
       )}
       {state === 'You · Live' && (
         <>
-          <Item order={2}>
-            <ShoeRow state="Live" />
-          </Item>
+          <Item order={2}>{second ? <ShoeRow state="Used" /> : <ShoeRow state="Live" />}</Item>
           <Item order={3}>
-            <ShoeRow state="Locked" body="Unlocks at 7:30 PM" />
+            {second ? <ShoeRow state="Live" title="Shoe 2" /> : <ShoeRow state="Locked" body="Unlocks at 7:30 PM" />}
           </Item>
         </>
       )}
@@ -437,8 +460,24 @@ export function ShoeSheet({
 
       {state === 'You · Pick slot' && (
         <>
+          {dark && (
+            <Item order={5}>
+              <p className="sheet-calm">
+                {second ? 'You have 1 Shoe left this match. This uses it.' : 'You have 2 Shoes this match. This uses 1.'}
+              </p>
+            </Item>
+          )}
+          {counting && (
+            <Item order={5}>
+              <p className="sheet-recap">{slots[slot].time}</p>
+            </Item>
+          )}
           <Item order={5}>
-            <Button label={`Activate for ${slots[slot].time}`} onClick={() => onActivate?.(slot)} />
+            {variant === 'hold' ? (
+              <HoldButton label="Hold to activate" onDone={() => onActivate?.(slot)} />
+            ) : (
+              <Button label={`Activate for ${slots[slot].time}`} onClick={() => onActivate?.(slot)} />
+            )}
           </Item>
           <Item order={6}>
             <Button kind="Text" label="Cancel" onClick={onCancel} />
@@ -497,6 +536,7 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate?: () => void })
       )}
       {tile.action === 'Activate' && <Button kind="Pill primary" label="Activate" onClick={onActivate} />}
       {tile.action === 'Locked' && <Button kind="Pill ghost" label="Locked" disabled />}
+      {tile.live && <ShoeEdge />}
     </div>
   );
 }
@@ -506,14 +546,17 @@ export function ShoesCard({
   shoeState = 'Ready',
   onActivate,
   theirs = theirTiles,
+  mine,
 }: {
+  /** Overrides your two Shoes. */
+  mine?: Tile[];
   shoeState?: 'Ready' | 'Live' | 'Used up';
   onActivate?: () => void;
   /** Saksham's two Shoes. */
   theirs?: Tile[];
 }) {
   const [side, setSide] = useState<Side>('You');
-  const tiles = side === 'You' ? yourTiles[shoeState] : theirs;
+  const tiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
   return (
     <section className="shoes-card">
       <div className="shoes-header">

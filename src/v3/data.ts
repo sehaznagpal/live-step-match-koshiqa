@@ -37,6 +37,16 @@ export const leaderOf = ({ you, opp }: Snapshot) => (you.points >= opp.points ? 
 
 export type OppShoe = 'unused' | 'live' | 'ended';
 
+export type MyShoe = 'ready' | 'live' | 'used';
+
+const myFirstUsed: Tile = { title: 'Shoe 1', body: 'Used 2:00 – 2:30 PM · +2,980 steps', owner: 'You', used: true };
+
+/** Your two Shoes once Shoe 1 is used. */
+export const mySecondShoe: Record<'ready' | 'live', Tile[]> = {
+  ready: [myFirstUsed, { title: 'Shoe 2', body: 'Doubles every step you take for 30 minutes.', owner: 'You', action: 'Activate' }],
+  live: [myFirstUsed, { title: 'Shoe 2', body: 'LIVE · 18m left', owner: 'You', live: true }],
+};
+
 /** Saksham's two Shoes, and what Torty says about them. */
 export const oppShoes: Record<OppShoe, { tiles: Tile[]; tip: string }> = {
   unused: {

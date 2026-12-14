@@ -9,7 +9,7 @@ import { PointsOverview, type ChartStyle } from '../components/analytics';
 import { Takeover } from '../screens/Takeover';
 import { CollapsedV3 } from './Collapsed';
 import { MatchSummary, Prize } from './Content';
-import { nextSnapshot, oppShoes, snapshots, type OppShoe } from './data';
+import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import type { MiddleCircle } from './LeadCircle';
 import type { BoosterLine } from './options';
@@ -25,14 +25,25 @@ export function LiveScreenV3({
   emptyHours,
   circle,
   boosterLine,
+  myShoe,
 }: {
+  myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
   circle: MiddleCircle;
   boosterLine: BoosterLine;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
-  const [boosted, setBoosted] = useState(false);
+  const [activated, setActivated] = useState(false);
+  // Picking a state in the panel drops whatever was activated here.
+  const [picked, setPicked] = useState(myShoe);
+  if (picked !== myShoe) {
+    setPicked(myShoe);
+    setActivated(false);
+  }
+  const boosted = activated || myShoe === 'live';
+  const second = myShoe === 'used';
+  const shoesLeft = (second ? 1 : 2) - (boosted ? 1 : 0);
   const [takingOver, setTakingOver] = useState(false);
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
   const [collapsed, setCollapsed] = useState(false);
@@ -111,7 +122,7 @@ export function LiveScreenV3({
               >
                 <PointsOverview v3={{ empty: emptyHours }} />
               </div>
-              <ShoesCard shoeState={shoeState} onActivate={openSlotPicker} theirs={theirs.tiles} />
+              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={openSlotPicker} theirs={theirs.tiles} />
             </div>
           </div>
 
@@ -129,7 +140,7 @@ export function LiveScreenV3({
 
           {/* Outside the scroller, so it stays put while content moves under it. */}
           <div className="v3-nav-fade" aria-hidden />
-          <BottomBarV3 shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
+          <BottomBarV3 shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
           <TortyBubble open={tip.open} tip={theirs.tip} />
 
           {sheet !== 'closed' && !infoKind && <div className="sheet-outside" onClick={close} />}
@@ -139,6 +150,7 @@ export function LiveScreenV3({
                 key="shoe"
                 state={sheetState}
                 bare
+                second={second}
                 onClose={close}
                 onUse={() => setSheet('pick')}
                 onCancel={() => setSheet('open')}
@@ -152,7 +164,7 @@ export function LiveScreenV3({
             {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
           </AnimatePresence>
 
-          {takingOver && <Takeover onCovered={() => setBoosted(true)} onDone={() => setTakingOver(false)} />}
+          {takingOver && <Takeover onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
         </div>
       </SyncContext.Provider>
     </ScrollRootContext.Provider>

@@ -1,0 +1,324 @@
+/* v3's 2× Shoe variants. */
+
+/* ---------- Active Shoe: no glow in any style ---------- */
+
+.v3 .shoe-row.state-live,
+.v3 .tile-live {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.v3 .shoe-row.state-live,
+.v3 .tile-live:not(.tile-their-live) {
+  background: var(--you-soft);
+}
+
+.v3 .tile-live.tile-their-live {
+  background: var(--opp-soft);
+}
+
+.v3 .fab {
+  isolation: isolate;
+}
+
+.v3 .shoe-edge {
+  position: absolute;
+  inset: -2px;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.v3 .shoe-edge.is-round {
+  inset: -1.5px;
+  border-radius: 50%;
+}
+
+/* A 1.5px gradient ring: the middle is masked away. */
+.v3 .edge-stroke,
+.v3 .edge-moving,
+.v3 .edge-flames.is-round::before {
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.v3 .edge-flames.is-round::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.v3 .edge-moving {
+  background: conic-gradient(
+    from var(--sweep),
+    var(--fire-core),
+    var(--fire-mid),
+    var(--fire-tip),
+    var(--fire-mid),
+    var(--fire-core)
+  );
+  animation: v3-sweep 3s linear infinite;
+}
+
+@keyframes v3-sweep {
+  to {
+    --sweep: 360deg;
+  }
+}
+
+.v3 .edge-tint {
+  z-index: -1;
+  background: color-mix(in srgb, var(--fire-mid) 14%, var(--bg-card));
+}
+
+.v3 .edge-flames:not(.is-round) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.v3 .edge-flames:not(.is-round) .edge-flame {
+  width: 11px;
+  height: 14px;
+  margin-top: -10px;
+}
+
+.v3 .edge-flames.is-round .edge-flame {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 14px;
+}
+
+.v3 .flicker,
+.v3 .flicker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.v3 .flicker {
+  transform-origin: 50% 100%;
+  animation: v3-flicker 1.4s ease-in-out infinite;
+}
+
+@keyframes v3-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(0.94, 1.14);
+  }
+  70% {
+    transform: scale(1.04, 0.88);
+  }
+}
+
+/* ---------- Activation sheet ---------- */
+
+.v3 .hold-button {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--you-strong) 55%, var(--bg-card));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.v3 .hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--you-strong);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.v3 .hold-button.is-holding .hold-fill {
+  transform: scaleX(1);
+  transition: transform 1s linear;
+}
+
+.v3 .hold-label {
+  position: relative;
+}
+
+.v3 .shoe-sheet.is-dark,
+.v3 .shoe-sheet.is-dark::after {
+  background: #141416;
+}
+
+.v3 .shoe-sheet.is-dark {
+  color: #fff;
+}
+
+.v3 .is-dark .handle {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.v3 .is-dark :is(.sheet-title p, .shoe-row-body, .slot-body, .button-text) {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.v3 .is-dark .shoe-row.state-ready {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+}
+
+.v3 .is-dark .shoe-row.state-locked .shoe-row-title {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.v3 .is-dark .slot-option {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: transparent;
+}
+
+.v3 .is-dark .slot-option.selected {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.v3 .is-dark .radio {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.v3 .is-dark .selected .radio {
+  border-color: var(--you);
+  background: var(--you);
+}
+
+.v3 .is-dark .note {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.v3 .is-dark .note img {
+  filter: invert(1);
+}
+
+.v3 .is-dark .icon-button-close {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.v3 .is-dark .icon-button-close img {
+  filter: invert(1);
+}
+
+.v3 .sheet-calm {
+  font-size: 13px;
+  text-align: center;
+}
+
+.v3 .sheet-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.v3 .sheet-count-shoes {
+  display: flex;
+  gap: 12px;
+}
+
+.v3 .sheet-count-shoes > span {
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  opacity: 0.35;
+}
+
+.v3 .sheet-count-shoes > span.is-used {
+  border-color: var(--you-strong);
+  background: var(--you-soft);
+  opacity: 1;
+}
+
+.v3 .sheet-recap {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Takeover ---------- */
+
+.v3 .takeover {
+  overflow: hidden;
+}
+
+.v3 .takeover-backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.v3 :is(.takeover-title, .takeover-sub) {
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.v3 .burst-rising,
+.v3 .burst-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.v3 .burst-flame {
+  position: absolute;
+  bottom: -24px;
+  width: 58px;
+}
+
+.v3 .ember {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.v3 .frame-flame {
+  position: absolute;
+  width: 36px;
+  height: 46px;
+}
+
+.v3 .frame-top {
+  top: -12px;
+  transform: rotate(180deg);
+}
+
+.v3 .frame-bottom {
+  bottom: -12px;
+}
+
+.v3 .frame-left {
+  left: -7px;
+  transform: rotate(90deg);
+}
+
+.v3 .frame-right {
+  right: -7px;
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3 :is(.flicker, .edge-moving) {
+    animation: none;
+  }
+}

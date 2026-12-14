@@ -1,9 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { FireContext } from '../components/fire';
+import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
-import type { OppShoe } from './data';
 import type { MiddleCircle } from './LeadCircle';
+import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl, type BoosterLine } from './options';
 import { OptionsPanel } from './OptionsPanel';
@@ -34,6 +35,15 @@ export function AppV3() {
   return (
     <MotionConfig reducedMotion="user">
       <FireContext.Provider value={true}>
+        <ShoeVariantContext.Provider
+          value={
+            {
+              style: selection['shoe-style'],
+              sheet: selection['shoe-sheet'],
+              takeover: selection.takeover,
+            } as ShoeVariants
+          }
+        >
         <main className="page page-v3">
           <div className="phone-slot" style={{ width: 393 * scale, height: 852 * scale }}>
             <div
@@ -43,6 +53,7 @@ export function AppV3() {
             >
               <LiveScreenV3
                 key={run}
+                myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as 'dot' | 'dash'}
                 circle={selection['middle-circle'] as MiddleCircle}
@@ -60,6 +71,7 @@ export function AppV3() {
             }}
           />
         </main>
+        </ShoeVariantContext.Provider>
       </FireContext.Provider>
     </MotionConfig>
   );

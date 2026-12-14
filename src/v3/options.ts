@@ -54,11 +54,56 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
           { id: 'dash', label: 'Dash' },
         ],
       },
+      {
+        id: 'shoe-style',
+        label: 'Active Shoe style',
+        hint: 'How a live Shoe is marked.',
+        recommended: 'stroke',
+        options: [
+          { id: 'stroke', label: 'Fire stroke' },
+          { id: 'flames', label: 'Flame edge' },
+          { id: 'moving', label: 'Moving border' },
+          { id: 'tint', label: 'Tinted fill' },
+        ],
+      },
+      {
+        id: 'shoe-sheet',
+        label: 'Activation sheet',
+        hint: 'The step before a Shoe starts.',
+        recommended: 'hold',
+        options: [
+          { id: 'hold', label: 'Hold to activate' },
+          { id: 'dark', label: 'Darker sheet' },
+          { id: 'count', label: 'Shoe count' },
+        ],
+      },
+      {
+        id: 'takeover',
+        label: 'Activation takeover',
+        hint: 'The moment a Shoe starts.',
+        recommended: 'rising',
+        options: [
+          { id: 'rising', label: 'Rising flames' },
+          { id: 'embers', label: 'Embers' },
+          { id: 'edges', label: 'Edge flames' },
+        ],
+      },
     ],
   },
   {
     title: 'States',
     groups: [
+      {
+        id: 'my-shoe',
+        label: 'My 2× Shoe',
+        hint: 'Where your Shoe 1 is.',
+        recommended: 'ready',
+        options: [
+          { id: 'ready', label: 'Ready' },
+          { id: 'live', label: 'Live' },
+          { id: 'used', label: 'Used' },
+        ],
+      },
       {
         id: 'opp-shoe',
         label: 'Opponent’s 2× Shoe',

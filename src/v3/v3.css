@@ -575,29 +575,6 @@
   --fire-soft: color-mix(in srgb, var(--fire-core) 25%, var(--bg-card));
 }
 
-.v3 .fab.glow {
-  box-shadow: 0 0 0 4px var(--bg-card), 0 0 16px 4px var(--fire-mid), 0 0 32px 6px var(--fire-tip),
-    0 6px 20px rgba(0, 0, 0, 0.08);
-}
-
-.v3 .shoe-row.state-live,
-.v3 .tile-live {
-  border-color: transparent;
-  background: linear-gradient(var(--you-soft), var(--you-soft)) padding-box, var(--fire) border-box;
-}
-
-.v3 .tile-live.tile-their-live {
-  background: linear-gradient(var(--opp-soft), var(--opp-soft)) padding-box, var(--fire) border-box;
-}
-
-.v3 .shoe-row.state-live {
-  box-shadow: 0 0 12px var(--fire-mid), 0 0 28px var(--fire-tip);
-}
-
-.v3 .tile-live {
-  box-shadow: 0 0 24px color-mix(in srgb, var(--fire-tip) 50%, transparent);
-}
-
 .v3 .shoe-row-progress span,
 .v3 .shoe-tile-progress span {
   background: var(--fire);

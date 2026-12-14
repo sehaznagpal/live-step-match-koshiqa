@@ -138,7 +138,9 @@ export function BottomBarV3({
   onShoe,
   waiting,
   onTorty,
+  shoesLeft,
 }: {
+  shoesLeft: number;
   shoeState: ShoeButtonState;
   onShoe: () => void;
   waiting: boolean;
@@ -154,7 +156,7 @@ export function BottomBarV3({
         <IconButton icon="Chat unread" />
       </div>
       <div className="bottom-bar-shoe">
-        <ShoeButton state={shoeState} onClick={onShoe} />
+        <ShoeButton state={shoeState} onClick={onShoe} left={shoesLeft} />
         {shoeState === 'Live' && <LiveLabel />}
       </div>
     </nav>
