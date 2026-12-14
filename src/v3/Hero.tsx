@@ -5,7 +5,7 @@ import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
-import { LeadCircle } from './LeadCircle';
+import { LeadCircle, type MiddleCircle } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
 /** The part of each bar hidden under the curve. */
@@ -79,7 +79,12 @@ export function Hero({
   onRefresh,
   spins,
   onOpen,
+  circle,
+  onPrize,
 }: {
+  circle: MiddleCircle;
+  /** Set when the circle is where the prize is shown. */
+  onPrize?: () => void;
   data: Snapshot;
   onRefresh: () => void;
   spins: number;
@@ -117,7 +122,12 @@ export function Hero({
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}
           transition={reduced ? v3.heroFade : { ...v3.vs.spring, delay: v3.vs.delay }}
         >
-          <LeadCircle leader={leader} gap={Math.abs(data.you.points - data.opp.points)} />
+          <LeadCircle
+            leader={leader}
+            gap={Math.abs(data.you.points - data.opp.points)}
+            variant={circle}
+            onPrize={onPrize}
+          />
         </motion.div>
       </motion.div>
 

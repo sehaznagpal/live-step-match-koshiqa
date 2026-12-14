@@ -3,8 +3,9 @@ import { MotionConfig } from 'framer-motion';
 import { FireContext } from '../components/fire';
 import { themeSwitch } from '../motion';
 import type { OppShoe } from './data';
+import type { MiddleCircle } from './LeadCircle';
 import { LiveScreenV3 } from './LiveScreenV3';
-import { colours, fromUrl, toUrl } from './options';
+import { colours, fromUrl, toUrl, type BoosterLine } from './options';
 import { OptionsPanel } from './OptionsPanel';
 import { forgetTip } from './Torty';
 
@@ -40,7 +41,13 @@ export function AppV3() {
               data-pair={selection[colours.id]}
               style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}
             >
-              <LiveScreenV3 key={run} oppShoe={selection['opp-shoe'] as OppShoe} emptyHours={selection['empty-hours'] as 'dot' | 'dash'} />
+              <LiveScreenV3
+                key={run}
+                oppShoe={selection['opp-shoe'] as OppShoe}
+                emptyHours={selection['empty-hours'] as 'dot' | 'dash'}
+                circle={selection['middle-circle'] as MiddleCircle}
+                boosterLine={selection['booster-line'] as BoosterLine}
+              />
             </div>
           </div>
 

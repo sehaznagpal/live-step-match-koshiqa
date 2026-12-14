@@ -76,7 +76,7 @@ function StatRow({
   );
 }
 
-export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open }) {
+export function MatchSummary({ data, onOpen, onPrize }: { data: Snapshot; onOpen: Open; onPrize?: () => void }) {
   // Fresh once the opponent has synced.
   const { synced } = useContext(SyncContext);
   return (
@@ -115,6 +115,17 @@ export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open })
             {synced ? 'Live' : '2:26 PM'}
           </span>
         </span>
+        {onPrize && (
+          <p className="v3-prize v3-summary-prize">
+            <Glyph icon="Gift" />
+            <span>
+              Playing for a{' '}
+              <button type="button" className="v3-link" onClick={onPrize}>
+                Booster Card
+              </button>
+            </span>
+          </p>
+        )}
       </div>
     </Enter>
   );

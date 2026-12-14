@@ -11,6 +11,8 @@ import { CollapsedV3 } from './Collapsed';
 import { MatchSummary, Prize } from './Content';
 import { nextSnapshot, oppShoes, snapshots, type OppShoe } from './data';
 import { Hero } from './Hero';
+import type { MiddleCircle } from './LeadCircle';
+import type { BoosterLine } from './options';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { RewardSheet } from './Sheets';
 import { BottomBarV3, TortyBubble, useTortyTip } from './Torty';
@@ -18,7 +20,17 @@ import { BottomBarV3, TortyBubble, useTortyTip } from './Torty';
 const HERO_HEIGHT = 470;
 const COLLAPSED_HEIGHT = 118;
 
-export function LiveScreenV3({ oppShoe, emptyHours }: { oppShoe: OppShoe; emptyHours: ChartStyle['empty'] }) {
+export function LiveScreenV3({
+  oppShoe,
+  emptyHours,
+  circle,
+  boosterLine,
+}: {
+  oppShoe: OppShoe;
+  emptyHours: ChartStyle['empty'];
+  circle: MiddleCircle;
+  boosterLine: BoosterLine;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const [boosted, setBoosted] = useState(false);
   const [takingOver, setTakingOver] = useState(false);
@@ -73,6 +85,7 @@ export function LiveScreenV3({ oppShoe, emptyHours }: { oppShoe: OppShoe; emptyH
   const openSlotPicker = () => setSheet('pick');
   const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' ? sheet : null;
   const close = () => setSheet('closed');
+  const openPrize = () => setSheet('reward');
   const shoeState = boosted ? 'Live' : 'Ready';
 
   let sheetState: ShoeSheetState = boosted ? 'You · Live' : 'You · Ready';
@@ -83,11 +96,11 @@ export function LiveScreenV3({ oppShoe, emptyHours }: { oppShoe: OppShoe; emptyH
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+            <Hero circle={circle} onPrize={boosterLine === 'tap' ? openPrize : undefined} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
-              <Prize onPrize={() => setSheet('reward')} />
+              {boosterLine === 'hero' && <Prize onPrize={openPrize} />}
               <SwipeHint onClick={scrollToStats} />
-              <MatchSummary data={data} onOpen={setSheet} />
+              <MatchSummary data={data} onOpen={setSheet} onPrize={boosterLine === 'summary' ? openPrize : undefined} />
             </div>
             <div className="v3-analytics">
               <div

@@ -22,6 +22,29 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     title: 'Variants',
     groups: [
       {
+        id: 'middle-circle',
+        label: 'Middle circle',
+        hint: 'The circle between the bars.',
+        recommended: 'number',
+        options: [
+          { id: 'number', label: 'Lead number' },
+          { id: 'gift', label: 'Gift loop' },
+          { id: 'peek', label: 'Number + gift peek' },
+          { id: 'pulse', label: 'Lead pulse' },
+        ],
+      },
+      {
+        id: 'booster-line',
+        label: 'Booster Card line',
+        hint: 'Where the prize is mentioned.',
+        recommended: 'tap',
+        options: [
+          { id: 'tap', label: 'Tap the circle' },
+          { id: 'hero', label: 'Under the hero' },
+          { id: 'summary', label: 'In Match summary' },
+        ],
+      },
+      {
         id: 'empty-hours',
         label: 'Empty hours',
         hint: 'How hours without a winner look in the hour strip.',
@@ -61,6 +84,8 @@ export const colours: OptionGroup = {
 };
 
 const groups = [colours, ...sections.flatMap((section) => section.groups)];
+
+export type BoosterLine = 'tap' | 'hero' | 'summary';
 
 export type Selection = Record<string, string>;
 

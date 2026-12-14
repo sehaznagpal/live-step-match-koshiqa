@@ -172,6 +172,22 @@ export const v3 = {
   shoeLabel: { every: 2.5, duration: 0.3, slide: 4, ease: ease.inOut },
 };
 
+/** The middle circle's options. Each loop repeats no faster than every 5 s. */
+export const leadCircle = {
+  pop: { scale: [1, 1.14, 1], duration: 0.35 },
+  gift: { scale: [1, 1.14, 0.96, 1.04, 1], rotate: [0, -10, 7, -3, 0], duration: 0.7, delay: 2.5, repeatDelay: 7.3 },
+  /** Up, hold for about a second, back in. */
+  peek: {
+    y: [0, -30, -30, 0],
+    opacity: [0, 1, 1, 0],
+    times: [0, 0.2, 0.8, 1],
+    duration: 1.7,
+    delay: 2.5,
+    repeatDelay: 6.3,
+  },
+  pulse: { scale: [1, 1.55], opacity: [0.45, 0], duration: 1.4, delay: 2, repeatDelay: 3.6, ease: ease.out },
+};
+
 /** v3 info sheets. Each step stays between 0.2 and 0.4 seconds. */
 export const info = {
   spring: { type: 'spring' as const, stiffness: 320, damping: 34 },
