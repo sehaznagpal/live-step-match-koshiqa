@@ -499,6 +499,7 @@ export type Tile = {
   owner: ShoeOwner;
   live?: boolean;
   used?: boolean;
+  noFlame?: boolean;
   action?: 'Activate' | 'Locked';
 };
 
@@ -526,7 +527,7 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate?: () => void })
   const kind = tile.live ? 'live' : tile.owner.toLowerCase();
   return (
     <div className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}`}>
-      <ShoeIcon owner={tile.owner} size={56} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
+      <ShoeIcon owner={tile.owner} size={56} flame={tile.live ? 'live' : tile.used || tile.noFlame ? 'off' : 'ready'} />
       <p className="shoe-tile-title">{tile.title}</p>
       <p className="shoe-tile-body">{tile.body}</p>
       {tile.live && (
@@ -547,7 +548,10 @@ export function ShoesCard({
   onActivate,
   theirs = theirTiles,
   mine,
+  theirsLive = false,
 }: {
+  /** Marks Saksham's tab with a fire dot. */
+  theirsLive?: boolean;
   /** Overrides your two Shoes. */
   mine?: Tile[];
   shoeState?: 'Ready' | 'Live' | 'Used up';
@@ -565,7 +569,17 @@ export function ShoesCard({
           id="shoes-pill"
           options={[
             { value: 'You', label: 'You' },
-            { value: 'Opponent', label: 'Saksham' },
+            {
+              value: 'Opponent',
+              label: theirsLive ? (
+                <>
+                  Saksham
+                  <span className="opp-dot" role="img" aria-label="2× Shoe live" />
+                </>
+              ) : (
+                'Saksham'
+              ),
+            },
           ]}
           active={side}
           onChange={setSide}

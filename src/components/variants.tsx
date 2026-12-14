@@ -12,7 +12,7 @@ export type ShoeVariants = {
 export const ShoeVariantContext = createContext<ShoeVariants | null>(null);
 
 /** A small flat flame, pointing up. */
-function Flame({ colour }: { colour: 'mid' | 'tip' }) {
+export function Flame({ colour }: { colour: 'mid' | 'tip' }) {
   return (
     <svg viewBox="0 0 150 200" preserveAspectRatio="none" aria-hidden>
       <path

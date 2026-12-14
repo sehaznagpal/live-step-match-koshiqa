@@ -12,6 +12,7 @@ import { MatchSummary, Prize } from './Content';
 import { mySecondShoe, nextSnapshot, oppShoes, snapshots, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import type { MiddleCircle } from './LeadCircle';
+import type { OppInHero } from './OppShoeHero';
 import type { BoosterLine } from './options';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { RewardSheet } from './Sheets';
@@ -26,7 +27,9 @@ export function LiveScreenV3({
   circle,
   boosterLine,
   myShoe,
+  oppInHero,
 }: {
+  oppInHero: OppInHero;
   myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
@@ -54,6 +57,7 @@ export function LiveScreenV3({
   const data = snapshots[step];
   const shoeOpen = sheet === 'open' || sheet === 'pick';
   const theirs = oppShoes[oppShoe];
+  const oppLive = oppShoe === 'live';
   const tip = useTortyTip(sheet !== 'closed' || takingOver, theirs.tip);
 
   // Fake sync: spin and shimmer, then the new numbers arrive.
@@ -107,7 +111,7 @@ export function LiveScreenV3({
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero circle={circle} onPrize={boosterLine === 'tap' ? openPrize : undefined} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+            <Hero oppHot={oppLive ? oppInHero : undefined} circle={circle} onPrize={boosterLine === 'tap' ? openPrize : undefined} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
               {boosterLine === 'hero' && <Prize onPrize={openPrize} />}
               <SwipeHint onClick={scrollToStats} />
@@ -122,7 +126,7 @@ export function LiveScreenV3({
               >
                 <PointsOverview v3={{ empty: emptyHours }} />
               </div>
-              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={openSlotPicker} theirs={theirs.tiles} />
+              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={openSlotPicker} theirs={theirs.tiles} theirsLive={oppLive} />
             </div>
           </div>
 
@@ -135,7 +139,7 @@ export function LiveScreenV3({
             style={{ opacity: progress, y: reduced ? 0 : y, pointerEvents: collapsed ? 'auto' : 'none' }}
             inert={!collapsed}
           >
-            <CollapsedV3 data={data} shown={collapsed} onClick={scrollToTop} />
+            <CollapsedV3 oppLive={oppLive} data={data} shown={collapsed} onClick={scrollToTop} />
           </motion.div>
 
           {/* Outside the scroller, so it stays put while content moves under it. */}

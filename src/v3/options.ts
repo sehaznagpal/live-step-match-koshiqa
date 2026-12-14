@@ -34,6 +34,17 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ],
       },
       {
+        id: 'opp-hero',
+        label: 'Opponent’s Shoe in the hero',
+        hint: 'Shows while their 2× Shoe is live.',
+        recommended: 'ring',
+        options: [
+          { id: 'ring', label: 'Avatar flame ring' },
+          { id: 'bars', label: 'Bar flames' },
+          { id: 'tag', label: '2× tag on score' },
+        ],
+      },
+      {
         id: 'booster-line',
         label: 'Booster Card line',
         hint: 'Where the prize is mentioned.',

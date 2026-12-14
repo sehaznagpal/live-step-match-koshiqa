@@ -66,7 +66,7 @@ export const oppShoes: Record<OppShoe, { tiles: Tile[]; tip: string }> = {
   ended: {
     tiles: [
       { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +3,421 steps', owner: 'Opponent', used: true },
-      { title: 'Shoe 2', body: 'Not activated yet', owner: 'Opponent' },
+      { title: 'Shoe 2', body: 'Not activated yet', owner: 'Opponent', noFlame: true },
     ],
     tip: 'Saksham just used a 2× Shoe (+3,421 steps). Only that slot counted double.',
   },

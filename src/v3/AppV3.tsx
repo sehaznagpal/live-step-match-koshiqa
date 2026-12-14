@@ -8,6 +8,7 @@ import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
 import { colours, fromUrl, toUrl, type BoosterLine } from './options';
 import { OptionsPanel } from './OptionsPanel';
+import type { OppInHero } from './OppShoeHero';
 import { forgetTip } from './Torty';
 
 const themeTiming = {
@@ -53,6 +54,7 @@ export function AppV3() {
             >
               <LiveScreenV3
                 key={run}
+                oppInHero={selection['opp-hero'] as OppInHero}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as 'dot' | 'dash'}

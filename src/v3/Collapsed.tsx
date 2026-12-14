@@ -3,9 +3,21 @@ import type { CSSProperties } from 'react';
 import { CountUp } from '../components/animated';
 import { LeadBar, Pressable, StatusBar } from '../components/atoms';
 import { Avatar } from '../components/molecules';
+import { Flame } from '../components/variants';
 import { leaderOf, type Snapshot } from './data';
 
-export function CollapsedV3({ data, shown, onClick }: { data: Snapshot; shown: boolean; onClick: () => void }) {
+export function CollapsedV3({
+  data,
+  shown,
+  onClick,
+  oppLive,
+}: {
+  data: Snapshot;
+  shown: boolean;
+  onClick: () => void;
+  /** Saksham's 2× Shoe is live. */
+  oppLive: boolean;
+}) {
   const leader = leaderOf(data);
   const word = leader === 'You' ? 'Ahead by' : 'Behind by';
   return (
@@ -24,6 +36,13 @@ export function CollapsedV3({ data, shown, onClick }: { data: Snapshot; shown: b
           </span>
           <span className="compact-player side-opp">
             <CountUp value={data.opp.points} fromZero start={shown} />
+            {oppLive && (
+              <span className="compact-flame" role="img" aria-label="2× Shoe live">
+                <span className="flicker">
+                  <Flame colour="tip" />
+                </span>
+              </span>
+            )}
             <Avatar size="S" side="Opponent" />
           </span>
         </span>

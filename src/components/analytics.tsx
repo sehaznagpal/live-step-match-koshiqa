@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { disclose, toggle } from '../motion';
 import { Glyph, Pressable, ScrollRootContext, useFillInView } from './atoms';
@@ -9,7 +9,7 @@ export function SegmentedToggle<T extends string>({
   onChange,
   id,
 }: {
-  options: { value: T; label: string }[];
+  options: { value: T; label: ReactNode }[];
   active: T;
   onChange: (value: T) => void;
   /** Unique per toggle, so each pill slides on its own. */

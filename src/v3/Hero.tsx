@@ -5,6 +5,7 @@ import { CountUp, SyncContext } from '../components/animated';
 import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms';
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
+import { AvatarFlames, BarFlames, ScoreTag, type OppInHero } from './OppShoeHero';
 import { LeadCircle, type MiddleCircle } from './LeadCircle';
 
 const BAR_SCALE = 272 / 1000;
@@ -14,7 +15,20 @@ const HIDDEN = 24;
 const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
 
 const barHeight = (points: number) => Math.round(points * BAR_SCALE) + HIDDEN;
-function Player({ side, points, leader, onOpen }: { side: Side; points: number; leader: boolean; onOpen: () => void }) {
+function Player({
+  side,
+  points,
+  leader,
+  onOpen,
+  hot,
+}: {
+  side: Side;
+  points: number;
+  leader: boolean;
+  onOpen: () => void;
+  /** Set while this player's 2× Shoe is live. */
+  hot?: OppInHero;
+}) {
   const reduced = useReducedMotion();
   const { synced } = useContext(SyncContext);
   // The stagger is decided on entry and does not change when the lead does.
@@ -36,7 +50,7 @@ function Player({ side, points, leader, onOpen }: { side: Side; points: number; 
       </motion.div>
 
       <motion.div
-        className="v3-avatar"
+        className={`v3-avatar${hot === 'ring' ? ' has-flames' : ''}`}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: v3.avatar.from }}
         animate={
           reduced
@@ -52,6 +66,7 @@ function Player({ side, points, leader, onOpen }: { side: Side; points: number; 
         }}
       >
         <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
+        {hot === 'ring' && <AvatarFlames />}
       </motion.div>
 
       <motion.button
@@ -65,8 +80,10 @@ function Player({ side, points, leader, onOpen }: { side: Side; points: number; 
         transition={reduced ? { duration: 0 } : { ...v3.bar.spring, delay: synced ? 0 : delay }}
       >
         <span className="v3-face" />
-        <span className="v3-score">
+        {hot === 'bars' && <BarFlames />}
+        <span className={`v3-score${hot === 'tag' ? ' opp-score' : ''}`}>
           <CountUp value={points} fromZero delay={delay} />
+          {hot === 'tag' && <ScoreTag />}
         </span>
         <span className="v3-unit">pts</span>
       </motion.button>
@@ -81,7 +98,10 @@ export function Hero({
   onOpen,
   circle,
   onPrize,
+  oppHot,
 }: {
+  /** How to show the opponent's live Shoe; unset when it is not live. */
+  oppHot?: OppInHero;
   circle: MiddleCircle;
   /** Set when the circle is where the prize is shown. */
   onPrize?: () => void;
@@ -107,7 +127,7 @@ export function Hero({
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
         <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} />
-        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} />
+        <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} />
       </div>
 
       {/* Stays centred between the two avatars as the bars move. */}

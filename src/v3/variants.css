@@ -322,3 +322,109 @@
     animation: none;
   }
 }
+
+/* ---------- Opponent's live Shoe ---------- */
+
+.v3 .opp-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--fire-tip);
+  vertical-align: middle;
+}
+
+.v3 .compact-flame {
+  width: 11px;
+  height: 15px;
+  margin-right: -3px;
+}
+
+/* Flame ring: it takes the place of the solid ring. */
+.v3 .v3-avatar.has-flames {
+  box-shadow: 0 0 0 3px var(--fire-tip);
+}
+
+.v3 .opp-ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.v3 .opp-ring .opp-flame {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 16px;
+}
+
+.v3 .opp-badge,
+.v3 .opp-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  background: var(--fire-tip);
+  color: var(--text-on-color);
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.v3 .opp-badge {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  z-index: 1;
+  width: 24px;
+  height: 18px;
+  border: 2px solid var(--bg-card);
+}
+
+.v3 .opp-bar-flames {
+  position: absolute;
+  right: 6px;
+  bottom: 100%;
+  left: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.v3 .opp-bar-flames .opp-flame {
+  width: 12px;
+  height: 15px;
+}
+
+.v3 .opp-score {
+  position: relative;
+}
+
+.v3 .opp-tag {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 2px);
+  width: 21px;
+  height: 17px;
+  margin-top: -8px;
+  border: 1px solid var(--bg-card);
+  animation: v3-tag-pulse 4s ease-in-out infinite;
+}
+
+@keyframes v3-tag-pulse {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  85% {
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3 .opp-tag {
+    animation: none;
+  }
+}
