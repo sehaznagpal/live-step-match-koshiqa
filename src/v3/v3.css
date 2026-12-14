@@ -2,6 +2,7 @@
 
 /* Headings and numbers that only v3 has. */
 .v3-summary-header > span:first-child,
+.v3-lead-circle,
 .v3-stat > .side-you,
 .v3-stat > .side-opp,
 .v3-shoe-pill > span {
@@ -117,10 +118,22 @@
   z-index: 2;
   width: 72px;
   height: 72px;
-  margin-bottom: 6px;
+  /* Floats just above the bar's 16px top face. */
+  margin-bottom: 20px;
   border-radius: 50%;
   box-shadow: 0 0 0 3px var(--side-strong);
   transform-origin: 50% 100%;
+}
+
+/* Flat shadow on the top face. */
+.v3-avatar::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 10px;
+  width: 52px;
+  height: 9px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.22), transparent);
 }
 
 .v3-avatar img {
@@ -169,27 +182,25 @@
   font-weight: 500;
 }
 
-.v3-crown {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.v3-crown-shape {
-  fill: var(--side-strong);
-  stroke: var(--bg-card);
-  stroke-width: 4;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  transition: fill var(--theme-duration) var(--theme-ease);
-}
-
 .v3-vs {
   position: absolute;
   left: 174px;
   z-index: 2;
+}
+
+.v3-lead-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--side-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: var(--text-on-color);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color var(--theme-duration) var(--theme-ease);
 }
 
 /* Above the bars, so each one rises out from under it. Placed as in Figma. */
@@ -216,31 +227,6 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-}
-
-.v3-lead-slot {
-  display: grid;
-  justify-items: center;
-}
-
-.v3-lead-pill {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--side-soft);
-  color: var(--side-strong);
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.v3-lead-pill strong {
-  font-family: var(--font-heading);
-  font-size: 17px;
-  font-weight: 700;
 }
 
 .v3-prize {
@@ -307,6 +293,11 @@
   text-align: right;
 }
 
+.v3-summary-sync {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 /* A value that opens a sheet. */
 .v3-value {
   height: 28px;
@@ -362,10 +353,14 @@
   pointer-events: none;
 }
 
+.v3 .bottom-bar-bg .icon-button-chat-unread {
+  left: 289px;
+}
+
 .v3-torty {
   position: absolute;
   top: 11px;
-  left: 289px;
+  left: 24px;
   width: 48px;
   height: 48px;
   border-radius: 24px;
@@ -389,7 +384,7 @@
 
 .v3-tip {
   position: absolute;
-  right: 26px;
+  left: 26px;
   bottom: 81px;
   z-index: 4;
   width: 300px;
@@ -669,5 +664,19 @@
     font-size: 13px;
     font-weight: 700;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* ---------- Collapsed header ---------- */
+
+/* v2's diagonal, centred on your share. The 35px run keeps its angle. */
+.v3 .arena-collapsed > .split::before {
+  clip-path: polygon(0 0, calc(var(--share) + 17.5px) 0, calc(var(--share) - 17.5px) 100%, 0 100%);
+  transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3 .arena-collapsed > .split::before {
+    transition: none;
   }
 }

@@ -8,7 +8,7 @@ import { ShoeSheet, ShoesCard, type ShoeSheetState } from '../components/shoe';
 import { PointsOverview } from '../components/analytics';
 import { Takeover } from '../screens/Takeover';
 import { CollapsedV3 } from './Collapsed';
-import { LeadAndPrize, MatchSummary } from './Content';
+import { MatchSummary, Prize } from './Content';
 import { nextSnapshot, snapshots } from './data';
 import { Hero } from './Hero';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
@@ -92,9 +92,9 @@ export function LiveScreenV3() {
           <div className="scroller" ref={scroller}>
             <Hero data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
-              <LeadAndPrize data={data} onPrize={() => setSheet('reward')} />
-              <MatchSummary data={data} onOpen={setSheet} />
+              <Prize onPrize={() => setSheet('reward')} />
               <SwipeHint onClick={scrollToStats} />
+              <MatchSummary data={data} onOpen={setSheet} />
             </div>
             <div className="v3-analytics">
               <div

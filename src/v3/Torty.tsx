@@ -67,7 +67,7 @@ export function useTortyTip(paused: boolean) {
 
 // Figma "v3 / Torty tip": 300 × 76, tail under the Torty button.
 const BUBBLE =
-  'M16 0H284C292.8 0 300 7.2 300 16V50C300 58.8 292.8 66 284 66H272L262 76L252 66H16C7.2 66 0 58.8 0 50V16C0 7.2 7.2 0 16 0Z';
+  'M16 0H284C292.8 0 300 7.2 300 16V50C300 58.8 292.8 66 284 66H48L38 76L28 66H16C7.2 66 0 58.8 0 50V16C0 7.2 7.2 0 16 0Z';
 
 export function TortyBubble({ open }: { open: boolean }) {
   const reduced = useReducedMotion();
@@ -122,7 +122,7 @@ function LiveLabel() {
   );
 }
 
-/** The v2 bottom bar with Torty in place of the gift. */
+/** The v2 bottom bar with Torty on the left in place of the gift, and Chat on the right. */
 export function BottomBarV3({
   shoeState,
   onShoe,
@@ -137,11 +137,11 @@ export function BottomBarV3({
   return (
     <nav className="bottom-bar">
       <div className="bottom-bar-bg">
-        <IconButton icon="Chat unread" />
         <Pressable className="v3-torty" aria-label={waiting ? 'Torty, new tip' : 'Torty'} onClick={onTorty}>
           <img src="/assets/v3/torty-face.png" width={48} height={48} alt="" />
           {waiting && <span className="v3-torty-dot" />}
         </Pressable>
+        <IconButton icon="Chat unread" />
       </div>
       <div className="bottom-bar-shoe">
         <ShoeButton state={shoeState} onClick={onShoe} />

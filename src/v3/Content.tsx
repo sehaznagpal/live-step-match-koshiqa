@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useContext, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { v3 } from '../motion';
-import { CountUp } from '../components/animated';
+import { CountUp, SyncContext } from '../components/animated';
 import { Glyph } from '../components/atoms';
-import { leaderOf, type Snapshot } from './data';
+import { type Snapshot } from './data';
 import { Press, type InfoSheetKind } from './InfoSheets';
 
 function Enter({ order, children, className }: { order: number; children: ReactNode; className?: string }) {
@@ -21,30 +21,9 @@ function Enter({ order, children, className }: { order: number; children: ReactN
   );
 }
 
-export function LeadAndPrize({ data, onPrize }: { data: Snapshot; onPrize: () => void }) {
-  const leader = leaderOf(data);
-  const gap = Math.abs(data.you.points - data.opp.points);
+export function Prize({ onPrize }: { onPrize: () => void }) {
   return (
     <div className="v3-lead">
-      <Enter order={0} className="v3-lead-slot">
-        {/* Both wordings share one spot, so a lead change cross-fades. */}
-        <AnimatePresence initial={false}>
-          <motion.p
-            key={leader}
-            className={`v3-lead-pill ${leader === 'You' ? 'side-you' : 'side-opp'}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={v3.leadSwap}
-          >
-            {leader === 'You' ? 'Leading by' : 'Behind by'}
-            <strong>
-              <CountUp value={gap} fromZero delay={v3.content.delay} />
-            </strong>
-            pts
-          </motion.p>
-        </AnimatePresence>
-      </Enter>
       <Enter order={1}>
         <p className="v3-prize">
           <Glyph icon="Gift" />
@@ -98,6 +77,8 @@ function StatRow({
 }
 
 export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open }) {
+  // You are always live, so both are fresh once the opponent has synced.
+  const { synced } = useContext(SyncContext);
   return (
     <Enter order={2}>
       <div className="v3-summary">
@@ -123,6 +104,7 @@ export function MatchSummary({ data, onOpen }: { data: Snapshot; onOpen: Open })
           onYou={() => onOpen('spread')}
           onOpp={() => onOpen('opp')}
         />
+        <p className="v3-summary-sync">{synced ? 'Both synced just now' : 'Saksham’s numbers as of 2:26 PM'}</p>
       </div>
     </Enter>
   );

@@ -154,18 +154,8 @@ export const v3 = {
     ease: 'easeOut' as const,
   },
   vs: { delay: 1.15, from: { scale: 0.6, rotate: -14 }, spring: { type: 'spring' as const, stiffness: 420, damping: 18 } },
-  /** Crown drops once the count has finished, bounces once, then shines once. */
-  crown: {
-    delay: 1.2,
-    drop: { y: [-24, 0, -7, 0], times: [0, 0.55, 0.78, 1], duration: 0.6, ease: 'easeOut' as const },
-    shine: { delay: 1.85, duration: 0.6, ease: ease.inOut },
-    /** Arc to the new leader when the lead changes. */
-    hop: { height: 56, duration: 0.7, ease: ease.inOut },
-  },
-  /** Lead pill, then prize line, then Match summary. */
+  /** Prize line, then Match summary. */
   content: { delay: 0.5, stagger: 0.06, distance: 8, duration: 0.35, ease: ease.out },
-  /** Lead pill text and colour when the lead changes. */
-  leadSwap: { duration: 0.3, ease: ease.inOut },
   press: { scale: 0.97 },
   /** Torty tip: appears once per visit, then fades. */
   tip: { delay: 1.2, hold: 5, duration: 0.3, rise: 8, ease: ease.out },

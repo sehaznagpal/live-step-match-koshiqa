@@ -1,4 +1,5 @@
 // The v2 collapsed summary, fed with v3's numbers so a lead change shows here too.
+import type { CSSProperties } from 'react';
 import { CountUp } from '../components/animated';
 import { LeadBar, Pressable, StatusBar } from '../components/atoms';
 import { Avatar } from '../components/molecules';
@@ -9,7 +10,8 @@ export function CollapsedV3({ data, shown, onClick }: { data: Snapshot; shown: b
   const word = leader === 'You' ? 'Ahead by' : 'Behind by';
   return (
     <section className="arena-collapsed" data-tone="light" onClick={onClick}>
-      <div className="split" />
+      {/* The diagonal sits at your share of the two scores. */}
+      <div className="split" style={{ '--share': `${(data.you.points / (data.you.points + data.opp.points)) * 100}%` } as CSSProperties} />
       <StatusBar />
       <Pressable className="compact-bar" aria-label="Back to the top">
         <span className="compact-scores">
