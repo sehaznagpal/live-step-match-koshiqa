@@ -23,6 +23,8 @@ const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
 const TOPMOST = 250;
 /** The score that fills the arena. Up to here the scale is fixed; past it the camera pulls back. */
 const FULL = 1000;
+/** The share of the arena a bar fills before it has any points; the points fill the rest. */
+const BASE = 0.25;
 /** Points between one background line and the next. */
 const MARK_EVERY = 250;
 /** Enough lines to fill the arena however far the camera pulls back. */
@@ -32,19 +34,21 @@ const HOLDS = { leader: 136, other: 106 };
 /** The room a label takes between a short bar and its avatar. */
 const LABEL_ROOM = 26;
 
-/** One scale for both bars, so their heights are always in true proportion. */
+/** One camera for both bars. It pulls back only when the leader would outgrow the arena. */
 function camera(a: number, b: number) {
-  const scale = (TOPMOST - FOOT) / Math.max(FULL, a, b);
-  return { scale, height: (points: number) => FOOT + points * scale };
+  const zoom = 1 / Math.max(1, BASE + ((1 - BASE) * Math.max(a, b)) / FULL);
+  const base = (TOPMOST - FOOT) * BASE * zoom;
+  const scale = ((TOPMOST - FOOT) * (1 - BASE) * zoom) / FULL;
+  return { base, scale, height: (points: number) => FOOT + base + points * scale };
 }
 
 /** A faint line every 250 points, closing up as the camera pulls back. */
-function Marks({ scale }: { scale: number }) {
+function Marks({ base, scale }: { base: number; scale: number }) {
   const reduced = useReducedMotion();
   return (
     <span className="v3-marks" aria-hidden>
       {Array.from({ length: MARKS }, (_, i) => {
-        const y = -(i + 1) * MARK_EVERY * scale;
+        const y = -(base + (i + 1) * MARK_EVERY * scale);
         return <motion.i key={i} initial={{ y }} animate={{ y }} transition={reduced ? { duration: 0 } : cameraMove} />;
       })}
     </span>
@@ -185,7 +189,7 @@ export function Hero({
 
       {/* Ends under the curve, so nothing coloured reaches the hero's edge. */}
       <div className="v3-stage">
-        <Marks scale={view.scale} />
+        <Marks base={view.base} scale={view.scale} />
         <Player side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} jump={jumps.You} height={view.height(data.you.points)} />
         <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} height={view.height(data.opp.points)} />
       </div>
