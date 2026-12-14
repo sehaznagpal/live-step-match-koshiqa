@@ -96,7 +96,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['hold', 'Hold to activate'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Takeover', 'surge', [
+      group('takeover', 'Activation animation', 'surge', [
         ['surge', 'Ember surge'],
         ['charge', 'Charge and release'],
         ['slam', 'Power slam'],

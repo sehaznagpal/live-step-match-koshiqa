@@ -363,6 +363,15 @@
   text-underline-position: from-font;
 }
 
+/* One gap down the use sheet: rows with no fill lose the padding that added to it. */
+.v3 .shoe-sheet.is-use {
+  gap: 14px;
+}
+
+.v3 .shoe-sheet.is-use .shoe-row:is(.state-locked, .state-used, .state-opponent-used, .state-opponent-idle) {
+  padding-block: 0;
+}
+
 .v3 .shoe-sheet.is-activation .note {
   background: var(--bg-sunken);
   color: var(--text-secondary);

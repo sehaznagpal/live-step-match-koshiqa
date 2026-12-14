@@ -372,7 +372,7 @@ export function ShoeSheet({
 
   return (
     <motion.div
-      className={`shoe-sheet${activation ? ' is-activation' : ''}`}
+      className={`shoe-sheet${activation ? ' is-activation' : ''}${use ? ' is-use' : ''}`}
       role="dialog"
       aria-label="2× Shoe"
       initial={{ y: '100%' }}

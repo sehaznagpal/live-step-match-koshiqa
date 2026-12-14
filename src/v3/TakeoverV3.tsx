@@ -6,7 +6,9 @@ import { takeoverV3 } from '../motion';
 import { ShoeIcon } from '../components/atoms';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 
-const { release, total, fade, shake } = takeoverV3;
+const { release, total, fade, shake, line } = takeoverV3;
+/** Starts and ends gently. */
+const smooth = [0.4, 0, 0.2, 1] as const;
 /** The shoe's centre on the 393 × 852 board. */
 const CX = 196.5;
 const CY = 320;
@@ -14,9 +16,9 @@ const CY = 320;
 const NAV = { x: 197, y: 768 };
 const atNav = { y: NAV.y - CY, scale: 58 / 140 };
 /** When the shoe leaves the button, then heads back and lands in it. */
-const lifts = { surge: 0.35, charge: 0.45, slam: 0.25 };
-const back = 1.2;
-const land = 1.6;
+const lifts = { surge: 0.4, charge: 0.55, slam: 0.3 };
+const back = 3.15;
+const land = 3.7;
 
 /** Steady "random" numbers from 0 to 1, the same on every run. */
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
@@ -31,7 +33,7 @@ function EmbersIn({ to, until }: { to: { x: number; y: number }; until: number }
         const angle = ((i + scatter(i, 0.618)) / 30) * Math.PI * 2;
         const x = clamp(to.x + Math.cos(angle) * 320, 393) - to.x;
         const y = clamp(to.y + Math.sin(angle) * 520, 852) - to.y;
-        const delay = scatter(i, 0.414) * 0.12;
+        const delay = scatter(i, 0.414) * 0.16;
         return (
           <motion.circle
             key={i}
@@ -41,7 +43,7 @@ function EmbersIn({ to, until }: { to: { x: number; y: number }; until: number }
             fill={fire(i)}
             initial={{ x, y, opacity: 0 }}
             animate={{ x: 0, y: 0, opacity: [0, 1, 1, 0] }}
-            transition={{ duration: until - delay, delay, ease: 'easeIn', opacity: { duration: until - delay, delay, times: [0, 0.2, 0.9, 1] } }}
+            transition={{ duration: until - delay, delay, ease: smooth, opacity: { duration: until - delay, delay, times: [0, 0.25, 0.9, 1] } }}
           />
         );
       })}
@@ -65,7 +67,7 @@ function Burst({ angle, reach = 190, fall = 0 }: { angle: (i: number) => number;
             fill={fire(i)}
             initial={{ x: 0, y: 0, opacity: 0 }}
             animate={{ x: Math.cos(a) * far, y: Math.sin(a) * far + fall, opacity: [0, 1, 0] }}
-            transition={{ duration: 0.75, delay: release, ease: 'easeOut' }}
+            transition={{ duration: 1.2, delay: release, ease: 'easeOut' }}
           />
         );
       })}
@@ -87,7 +89,7 @@ function Sparks({ degrees }: { degrees: (i: number) => number }) {
             fill={fire(i)}
             initial={{ x: 70, opacity: 0 }}
             animate={{ x: 150 + scatter(i, 0.618) * 70, opacity: [0, 1, 0] }}
-            transition={{ duration: 0.6, delay: release, ease: 'easeOut' }}
+            transition={{ duration: 0.95, delay: release, ease: 'easeOut' }}
           />
         </g>
       ))}
@@ -106,7 +108,7 @@ function Shockwave({ stroke }: { stroke: string }) {
       strokeWidth="6"
       initial={{ r: 60, opacity: 0 }}
       animate={{ r: 420, opacity: [0, 1, 0] }}
-      transition={{ duration: 0.65, delay: release, ease: 'easeOut', opacity: { duration: 0.65, delay: release, times: [0, 0.05, 1] } }}
+      transition={{ duration: 1.1, delay: release, ease: 'easeOut', opacity: { duration: 1.1, delay: release, times: [0, 0.08, 1] } }}
     />
   );
 }
@@ -135,7 +137,7 @@ function Charge({ nav }: { nav: boolean }) {
   const at = nav ? { cx: NAV.x, cy: NAV.y, r: 46, until: lifts.charge } : { cx: CX, cy: CY, r: 92, until: release };
   return (
     <>
-      <motion.g initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.15, delay: at.until }}>
+      <motion.g initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.3, delay: at.until }}>
         <circle cx={at.cx} cy={at.cy} r={at.r} fill="none" stroke="rgba(255, 255, 255, 0.18)" strokeWidth="8" />
         <motion.circle
           cx={at.cx}
@@ -148,7 +150,7 @@ function Charge({ nav }: { nav: boolean }) {
           transform={`rotate(-90 ${at.cx} ${at.cy})`}
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: at.until, ease: 'easeIn' }}
+          transition={{ duration: at.until, ease: smooth }}
         />
       </motion.g>
       <Shockwave stroke="#fff" />
@@ -169,14 +171,14 @@ function Slam() {
         strokeWidth="2"
         initial={{ rx: 150, ry: 34, opacity: 0 }}
         animate={{ rx: 50, ry: 11, opacity: [0, 0.5, 0] }}
-        transition={{ duration: release, ease: 'easeIn' }}
+        transition={{ duration: release, ease: smooth }}
       />
       <motion.ellipse
         {...ground}
         strokeWidth="4"
         initial={{ rx: 50, ry: 11, opacity: 0 }}
         animate={{ rx: 230, ry: 52, opacity: [0, 0.9, 0] }}
-        transition={{ duration: 0.6, delay: release, ease: 'easeOut', opacity: { duration: 0.6, delay: release, times: [0, 0.05, 1] } }}
+        transition={{ duration: 1, delay: release, ease: 'easeOut', opacity: { duration: 1, delay: release, times: [0, 0.08, 1] } }}
       />
       <Burst angle={(i) => (side(i) * Math.PI) / 180} reach={170} fall={40} />
       <Sparks degrees={side} />
@@ -192,21 +194,22 @@ const arrivals: Record<ShoeVariants['takeover'], object> = {
     initial: { scale: 2.2, opacity: 0 },
     animate: { scale: [2.2, 0.9, 1.07, 1], opacity: 1 },
     transition: {
-      duration: 0.35,
-      delay: release - 0.16,
-      times: [0, 0.45, 0.72, 1],
-      opacity: { duration: 0.08, delay: release - 0.16 },
+      duration: 0.65,
+      delay: release - 0.3,
+      times: [0, 0.46, 0.72, 1],
+      ease: 'easeInOut',
+      opacity: { duration: 0.2, delay: release - 0.3 },
     },
   },
   charge: {
     initial: { scale: 0.85, opacity: 0 },
     animate: { scale: [0.85, 0.92, 1.16, 1], opacity: 1 },
-    transition: { duration: release + 0.25, times: [0, 0.72, 0.85, 1], opacity: { duration: 0.2 } },
+    transition: { duration: release + 0.4, times: [0, 0.67, 0.84, 1], ease: 'easeInOut', opacity: { duration: 0.3 } },
   },
   slam: {
     initial: { y: -460, opacity: 1 },
     animate: { y: [-460, 0, -12, 0] },
-    transition: { duration: 0.62, delay: release - 0.42, times: [0, 0.68, 0.84, 1], ease: ['easeIn', 'easeOut', 'easeIn'] },
+    transition: { duration: 0.9, delay: release - 0.61, times: [0, 0.68, 0.84, 1], ease: ['easeIn', 'easeOut', 'easeInOut'] },
   },
 };
 
@@ -215,7 +218,7 @@ function fromNav(variant: ShoeVariants['takeover']) {
   const lift = lifts[variant];
   const slam = variant === 'slam';
   // Slam climbs past the centre, spinning, and drops onto it.
-  const moments = slam ? [0, lift, release - 0.13, release, back, land, total] : [0, lift, release, release + 0.14, back, land, total];
+  const moments = slam ? [0, lift, release - 0.18, release, back, land, total] : [0, lift, release, release + 0.22, back, land, total];
   const times = moments.map((t) => t / total);
   const rise = slam ? [-64, 0] : [0, 0];
   const { y, scale } = atNav;
@@ -260,7 +263,7 @@ function Shine() {
           fill={`url(#${light})`}
           initial={{ x: -90 }}
           animate={{ x: 190 }}
-          transition={{ duration: 0.4, delay: release + 0.25, ease: 'easeInOut' }}
+          transition={{ duration: 0.7, delay: release + 0.35, ease: 'easeInOut' }}
         />
       </g>
     </svg>
@@ -276,6 +279,11 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
   const root = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onCovered, onDone });
   callbacks.current = { onCovered, onDone };
+  // A tap goes straight to where it would have ended.
+  const skip = () => {
+    callbacks.current.onCovered();
+    callbacks.current.onDone();
+  };
 
   useEffect(() => {
     const ms = (s: number) => s * 1000;
@@ -285,7 +293,7 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
         callbacks.current.onCovered();
         if (reduced) return;
         root.current?.parentElement?.animate(
-          ['0px, 0px', '3px, -2px', '-3px, 2px', '2px, 2px', '-2px, -1px', '0px, 0px'].map((at) => ({ transform: `translate(${at})` })),
+          ['0px, 0px', '2px, -1px', '-2px, 1px', '1px, 1px', '-1px, 0px', '0px, 0px'].map((at) => ({ transform: `translate(${at})` })),
           { duration: ms(shake) },
         );
       }, ms(release)),
@@ -299,11 +307,12 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
       ref={root}
       className="takeover"
       role="status"
+      onClick={skip}
       initial={{ opacity: 1 }}
       animate={{ opacity: 0 }}
-      transition={{ duration: fade, delay: total - fade }}
+      transition={{ duration: fade, delay: total - fade, ease: 'easeInOut' }}
     >
-      <motion.div className="takeover-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} />
+      <motion.div className="takeover-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} />
       {!reduced && (
         <svg className="takeover-fx" viewBox="0 0 393 852" aria-hidden>
           <Effect nav={nav} />
@@ -318,14 +327,14 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
           className="takeover-flash"
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 0.85, 0] }}
-          transition={{ duration: 0.22, delay: release - 0.03, times: [0, 0.25, 1] }}
+          transition={{ duration: 0.45, delay: release - 0.08, times: [0, 0.3, 1], ease: 'easeInOut' }}
         />
       )}
       <motion.p
         className="takeover-line"
         initial={{ opacity: 0, y: reduced ? 0 : 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, delay: release + 0.2 }}
+        transition={{ ...line, ease: 'easeOut' }}
       >
         2× Shoe on · {time}
       </motion.p>

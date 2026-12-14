@@ -139,7 +139,14 @@ export const takeover = {
 };
 
 /** v3's takeover, in seconds: gather until `release`, then settle and fade. */
-export const takeoverV3 = { release: 0.7, shake: 0.15, fade: 0.3, total: 1.8 };
+export const takeoverV3 = {
+  release: 0.8,
+  shake: 0.2,
+  /** The line is fully in by 1.3s and stays until the fade starts at 3.4s. */
+  line: { delay: 1, duration: 0.3 },
+  fade: 0.5,
+  total: 3.9,
+};
 
 /** Hourly breakdown Show / Hide. */
 export const disclose = { duration: 0.35, ease: ease.out };
@@ -182,15 +189,16 @@ export const leadCircle = {
   pop: { scale: [1, 1.14, 1], duration: 0.35 },
   /** The gift badge on the circle's corner. */
   badge: { scale: [1, 1.35, 0.95, 1], duration: 0.6, delay: 2.5, repeatDelay: 7.4 },
-  /** Straight up, one bounce on the way down, back out of sight. Heights are in shape heights. */
+  /** Out from behind the shape: up, a second in the air with a tiny float, back down. */
   jump: {
-    peak: 1.5,
-    bounce: 0.35,
-    opacity: [0, 1, 1, 1, 1, 1, 0],
-    times: [0, 0.15, 0.27, 0.37, 0.47, 0.8, 1],
-    duration: 1.8,
+    y: [0, -66, -70, -64, -66, 0],
+    opacity: [0, 1, 1, 0],
+    /** 350ms up, 1s in the air, 300ms down. */
+    times: [0, 0.212, 0.414, 0.616, 0.818, 1],
+    ease: ['easeOut', 'easeInOut', 'easeInOut', 'easeInOut', 'easeIn'] as ('easeOut' | 'easeIn' | 'easeInOut')[],
+    duration: 1.65,
     delay: 2.5,
-    repeatDelay: 6.2,
+    repeatDelay: 6.35,
   },
   /** The coin's one spin. */
   spin: 0.7,

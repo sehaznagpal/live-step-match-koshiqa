@@ -338,7 +338,7 @@
 
 /* Behind the shape, centred, so it shows only once it clears the top. */
 .v3-lead-jump {
-  top: 0;
+  top: calc(50% - 11px);
   left: calc(50% - 11px);
 }
 
@@ -398,7 +398,7 @@
 }
 
 .v3-summary-header .v3-link {
-  color: var(--you-strong);
+  color: var(--text-primary);
   font-size: 12px;
 }
 

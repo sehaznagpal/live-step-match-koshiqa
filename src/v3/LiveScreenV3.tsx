@@ -115,7 +115,7 @@ export function LiveScreenV3({
     setPickedFromSheet(fromSheet);
     setSheet('pick');
   };
-  const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' || sheet === 'shoes' ? sheet : null;
+  const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' ? sheet : null;
   const close = () => setSheet('closed');
   const openPrize = () => setSheet('reward');
   const shoeState = boosted ? 'Live' : 'Ready';
@@ -143,7 +143,7 @@ export function LiveScreenV3({
               >
                 <PointsOverview v3={{ empty: emptyHours, whose, mark, heading }} />
               </div>
-              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('shoes')} />
+              <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
             </div>
           </div>
 
@@ -175,7 +175,7 @@ export function LiveScreenV3({
                 shoesLeft={shoesLeft}
                 theirs={theirs.tiles}
                 onTab={setSide}
-                onHelp={() => setSheet('shoes')}
+                onHelp={() => setSheet('steps')}
                 onClose={close}
                 onUse={() => openSlotPicker(true)}
                 onCancel={() => setSheet(pickedFromSheet ? 'open' : 'closed')}

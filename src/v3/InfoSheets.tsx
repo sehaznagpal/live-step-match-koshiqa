@@ -8,7 +8,7 @@ import { CountUp } from '../components/animated';
 import { Glyph, ShoeIcon, sideClass, type Side } from '../components/atoms';
 import { stepCap, shoeBonus, spreadMax, pointsMax, type Numbers } from './data';
 
-export type InfoSheetKind = 'steps' | 'points' | 'spread' | 'opp' | 'shoes';
+export type InfoSheetKind = 'steps' | 'points' | 'spread' | 'opp';
 
 /** True when the device asks for reduced motion: everything is shown at rest. */
 const Still = createContext(false);
@@ -159,24 +159,6 @@ function StepsBody({ you }: { you: Numbers }) {
         </Rule>
       </Block>
     </>
-  );
-}
-
-// ---------- 2× Shoes ----------
-
-function ShoesBody() {
-  return (
-    <Block order={2} className="info-rules">
-      <Rule tone="flame" icon={<ShoeIcon size={23} />} title="Two Shoes each match">
-        Shoe 2 unlocks once Shoe 1 has been used.
-      </Rule>
-      <Rule icon={<Glyph icon="Clock" />} title="Pick a 30-min slot">
-        Once activated, a Shoe can't be paused.
-      </Rule>
-      <Rule icon={<Icon name="steps" />} title="Steps stop scoring at 15,000">
-        Only steps under the cap get doubled.
-      </Rule>
-    </Block>
   );
 }
 
@@ -335,14 +317,12 @@ const titles: Record<InfoSheetKind, string> = {
   points: 'Your Match Points',
   spread: 'Spread Score',
   opp: "Saksham's Match Points",
-  shoes: 'How 2× Shoes work',
 };
 
 const subtitles: Record<Exclude<InfoSheetKind, 'opp'>, string> = {
   steps: 'How your counted steps add up',
   points: 'Step Points + Spread Points. The most you can score is 1,000.',
   spread: 'Rewards moving across the day, not all at once',
-  shoes: 'Doubles your steps for one 30-min slot.',
 };
 
 /** Scrim and sheet. Render inside AnimatePresence so closing reverses the motion. */
@@ -397,7 +377,6 @@ export function InfoSheet({ kind, you, opp, onClose }: { kind: InfoSheetKind; yo
           </Block>
           {kind === 'steps' && <StepsBody you={you} />}
           {kind === 'spread' && <SpreadBody you={you} />}
-          {kind === 'shoes' && <ShoesBody />}
           {(kind === 'points' || kind === 'opp') && (
             <PointsBody
               side={kind === 'opp' ? 'Opponent' : 'You'}
