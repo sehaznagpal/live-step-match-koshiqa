@@ -21,8 +21,8 @@ const COLUMN: Record<Side, number> = { You: 50, Opponent: 219 };
  * line, 94px down the hero: 470 - 94, less the 126px of name and avatar on it.
  */
 const TOPMOST = 250;
-/** Pixels above the curve for one point, until the leader needs the camera back. */
-const PER_POINT = 0.18;
+/** The score that fills the arena. Up to here the scale is fixed; past it the camera pulls back. */
+const FULL = 1000;
 /** Points between one background line and the next. */
 const MARK_EVERY = 250;
 /** Enough lines to fill the arena however far the camera pulls back. */
@@ -34,7 +34,7 @@ const LABEL_ROOM = 26;
 
 /** One scale for both bars, so their heights are always in true proportion. */
 function camera(a: number, b: number) {
-  const scale = Math.min(PER_POINT, (TOPMOST - FOOT) / Math.max(a, b));
+  const scale = (TOPMOST - FOOT) / Math.max(FULL, a, b);
   return { scale, height: (points: number) => FOOT + points * scale };
 }
 

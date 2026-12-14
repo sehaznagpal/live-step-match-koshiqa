@@ -62,8 +62,8 @@ export function OptionsPanel({
                 <div className="options-group options-chips">
                   {(
                     [
-                      ['You', 'Simulate my jump (+240)'],
-                      ['Opponent', 'Simulate Saksham’s jump (+120)'],
+                      ['You', 'Simulate my jump (+75)'],
+                      ['Opponent', 'Simulate Saksham’s jump (+50)'],
                     ] as const
                   ).map(([side, label]) => (
                     <Pressable

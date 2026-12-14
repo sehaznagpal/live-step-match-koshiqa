@@ -32,7 +32,7 @@ export const snapshots: Snapshot[] = [
 ];
 
 /** What each "Simulate jump" button adds. */
-export const jumpPoints = { You: 240, Opponent: 120 };
+export const jumpPoints = { You: 75, Opponent: 50 };
 
 /** A snapshot with simulated jumps added, to the total and its Step Points. */
 export const withBonus = ({ you, opp }: Snapshot, bonus: { You: number; Opponent: number }): Snapshot => {
