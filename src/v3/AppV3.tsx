@@ -19,9 +19,9 @@ const themeTiming = {
 };
 
 function usePhoneScale() {
-  // From 700px the options column takes 320px on the right.
+  // From 700px the options column takes 420px on the right.
   const fit = () =>
-    Math.min(1, (window.innerHeight - 32) / 852, (window.innerWidth - 32 - (window.innerWidth >= 700 ? 320 : 0)) / 393);
+    Math.min(1, (window.innerHeight - 32) / 852, (window.innerWidth - 32 - (window.innerWidth >= 700 ? 420 : 0)) / 393);
   const [scale, setScale] = useState(fit);
   useEffect(() => {
     const onResize = () => setScale(fit());

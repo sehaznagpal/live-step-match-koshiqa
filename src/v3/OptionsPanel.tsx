@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
 import { allowed, colours, recommended, sections, settle, type OptionGroup, type Selection } from './options';
 
@@ -6,12 +6,12 @@ function Group({ group, value, onPick }: { group: OptionGroup; value: string; on
   return (
     <div className="options-group" role="group" aria-label={group.label}>
       <p className="options-label">{group.label}</p>
-      <div className="options-chips">
+      <div className={`options-chips${group.id === colours.id ? ' is-grid' : ''}`}>
         {group.options.map(({ id, label }) => (
           <Pressable key={id} className="options-chip" aria-pressed={value === id} onClick={() => onPick(id)}>
             {group.id === colours.id && <span className="swatch" data-pair={id} />}
             {label}
-            {group.recommended === id && <span className="options-dot" role="img" aria-label="Recommended" title="Recommended" />}
+            {group.recommended === id && <span className="options-dot" role="img" aria-label="Default" title="Default" />}
           </Pressable>
         ))}
       </div>
@@ -34,7 +34,6 @@ export function OptionsPanel({
   const [open, setOpen] = useState(false);
   const group = (g: OptionGroup) => (
     <Group
-      key={g.id}
       group={{ ...g, options: g.options.filter((o) => allowed(selection, g.id, o.id)) }}
       value={selection[g.id]}
       onPick={(id) => onChange(settle({ ...selection, [g.id]: id }, g.id))}
@@ -43,12 +42,12 @@ export function OptionsPanel({
   return (
     <>
       <Pressable className="options-open" aria-expanded={open} onClick={() => setOpen(true)}>
-        Options
+        Control panel
       </Pressable>
       {open && <div className="options-backdrop" onClick={() => setOpen(false)} />}
-      <aside className={`options${open ? ' is-open' : ''}`} aria-label="Explore options">
+      <aside className={`options${open ? ' is-open' : ''}`} aria-label="Control panel">
         <div className="options-header">
-          <h2>Explore options</h2>
+          <h2>Control panel</h2>
           <Pressable className="options-close" onClick={() => setOpen(false)}>
             Done
           </Pressable>
@@ -57,34 +56,38 @@ export function OptionsPanel({
           {sections.map((section) => (
             <details key={section.title} open>
               <summary>{section.title}</summary>
-              {section.groups.map(group)}
-              {section.title === 'States' && (
-                <div className="options-group options-chips">
-                  {(
-                    [
-                      ['You', 'Simulate my jump (+75)'],
-                      ['Opponent', 'Simulate Saksham’s jump (+50)'],
-                    ] as const
-                  ).map(([side, label]) => (
-                    <Pressable
-                      key={side}
-                      className="options-chip"
-                      onClick={() => {
-                        setOpen(false);
-                        onJump(side);
-                      }}
-                    >
-                      {label}
-                    </Pressable>
-                  ))}
-                </div>
-              )}
+              {section.groups.map((g) => (
+                <Fragment key={g.id}>
+                  {group(g)}
+                  {g.id === 'big-jump' && (
+                    <div className="options-group options-chips">
+                      {(
+                        [
+                          ['You', '+75 for me'],
+                          ['Opponent', '+50 for Saksham'],
+                        ] as const
+                      ).map(([side, label]) => (
+                        <Pressable
+                          key={side}
+                          className="options-chip"
+                          onClick={() => {
+                            setOpen(false);
+                            onJump(side);
+                          }}
+                        >
+                          {label}
+                        </Pressable>
+                      ))}
+                    </div>
+                  )}
+                </Fragment>
+              ))}
             </details>
           ))}
         </div>
         <div className="options-foot">
           <Pressable className="control" onClick={() => onChange(recommended())}>
-            Reset to recommended
+            Reset to defaults
           </Pressable>
           <Pressable className="control control-reset" onClick={onReset}>
             Reset

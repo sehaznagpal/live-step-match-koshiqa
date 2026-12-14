@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { bigJump } from '../motion';
 import { sideClass, type Side } from '../components/atoms';
 
-export type BigJumpStyle = 'fly' | 'overlay' | 'off';
+export type BigJumpStyle = 'fly' | 'overlay';
 /** A jump that has just landed. `n` tells one from the next. */
 export type Jump = { points: number; n: number };
 

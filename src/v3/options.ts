@@ -1,4 +1,4 @@
-// Everything the "Explore options" panel offers, and how a choice is kept in the address.
+// Everything the control panel offers, and how a choice is kept in the address.
 
 export const pairs = [
   { id: 'violet-tangerine', name: 'Violet × Tangerine' },
@@ -19,7 +19,7 @@ export type OptionGroup = {
 /** The colour pair is a group like any other; the panel adds swatches. */
 export const colours: OptionGroup = {
   id: 'colours',
-  label: 'Everywhere / Colour pair',
+  label: 'Colour pair',
   recommended: 'violet-tangerine',
   options: pairs.map(({ id, name }) => ({ id, label: name })),
 };
@@ -36,45 +36,44 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('pointer-at', 'Hero / Pointer tag position', 'leader', [
-        ['leader', 'On leader’s bar'],
-        ['between', 'Between bars'],
+      group('pointer-at', 'Lead tag', 'between', [
+        ['between', 'Edge'],
+        ['leader', 'Center'],
       ]),
-      group('live-hero', 'Hero / Live Shoe pattern', 'chevrons', [
-        ['chevrons', 'Chevron stripes'],
+      group('live-hero', 'Bar pattern', 'jitter', [
         ['jitter', 'Jittery speed lines'],
         ['speed', 'Speed lines'],
+        ['chevrons', 'Chevrons'],
         ['zigzag', 'Zigzag'],
         ['footprints', 'Footprints'],
       ]),
-      group('live-badge', 'Hero / 2× on avatar', 'corner', [
-        ['corner', 'Corner badge'],
-        ['pill', 'Bottom pill'],
+      group('live-badge', '2× label', 'corner', [
+        ['corner', 'Corner'],
+        ['pill', 'Bottom'],
         ['off', 'Off'],
       ]),
-      group('big-jump', 'Hero / Big jump', 'fly', [
+      group('big-jump', 'Big jump', 'fly', [
         ['fly', 'Flying numbers'],
-        ['overlay', 'Celebration overlay'],
-        ['off', 'Off'],
+        ['overlay', 'Celebration'],
       ]),
     ],
   },
   {
     title: 'Hour by hour',
     groups: [
-      group('hour-whose', 'Hour by hour / Whose wins', 'both', [
-        ['mine', 'Mine only'],
-        ['mine-grey', 'Mine + theirs in grey'],
-        ['both', 'Both players'],
+      group('hour-whose', 'Whose wins', 'both', [
+        ['both', 'Both'],
+        ['mine', 'Mine'],
+        ['mine-grey', 'Mine + grey'],
       ]),
-      group('hour-mark', 'Hour by hour / Win mark', 'crown', [
-        ['square', 'Square'],
+      group('hour-mark', 'Win mark', 'crown', [
         ['crown', 'Crown'],
+        ['square', 'Square'],
         ['gold', 'Gold crown'],
       ]),
-      group('empty-hours', 'Hour by hour / Empty hours', 'dot', [
-        ['dot', 'Dot'],
+      group('empty-hours', 'Empty hours', 'dash', [
         ['dash', 'Dash'],
+        ['dot', 'Dot'],
         ['blank', 'Blank'],
       ]),
     ],
@@ -82,26 +81,26 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: '2× Shoe',
     groups: [
-      group('ready-shoe', 'Shoe cards / Ready Shoe', 'dim', [
-        ['dim', 'Dim flame'],
-        ['full', 'Full flame'],
+      group('ready-shoe', 'Ready flame', 'dim', [
+        ['dim', 'Dim'],
+        ['full', 'Full'],
       ]),
-      group('shoe-button', 'Activation sheet / Activate button', 'swipe', [
-        ['swipe', 'Swipe to activate'],
-        ['ignite', 'Hold to ignite'],
+      group('shoe-button', 'Activate by', 'ignite', [
+        ['ignite', 'Hold'],
+        ['swipe', 'Swipe'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Activation animation / Effect', 'matchstick', [
+      group('takeover', 'Animation', 'surge', [
+        ['surge', 'Embers'],
+        ['charge', 'Charge'],
+        ['slam', 'Slam'],
         ['matchstick', 'Matchstick'],
-        ['surge', 'Ember surge'],
-        ['charge', 'Charge and release'],
-        ['slam', 'Power slam'],
       ]),
-      group('takeover-from', 'Activation animation / Starts from', 'sheet', [
-        ['centre', 'Centre'],
-        ['sheet', 'Sheet to nav'],
+      group('takeover-from', 'Starts from', 'sheet', [
+        ['sheet', 'Morph'],
+        ['centre', 'Center'],
       ]),
-      group('flame-colour', 'Everywhere / Flame colour', 'orange', [
+      group('flame-colour', 'Flame colour', 'orange', [
         ['orange', 'Orange'],
         ['green', 'Green'],
         ['blue', 'Blue'],
@@ -111,14 +110,14 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'States',
     groups: [
-      group('my-shoe', 'States / My Shoe', 'ready', [
+      group('my-shoe', 'My Shoe', 'ready', [
         ['ready', 'Ready'],
         ['live', 'Live'],
         ['used', 'Used'],
       ]),
-      group('opp-shoe', 'States / Opponent’s Shoe', 'unused', [
-        ['unused', 'Not used'],
-        ['live', 'Live now'],
+      group('opp-shoe', 'Saksham’s Shoe', 'unused', [
+        ['unused', 'Unused'],
+        ['live', 'Live'],
         ['ended', 'Just ended'],
       ]),
     ],

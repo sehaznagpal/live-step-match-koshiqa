@@ -557,13 +557,13 @@
   background: var(--fire);
 }
 
-/* ---------- Explore options ---------- */
+/* ---------- Control panel ---------- */
 
 .options {
   display: flex;
   flex-direction: column;
   background: #f4f4f6;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -571,11 +571,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 24px 12px;
+  padding: 28px 28px 14px;
 }
 
 .options h2 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -584,7 +584,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 24px 24px;
+  padding: 0 28px 28px;
 }
 
 .options details {
@@ -595,7 +595,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0;
+  padding: 18px 0;
+  font-size: 15px;
   font-weight: 700;
   list-style: none;
   cursor: pointer;
@@ -616,7 +617,7 @@
 }
 
 .options details[open] {
-  padding-bottom: 20px;
+  padding-bottom: 24px;
 }
 
 .options details[open] summary {
@@ -624,26 +625,44 @@
 }
 
 .options-group + .options-group {
-  margin-top: 16px;
+  margin-top: 20px;
 }
 
 .options-label {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .options-chips {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* The buttons that set off a jump sit right under its style. */
+.options-group + .options-chips {
+  margin-top: 10px;
+}
+
+.options-chips.is-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Tighter, so each pair's name stays on one line. */
+.options-chips.is-grid > .options-chip {
   gap: 6px;
-  margin-top: 8px;
+  padding-right: 8px;
+  padding-left: 10px;
+  white-space: nowrap;
 }
 
 .options-chip {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 14px;
   border: 1px solid var(--border-subtle);
   border-radius: 99px;
   background: var(--bg-card);
@@ -667,7 +686,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 24px 20px;
+  padding: 16px 28px 24px;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -690,7 +709,7 @@
 /* A full-height column on the right; the phone centres in what is left. */
 @media (min-width: 700px) {
   .page.page-v3 {
-    padding-right: 336px;
+    padding-right: 436px;
   }
 
   .options {
@@ -699,7 +718,7 @@
     right: 0;
     bottom: 0;
     z-index: 15;
-    width: 320px;
+    width: 420px;
     border-left: 1px solid var(--border-subtle);
   }
 }
@@ -720,6 +739,11 @@
 
   .options.is-open {
     display: flex;
+  }
+
+  .options-chips.is-grid > .options-chip {
+    gap: 5px;
+    font-size: 13px;
   }
 
   .options-close {

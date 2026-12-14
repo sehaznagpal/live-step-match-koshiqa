@@ -73,7 +73,7 @@ export function LiveScreenV3({
   const land = ({ side, n }: { side: Side; n: number }) => {
     const points = jumpPoints[side];
     setBonus((sum) => ({ ...sum, [side]: sum[side] + points }));
-    if (bigJump !== 'off') setJumps((now) => ({ ...now, [side]: { points, n } }));
+    setJumps((now) => ({ ...now, [side]: { points, n } }));
   };
   const handled = useRef(0);
   useEffect(() => {
