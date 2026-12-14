@@ -1,20 +1,24 @@
 // v3's hour-strip marks and breakdown headings. v2 renders neither.
 import { Glyph, Pressable } from './atoms';
 
-export type HourWhose = 'mine' | 'both';
+export type HourWhose = 'mine' | 'mine-grey' | 'both';
 export type HourMarkShape = 'square' | 'crown' | 'gold' | 'square-crown';
 export type BreakdownHeading = 'scoreline' | 'pills';
 
 /** Flat crown, 10.6 wide and 8 tall, from its top-left corner. */
 const CROWN = 'M0 2L2.65 4.5L5.3 0L7.95 4.5L10.6 2L9.4 8H1.2Z';
 
+/** Deep enough to read on white. */
+const GOLD = { fill: '#d99a00', line: '#a66f00' };
+
 const neutral = (x: number, size: number, top: number) => (
   <rect className="hour-neutral" x={x + size / 2 - 3} y={top + size / 2 - 3} width="6" height="6" rx="1.5" />
 );
 
 /**
- * The mark for a played, synced hour: y you won, o opponent won, t tied.
- * `x`, `top` and `size` describe the hour's square on the strip.
+ * The mark for a won or tied hour: y you won, o opponent won, t tied. In
+ * `mine-grey` theirs is a grey square. `x`, `top` and `size` describe the hour's
+ * square on the strip.
  */
 export function HourMark({
   whose,
@@ -32,18 +36,25 @@ export function HourMark({
   size: number;
 }) {
   const mine = kind === 'y';
-  if ((!mine && kind !== 'o') || (whose === 'mine' && !mine)) return neutral(x, size, top);
+  if ((!mine && kind !== 'o') || (whose === 'mine-grey' && !mine)) return neutral(x, size, top);
   const colour = `var(--${mine ? 'you' : 'opp'})`;
   const square = <rect x={x} y={top} width={size} height={size} rx="2.5" fill={colour} />;
-  const crown = (y: number, fill = colour) => <path d={CROWN} transform={`translate(${x} ${y})`} fill={fill} />;
+  const crown = (y: number, gold: boolean) => (
+    <path
+      d={CROWN}
+      transform={`translate(${x} ${y})`}
+      fill={gold ? GOLD.fill : colour}
+      stroke={gold ? GOLD.line : undefined}
+      strokeWidth={gold ? 0.8 : undefined}
+      strokeLinejoin="round"
+    />
+  );
   if (shape === 'square') return square;
-  if (shape === 'crown') return crown(top + 1.3);
-  // Gold is for your wins; theirs keep their colour, so the two stay apart.
-  if (shape === 'gold') return crown(top + 1.3, mine ? 'var(--fire-core)' : colour);
+  if (shape === 'crown' || shape === 'gold') return crown(top + 1.3, shape === 'gold');
   return (
     <>
       {square}
-      {crown(top - 10)}
+      {crown(top - 10, true)}
     </>
   );
 }

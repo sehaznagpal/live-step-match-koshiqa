@@ -197,12 +197,6 @@
   pointer-events: auto;
 }
 
-.v3-lead-anchor {
-  position: relative;
-  display: block;
-}
-
-/* The face sits above the peeking gift and the pulse ring. */
 .v3-lead-face {
   position: relative;
   z-index: 1;
@@ -216,7 +210,7 @@
 }
 
 .v3-lead-badge,
-.v3-lead-peek {
+.v3-lead-jump {
   position: absolute;
   display: flex;
   align-items: center;
@@ -240,8 +234,8 @@
   height: 14px;
 }
 
-/* Behind the face, so it shows only where it clears the circle. */
-.v3-lead-peek {
+/* Behind the face, so it shows only once it clears the circle. */
+.v3-lead-jump {
   top: 11px;
   left: 11px;
   width: 24px;
@@ -268,40 +262,160 @@
   opacity: 0.45;
 }
 
-.v3-lead-split-gift {
+.v3-lead-inline-gift {
   display: flex;
 }
 
-.v3-lead-split-gift .glyph {
+.v3-lead-inline-gift .glyph {
   width: 16px;
   height: 16px;
 }
 
-.v3-lead-ring {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--side-strong);
-  border-radius: 50%;
+/* Pointer tag, ribbon, scoreboard and coin draw their own shapes. */
+.v3 .v3-lead-circle:is(.is-pointer, .is-ribbon, .is-flip, .is-coin) {
+  width: auto;
+  background: none;
+  box-shadow: none;
 }
 
-.v3 .v3-lead-circle.is-tied {
+.v3-lead-circle:is(.is-pointer, .is-ribbon) .v3-lead-face {
+  width: auto;
+  background: none;
+}
+
+.v3 .v3-lead-circle.is-pointer {
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1.5px solid var(--side-strong);
+  border-radius: 99px;
+  background: var(--bg-card);
+  color: var(--side-strong);
+}
+
+/* A square turned on its corner, on the side of the leader's bar. */
+.v3-lead-circle.is-pointer:is(.side-you, .side-opp)::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  background: var(--bg-card);
+  border: solid var(--side-strong);
+  transform: rotate(45deg);
+}
+
+.v3-lead-circle.is-pointer.side-you::before {
+  left: -6px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.v3-lead-circle.is-pointer.side-opp::before {
+  right: -6px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.v3-lead-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 28px;
+  background: var(--side-strong);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
+}
+
+.v3-lead-circle.is-ribbon .v3-lead-badge {
+  top: calc(50% - 11px);
+  right: -2px;
+}
+
+.v3 .v3-lead-circle:is(.is-flip, .is-coin) {
+  gap: 5px;
+}
+
+.v3-lead-board,
+.v3-lead-circle.is-flip .v3-lead-inline-gift {
+  height: 34px;
+  border-radius: 7px;
+  background: var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  color: var(--side-strong);
+}
+
+.v3-lead-board {
+  display: flex;
+  gap: 2px;
+  padding: 5px 4px 3px;
+  border-top: 3px solid var(--side-strong);
+}
+
+.v3-lead-digit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 12px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--bg-sunken);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  perspective: 60px;
+}
+
+/* The split across a flip digit. */
+.v3-lead-digit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--bg-card);
+}
+
+.v3-lead-digit > span {
+  display: block;
+}
+
+.v3-lead-circle.is-flip .v3-lead-inline-gift {
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+}
+
+.v3-lead-coin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid color-mix(in srgb, #fff 45%, var(--side-strong));
+  border-radius: 50%;
+  background: var(--side-strong);
+  color: var(--text-on-color);
+  font-family: var(--font-heading);
+}
+
+.v3-lead-circle.is-coin .v3-lead-inline-gift {
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  color: var(--side-strong);
+}
+
+.v3-lead-circle.is-tied {
+  --side-strong: var(--text-secondary);
+}
+
+.v3 .v3-lead-circle.is-tied:not(.is-pointer, .is-ribbon, .is-flip, .is-coin) {
   background: var(--bg-sunken);
   color: var(--text-secondary);
-}
-
-.v3-lead-tip {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--bg-card);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-  color: var(--text-secondary);
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 .v3-summary-prize {
@@ -316,6 +430,7 @@
 
 .v3-lead-circle {
   position: relative;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -857,7 +972,7 @@
 }
 
 .v3 .chart-now.chart-tag {
-  background: var(--surface-inverse);
+  background: var(--you);
 }
 
 .v3 .chart-synced.chart-tag {
@@ -876,18 +991,11 @@
   fill: #d2d2d7;
 }
 
-.v3 .hour-mark.is-unsynced {
-  fill: var(--text-muted);
-}
-
 .v3 .hour-hit {
   fill: transparent;
   cursor: pointer;
-  outline-offset: -1px;
-}
-
-.v3 .hour-hit:focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .v3 .hour-row.is-flash {

@@ -182,16 +182,20 @@ export const leadCircle = {
   pop: { scale: [1, 1.14, 1], duration: 0.35 },
   /** The gift badge on the circle's corner. */
   badge: { scale: [1, 1.35, 0.95, 1], duration: 0.6, delay: 2.5, repeatDelay: 7.4 },
-  /** From half out of the top: up, hold for about a second, back. */
-  peek: {
-    rest: -22,
-    y: [-22, -40, -40, -22],
-    times: [0, 0.2, 0.8, 1],
-    duration: 1.7,
+  /** Out of the top of the number in a small arc, a landing, then back out of sight. */
+  jump: {
+    x: [0, 7, 13, 13, 13],
+    y: [0, -44, -29, -29, 0],
+    opacity: [0, 1, 1, 1, 0],
+    times: [0, 0.2, 0.36, 0.78, 1],
+    duration: 1.9,
     delay: 2.5,
-    repeatDelay: 6.3,
+    repeatDelay: 6.1,
   },
-  pulse: { scale: [1, 1.55], opacity: [0.45, 0], duration: 1.4, delay: 2, repeatDelay: 3.6, ease: ease.out },
+  /** Flip scoreboard: each half of a digit's turn. */
+  flip: 0.2,
+  /** The coin's one spin. */
+  spin: 0.7,
 };
 
 /** v3 info sheets. Each step stays between 0.2 and 0.4 seconds. */

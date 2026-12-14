@@ -103,8 +103,8 @@ export function Hero({
   /** How to show the opponent's live Shoe; unset when it is not live. */
   oppHot?: OppInHero;
   circle: MiddleCircle;
-  /** Set when the circle is where the prize is shown. */
-  onPrize?: () => void;
+  /** Opens the Booster Card from the gift. */
+  onPrize: () => void;
   data: Snapshot;
   onRefresh: () => void;
   spins: number;

@@ -38,9 +38,12 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     groups: [
       group('middle-circle', 'Middle circle', 'badge', [
         ['badge', 'Number + gift badge'],
-        ['peek', 'Number + gift peek'],
+        ['jump', 'Number + gift jump'],
         ['split', 'Split chip'],
-        ['pulse', 'Lead pulse + gift'],
+        ['pointer', 'Pointer tag'],
+        ['ribbon', 'Ribbon'],
+        ['flip', 'Flip scoreboard'],
+        ['coin', 'Coin'],
       ]),
       group('booster-line', 'Booster Card line', 'tap', [
         ['tap', 'Tap the circle'],
@@ -54,6 +57,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     groups: [
       group('hour-whose', 'Whose wins', 'mine', [
         ['mine', 'Mine only'],
+        ['mine-grey', 'Mine + theirs in grey'],
         ['both', 'Both players'],
       ]),
       group('hour-mark', 'Win mark', 'crown', [
@@ -138,15 +142,23 @@ export type Selection = Record<string, string>;
 
 export const recommended = (): Selection => Object.fromEntries(groups.map((g) => [g.id, g.recommended]));
 
+/** Gold would not tell two players apart, so it goes when both are marked. */
+export const allowed = (selection: Selection, group: string, option: string) =>
+  !(group === 'hour-mark' && option === 'gold' && selection['hour-whose'] === 'both');
+
+export const settle = (selection: Selection): Selection =>
+  allowed(selection, 'hour-mark', selection['hour-mark']) ? selection : { ...selection, 'hour-mark': 'crown' };
+
 /** What the address asks for; anything missing or unknown falls back to recommended. */
 export function fromUrl(): Selection {
   const params = new URLSearchParams(window.location.search);
-  return Object.fromEntries(
+  const asked = Object.fromEntries(
     groups.map((g) => {
       const asked = params.get(g.id);
       return [g.id, g.options.some((o) => o.id === asked) ? asked! : g.recommended];
     }),
   );
+  return settle(asked);
 }
 
 /** Writes v=3 too, so a shared link does not open on someone's saved v2. */

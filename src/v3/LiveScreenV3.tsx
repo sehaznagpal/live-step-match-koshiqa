@@ -117,7 +117,7 @@ export function LiveScreenV3({
       <SyncContext.Provider value={{ syncing, synced: step > 0 }}>
         <div className="screen">
           <div className="scroller" ref={scroller}>
-            <Hero oppHot={oppLive ? oppInHero : undefined} circle={circle} onPrize={boosterLine === 'tap' ? openPrize : undefined} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+            <Hero oppHot={oppLive ? oppInHero : undefined} circle={circle} onPrize={openPrize} data={data} onRefresh={refresh} spins={spins} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
             <div className="v3-content">
               {boosterLine === 'hero' && <Prize onPrize={openPrize} />}
               <SwipeHint onClick={scrollToStats} />

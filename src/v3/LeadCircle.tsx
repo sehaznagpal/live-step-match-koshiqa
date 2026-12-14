@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'framer-motion';
 import { countUp, leadCircle, v3 } from '../motion';
 import { CountUp } from '../components/animated';
 import { Glyph, sideClass, type Side } from '../components/atoms';
 
-export type MiddleCircle = 'badge' | 'peek' | 'split' | 'pulse';
+export type MiddleCircle = 'badge' | 'jump' | 'split' | 'pointer' | 'ribbon' | 'flip' | 'coin';
 
 function Gap({ gap }: { gap: number }) {
   return <CountUp value={gap} fromZero delay={v3.vs.delay} format={(n) => `+${n}`} />;
@@ -28,7 +28,7 @@ function Face({ gap }: { gap: number }) {
   );
 }
 
-/** A small gift on the circle's corner that pops now and then. */
+/** A small gift on a corner or end that pops now and then. */
 function GiftBadge() {
   const reduced = useReducedMotion();
   const { scale, ...timing } = leadCircle.badge;
@@ -44,6 +44,15 @@ function GiftBadge() {
   );
 }
 
+/** A gift inside the shape, after the number. */
+function InlineGift() {
+  return (
+    <span className="v3-lead-inline-gift">
+      <Glyph icon="Gift" />
+    </span>
+  );
+}
+
 function NumberBadge({ gap }: { gap: number }) {
   return (
     <>
@@ -53,21 +62,23 @@ function NumberBadge({ gap }: { gap: number }) {
   );
 }
 
-/** The number, with a gift peeking over the top that rises out now and then. */
-function GiftPeek({ gap }: { gap: number }) {
+/** The number; its gift stays hidden until it jumps out, lands and drops back. */
+function GiftJump({ gap }: { gap: number }) {
   const reduced = useReducedMotion();
-  const { rest, y, ...timing } = leadCircle.peek;
+  const { x, y, opacity, times, ...timing } = leadCircle.jump;
   return (
     <>
-      <motion.span
-        className="v3-lead-peek"
-        aria-hidden
-        initial={{ y: rest }}
-        animate={{ y: reduced ? rest : y }}
-        transition={reduced ? undefined : { ...timing, repeat: Infinity }}
-      >
-        <Glyph icon="Gift" />
-      </motion.span>
+      {!reduced && (
+        <motion.span
+          className="v3-lead-jump"
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ x, y, opacity }}
+          transition={{ ...timing, times, ease: ['easeOut', 'easeIn', 'linear', 'easeIn'], repeat: Infinity }}
+        >
+          <Glyph icon="Gift" />
+        </motion.span>
+      )}
       <Face gap={gap} />
     </>
   );
@@ -79,45 +90,87 @@ function SplitChip({ gap }: { gap: number }) {
     <>
       <Face gap={gap} />
       <span className="v3-lead-divider" aria-hidden />
-      <span className="v3-lead-split-gift">
-        <Glyph icon="Gift" />
-      </span>
+      <InlineGift />
     </>
   );
 }
 
-/** The number with a soft ring that pulses outward, and the gift badge. */
-function LeadPulse({ gap }: { gap: number }) {
-  const reduced = useReducedMotion();
-  const { scale, opacity, ...timing } = leadCircle.pulse;
+/** A pill with a tail toward the leader's bar. */
+function PointerTag({ gap }: { gap: number }) {
   return (
     <>
-      {!reduced && (
-        <motion.span
-          className="v3-lead-ring"
-          aria-hidden
-          initial={{ opacity: 0 }}
-          animate={{ scale, opacity }}
-          transition={{ ...timing, repeat: Infinity }}
-        />
-      )}
       <Face gap={gap} />
+      <InlineGift />
+    </>
+  );
+}
+
+/** A flat banner with notched ends, the gift tucked into one. */
+function Ribbon({ gap }: { gap: number }) {
+  return (
+    <>
+      <span className="v3-lead-band">
+        <Face gap={gap} />
+      </span>
       <GiftBadge />
+    </>
+  );
+}
+
+/** Scoreboard digits that flip over when the lead changes, with a gift tile beside. */
+function FlipBoard({ gap }: { gap: number }) {
+  const reduced = useReducedMotion();
+  const turn = { duration: reduced ? 0 : leadCircle.flip };
+  const cells = gap === 0 ? ['Tied'] : ['+', ...String(gap)];
+  return (
+    <>
+      <span className="v3-lead-board">
+        {cells.map((cell, i) => (
+          <span key={cells.length - i} className="v3-lead-digit">
+            <AnimatePresence initial={false} mode="wait">
+              <motion.span key={cell} initial={{ rotateX: -90 }} animate={{ rotateX: 0 }} exit={{ rotateX: 90 }} transition={turn}>
+                {cell}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        ))}
+      </span>
+      <InlineGift />
+    </>
+  );
+}
+
+/** A flat coin that spins once when the lead changes, with the gift beside it. */
+function Coin({ gap }: { gap: number }) {
+  const reduced = useReducedMotion();
+  const [scope, animate] = useAnimate<HTMLSpanElement>();
+  const last = useRef(gap);
+  useEffect(() => {
+    if (last.current === gap) return;
+    last.current = gap;
+    if (!reduced) animate(scope.current, { rotateY: [0, 360] }, { duration: leadCircle.spin });
+  }, [gap]);
+  return (
+    <>
+      <span className="v3-lead-coin" ref={scope}>
+        {gap === 0 ? 'Tied' : <Gap gap={gap} />}
+      </span>
+      <InlineGift />
     </>
   );
 }
 
 const variants: Record<MiddleCircle, (props: { gap: number }) => ReactNode> = {
   badge: NumberBadge,
-  peek: GiftPeek,
+  jump: GiftJump,
   split: SplitChip,
-  pulse: LeadPulse,
+  pointer: PointerTag,
+  ribbon: Ribbon,
+  flip: FlipBoard,
+  coin: Coin,
 };
 
-/**
- * The gap between the two players, in the leader's colour. With `onPrize` it is a
- * button: a tap shows what you are playing for.
- */
+/** The gap between the two players, in the leader's colour. A tap opens the Booster Card. */
 export function LeadCircle({
   leader,
   gap,
@@ -127,60 +180,19 @@ export function LeadCircle({
   leader: Side;
   gap: number;
   variant: MiddleCircle;
-  onPrize?: () => void;
+  onPrize: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLSpanElement>(null);
   const tied = gap === 0;
   const Variant = variants[variant];
   const label = tied ? 'Scores are tied' : `${leader === 'You' ? 'You lead' : 'Saksham leads'} by ${gap} points`;
-
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
-
-  const face = <Variant gap={gap} />;
-  const className = `v3-lead-circle is-${variant} ${tied ? 'is-tied' : sideClass(leader)}`;
-
   return (
-    <span className="v3-lead-anchor" ref={root}>
-      {onPrize ? (
-        <button type="button" className={className} aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {face}
-        </button>
-      ) : (
-        <span className={className} role="img" aria-label={label}>
-          {face}
-        </span>
-      )}
-      <AnimatePresence>
-        {open && onPrize && (
-          <motion.span
-            className="v3-lead-tip"
-            initial={{ opacity: 0, y: 4, x: '-50%' }}
-            animate={{ opacity: 1, y: 0, x: '-50%' }}
-            exit={{ opacity: 0, x: '-50%' }}
-            transition={{ duration: 0.2 }}
-          >
-            Playing for a{' '}
-            <button
-              type="button"
-              className="v3-link"
-              onClick={() => {
-                setOpen(false);
-                onPrize();
-              }}
-            >
-              Booster Card
-            </button>
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </span>
+    <button
+      type="button"
+      className={`v3-lead-circle is-${variant} ${tied ? 'is-tied' : sideClass(leader)}`}
+      aria-label={`${label}. Open the Booster Card`}
+      onClick={onPrize}
+    >
+      <Variant gap={gap} />
+    </button>
   );
 }

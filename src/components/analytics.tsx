@@ -147,14 +147,14 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         </g>
         <circle cx={synced.x} cy={synced.y} r="4.5" fill="var(--bg-card)" stroke="var(--opp)" strokeWidth="2.5" />
         <circle cx={now.x} cy={now.y} r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
-        <path d={`M${now.x} 4V118`} stroke="var(--text-primary)" strokeWidth="1.2" strokeDasharray="3 3" />
+        <path d={`M${now.x} 4V118`} stroke={v3 ? 'var(--you)' : 'var(--text-primary)'} strokeWidth="1.2" strokeDasharray="3 3" />
         {Array.from(strip, (kind, i) =>
-          v3 && kind !== '?' && kind !== '_' ? (
+          v3 && (kind === 'y' || (v3.whose !== 'mine' && kind !== '?' && kind !== '_')) ? (
             <HourMark key={i} whose={v3.whose} shape={v3.mark} kind={kind} x={i * SQUARE_STEP} top={128} size={SQUARE} />
           ) : v3?.empty === 'blank' ? null : v3 ? (
             <rect
               key={i}
-              className={kind === '?' ? 'hour-mark is-unsynced' : 'hour-mark'}
+              className="hour-mark"
               x={i * SQUARE_STEP + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 4)}
               y={128 + SQUARE / 2 - (v3.empty === 'dot' ? 2.5 : 1.25)}
               width={v3.empty === 'dot' ? 5 : 8}
