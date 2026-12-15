@@ -188,6 +188,12 @@ export function Hero({
 
       {/* Just above the curve, between the two bars. */}
       <div className="v3-vs">
+        {/* The tail tip sits at the middle of the leader's bar; it slides across when the lead changes. */}
+        <motion.div
+          initial={false}
+          animate={{ x: { You: -39.5, Opponent: 39.5, Even: 0 }[leader], y: -1 }}
+          transition={reduced ? { duration: 0 } : cameraMove}
+        >
         <motion.div
           initial={reduced ? { opacity: 0 } : { opacity: 0, ...v3.vs.from }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}
@@ -198,6 +204,7 @@ export function Hero({
             gap={Math.abs(data.you.points - data.opp.points)}
             onPrize={onPrize}
           />
+        </motion.div>
         </motion.div>
       </div>
 
