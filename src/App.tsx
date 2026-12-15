@@ -1,31 +1,24 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { Pressable } from './components/atoms';
-import type { ArenaTone } from './components/arena';
+import type { EmptyHours } from './components/analytics';
+import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
-import { LiveScreen } from './screens/LiveScreen';
+import type { BigJumpStyle } from './screen/BigJump';
+import type { MyShoe, OppShoe } from './screen/data';
+import { LiveScreen } from './screen/LiveScreen';
+import { colours, fromUrl, startingStates, toUrl } from './panel/options';
+import { OptionsPanel } from './panel/OptionsPanel';
+import { forgetTip } from './screen/Torty';
+import type { LiveBadge, LiveHighlight } from './screen/LiveHighlight';
 
-const pairs = [
-  { id: 'violet-tangerine', name: 'Violet × Tangerine' },
-  { id: 'green-raspberry', name: 'Green × Raspberry' },
-  { id: 'green-plum', name: 'Green × Plum' },
-  { id: 'blue-red', name: 'Blue × Red' },
-] as const;
-
-const tones: ArenaTone[] = ['Light', 'Medium', 'Dark'];
-
-// Hands the cross-fade timing from motion.ts to the CSS transitions.
 const themeTiming = {
   '--theme-duration': `${themeSwitch.duration}s`,
   '--theme-ease': `cubic-bezier(${themeSwitch.ease.join(',')})`,
 };
 
-const PHONE = { width: 393, height: 852 };
-
-/** Shrinks the phone when the window is shorter or narrower than 393×852. */
 function usePhoneScale() {
   const fit = () =>
-    Math.min(1, (window.innerHeight - 32) / PHONE.height, (window.innerWidth - 32) / PHONE.width);
+    Math.min(1, (window.innerHeight - 32) / 852, (window.innerWidth - 32 - (window.innerWidth >= 700 ? 420 : 0)) / 393);
   const [scale, setScale] = useState(fit);
   useEffect(() => {
     const onResize = () => setScale(fit());
@@ -36,57 +29,57 @@ function usePhoneScale() {
 }
 
 export function App() {
-  const [pair, setPair] = useState<string>('green-plum');
+  const [selection, setSelection] = useState(fromUrl);
   const [run, setRun] = useState(0);
-  const [tone, setTone] = useState<ArenaTone>('Light');
-  const [switching, setSwitching] = useState<'pair' | 'tone'>('pair');
+  const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
   const scale = usePhoneScale();
-
+  useEffect(() => toUrl(selection), [selection]);
   return (
     <MotionConfig reducedMotion="user">
-      <main className="page">
-        <div className="phone-slot" style={{ width: PHONE.width * scale, height: PHONE.height * scale }}>
-          <div className="phone" data-pair={pair} data-switching={switching} style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}>
-            {/* A new key remounts the screen: the flow starts over, the colour pair stays. */}
-            <LiveScreen key={run} tone={tone} />
+        <ShoeVariantContext.Provider
+          value={
+            {
+              ready: selection['ready-shoe'],
+              from: selection['takeover-from'],
+              button: selection['shoe-button'],
+              takeover: selection.takeover,
+            } as ShoeVariants
+          }
+        >
+        <main className="page">
+          <div className="phone-slot" style={{ width: 393 * scale, height: 852 * scale }}>
+            <div
+              className="phone"
+              data-pair={selection[colours.id]}
+              data-flame={selection['flame-colour']}
+              style={{ ...themeTiming, transform: `scale(${scale})` } as CSSProperties}
+            >
+              <LiveScreen
+                key={run}
+                highlight={selection['live-hero'] as LiveHighlight}
+                badge={selection['live-badge'] as LiveBadge}
+                myShoe={selection['my-shoe'] as MyShoe}
+                oppShoe={selection['opp-shoe'] as OppShoe}
+                emptyHours={selection['empty-hours'] as EmptyHours}
+                bigJump={selection['big-jump'] as BigJumpStyle}
+                jump={jump}
+              />
+            </div>
           </div>
-        </div>
 
-        <aside className="controls">
-          <p>Colour pair</p>
-          {pairs.map(({ id, name }) => (
-            <Pressable
-              key={id}
-              className="control"
-              aria-pressed={pair === id}
-              onClick={() => {
-                setSwitching('pair');
-                setPair(id);
-              }}
-            >
-              <span className="swatch" data-pair={id} />
-              {name}
-            </Pressable>
-          ))}
-          <p className="control-heading">Arena tone</p>
-          {tones.map((name) => (
-            <Pressable
-              key={name}
-              className="control"
-              aria-pressed={tone === name}
-              onClick={() => {
-                setSwitching('tone');
-                setTone(name);
-              }}
-            >
-              {name}
-            </Pressable>
-          ))}
-          <Pressable className="control control-reset" onClick={() => setRun(run + 1)}>
-            Reset
-          </Pressable>
-        </aside>
-      </main>
+          <OptionsPanel
+            selection={selection}
+            onChange={setSelection}
+            onResetDemo={() => {
+              forgetTip();
+              setJump(null);
+              setSelection(startingStates);
+              setRun(run + 1);
+            }}
+            onJump={(side) => setJump((last) => ({ side, n: (last?.n ?? 0) + 1 }))}
+          />
+        </main>
+        </ShoeVariantContext.Provider>
     </MotionConfig>
   );
 }

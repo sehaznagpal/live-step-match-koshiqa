@@ -1,5 +1,3 @@
-/* Sizes, spacing and radii follow the Figma components. Colours come from theme.css. */
-
 *,
 *::before,
 *::after {
@@ -37,18 +35,11 @@ svg {
   display: block;
 }
 
-/* ---------- Type: Figma text styles ---------- */
-
-/* Excon: headings, numbers and scores. Everything else inherits Helvetica Neue. */
 .top-bar h1,
 .overview-header h3,
 .shoes-header h3,
 .sheet-title h2,
-.takeover-title,
-.score-points,
-.stat-chip,
 .compact-player,
-.gap-text strong .count,
 .gap-pill,
 .count-badge,
 .hour-row > span:not(:first-child),
@@ -57,7 +48,6 @@ svg {
   font-family: var(--font-heading);
 }
 
-/* Excon sits taller than Helvetica Neue. These keep each line the height it had. */
 .top-bar h1 {
   line-height: 23px;
 }
@@ -71,34 +61,17 @@ svg {
   line-height: 29px;
 }
 
-.takeover-title {
-  line-height: 63px;
-}
-
-.stat-chip {
-  line-height: 15px;
-}
-
 .shoe-button-label,
 .tab-count {
   line-height: 13px;
 }
 
-/* Heading/Display */
-.score-points {
-  font-size: 52px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-/* Heading/H1 */
 .compact-player {
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-/* Section titles: Body/18 Bold */
 .overview-header h3,
 .shoes-header h3 {
   font-size: 18px;
@@ -114,15 +87,8 @@ svg {
   line-height: normal;
 }
 
-/* Other titles */
 .sheet-title h2 {
   font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.takeover-title {
-  font-size: 52px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -133,8 +99,6 @@ svg {
   --side-soft: var(--you-soft);
   --side-ink: var(--tone-you-ink);
   --side-ring: var(--tone-you-ring);
-  --side-pill-bg: var(--tone-you-pill-bg);
-  --side-pill-ink: var(--tone-you-pill-ink);
 }
 
 .side-opp {
@@ -143,11 +107,7 @@ svg {
   --side-soft: var(--opp-soft);
   --side-ink: var(--tone-opp-ink);
   --side-ring: var(--tone-opp-ring);
-  --side-pill-bg: var(--tone-opp-pill-bg);
-  --side-pill-ink: var(--tone-opp-pill-ink);
 }
-
-/* ---------- Page ---------- */
 
 .page {
   min-height: 100dvh;
@@ -168,26 +128,8 @@ svg {
   background: var(--bg-card);
   box-shadow: 0 0 0 1px var(--border-subtle), 0 18px 50px rgba(0, 0, 0, 0.1);
   transform-origin: top left;
-  /* Clips scrolling children to the rounded corners in Safari. */
+
   isolation: isolate;
-}
-
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 200px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.controls p {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.control-heading {
-  margin-top: 12px;
 }
 
 .control {
@@ -219,8 +161,6 @@ svg {
   background: linear-gradient(90deg, var(--you) 50%, var(--opp) 50%);
 }
 
-/* ---------- Screen ---------- */
-
 .screen {
   position: absolute;
   inset: 0;
@@ -240,35 +180,12 @@ svg {
   display: none;
 }
 
-.below-arena {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding-top: 16px;
-  padding-bottom: 140px;
-}
-
 .analytics {
   display: flex;
   flex-direction: column;
-  /* With the section padding, 24px sits above each section title. */
+
   gap: 8px;
   width: 361px;
-}
-
-.pinned-status {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 393px;
-  height: 38px;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.pinned-status .split::before {
-  clip-path: polygon(0 0, 214px 0, 211.4px 100%, 0 100%);
 }
 
 .collapsed-layer {
@@ -278,7 +195,6 @@ svg {
   z-index: 3;
 }
 
-/* Two tinted halves with a slanted seam. */
 .split {
   position: absolute;
   inset: 0;
@@ -292,12 +208,9 @@ svg {
   background: var(--tone-you-bg);
 }
 
-.arena > .split::before,
 .arena-collapsed > .split::before {
   clip-path: polygon(0 0, 214px 0, 179px 100%, 0 100%);
 }
-
-/* ---------- Atoms ---------- */
 
 .status-bar {
   position: relative;
@@ -338,7 +251,6 @@ svg {
 }
 
 .icon-button-back,
-.icon-button-refresh,
 .icon-button-help,
 .icon-button-gift {
   width: 40px;
@@ -352,12 +264,6 @@ svg {
 .icon-button-chat-unread {
   width: 48px;
   height: 48px;
-}
-
-.icon-button-rewards {
-  width: 48px;
-  height: 48px;
-  background: var(--bg-sunken);
 }
 
 .icon-button-close {
@@ -419,7 +325,6 @@ svg {
   background: var(--you);
 }
 
-/* The white divider rides on the end of your fill. */
 .lead-bar-you::after {
   content: '';
   position: absolute;
@@ -438,16 +343,6 @@ svg {
   height: 14px;
   border-radius: 1px;
   background: var(--text-primary);
-}
-
-.stat-chip {
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: var(--tone-chip-bg);
-  color: var(--side-ink);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 .sync-label {
@@ -478,56 +373,10 @@ svg {
   background: var(--status-stale);
 }
 
-.sync-not-synced {
-  background: var(--text-muted);
-}
-
-.vs-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 23px;
-  background: var(--bg-card);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: var(--opp-strong);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.time-pill {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding: 4px 10px 4px 8px;
-  border-radius: 99px;
-  background: var(--bg-sunken);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.time-pill.urgent {
-  background: var(--surface-inverse);
-  color: var(--text-on-color);
-}
-
-/* ---------- Molecules ---------- */
-
 .avatar {
   position: relative;
   display: block;
   flex-shrink: 0;
-}
-
-.avatar-l {
-  width: 96px;
-  height: 96px;
-  --ring: 3px;
 }
 
 .avatar-s {
@@ -548,30 +397,6 @@ svg {
   inset: 0;
   border-radius: 50%;
   border: var(--ring) solid var(--side-ring);
-}
-
-.avatar.boosted {
-  --ring: 5px;
-}
-
-/* Covers the 96px avatar, so the crown uses Figma's own coordinates. */
-.avatar-crown {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.avatar-crown svg {
-  overflow: visible;
-}
-
-/* The stroke is painted under the fill: 2px of the 4px shows, all of it outside. */
-.crown-shape {
-  fill: var(--side-ring);
-  stroke: var(--tone-crown-line);
-  stroke-width: 4;
-  stroke-linejoin: round;
-  paint-order: stroke;
 }
 
 .button {
@@ -602,8 +427,7 @@ svg {
 }
 
 .button-pill-primary,
-.button-pill-ghost,
-.button-pill-dark {
+.button-pill-ghost {
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 700;
@@ -617,11 +441,6 @@ svg {
 .button-pill-ghost {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-}
-
-.button-pill-dark {
-  background: var(--surface-inverse);
-  color: var(--text-on-color);
 }
 
 .note {
@@ -658,123 +477,6 @@ svg {
   font-weight: 500;
 }
 
-.torty-tip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 343px;
-}
-
-.torty {
-  flex-shrink: 0;
-}
-
-.torty-bubble {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10.5px 32.5px 10.5px 12.5px;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 18px 18px 18px 4px;
-  background: var(--surface-tip);
-  box-shadow: 0 4px 16px rgba(26, 26, 31, 0.08);
-}
-
-.torty-title {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.torty-body {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.torty-close {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-}
-
-.score-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  color: var(--side-ink);
-}
-
-.score-name {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.score-row {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-}
-
-
-.score-unit {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.score-chips {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.gap-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  flex-shrink: 0;
-  width: 361px;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: var(--bg-card);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
-}
-
-.gap-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.gap-text {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.gap-text strong {
-  color: var(--side-strong, var(--text-primary));
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.gap-footer {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
 .top-bar {
   position: relative;
   display: flex;
@@ -805,64 +507,6 @@ svg {
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-/* ---------- Arena ---------- */
-
-.arena {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: 393px;
-  height: 507px;
-}
-
-.arena-boosted {
-  height: 533px;
-}
-
-.arena-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 120px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0),
-    rgba(255, 255, 255, 0.9) 70%,
-    #fff
-  );
-}
-
-.arena-players {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.arena-player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 150px;
-}
-
-.arena-vs {
-  padding-top: 25px;
-}
-
-.boost-pill {
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: var(--side-pill-bg);
-  color: var(--side-pill-ink);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .arena-collapsed {
@@ -908,8 +552,6 @@ svg {
   font-weight: 600;
 }
 
-/* ---------- Shoe button and bottom bar ---------- */
-
 .shoe-button {
   display: flex;
   flex-direction: column;
@@ -918,7 +560,6 @@ svg {
   width: 76px;
 }
 
-/* 4px white stroke sits outside the 76px circle, as in Figma. */
 .fab {
   position: relative;
   display: block;
@@ -927,24 +568,6 @@ svg {
   border-radius: 38px;
   background: var(--you-soft);
   box-shadow: 0 0 0 4px var(--bg-card), 0 6px 20px 2px rgba(0, 0, 0, 0.08);
-}
-
-.fab.glow {
-  box-shadow: 0 0 0 4px var(--bg-card), 0 0 28px 4px var(--accent-flame),
-    0 6px 20px rgba(0, 0, 0, 0.08);
-}
-
-.state-used-up .fab {
-  background: var(--bg-sunken);
-}
-
-.fab-ring {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke: var(--accent-flame);
-  stroke-width: 3.8;
 }
 
 .fab-shoe {
@@ -968,10 +591,6 @@ svg {
 
 .state-live .shoe-button-label {
   color: var(--text-primary);
-}
-
-.state-used-up .shoe-button-label {
-  color: var(--text-disabled);
 }
 
 .bottom-bar {
@@ -1005,18 +624,12 @@ svg {
   left: 24px;
 }
 
-.bottom-bar-bg .icon-button-rewards {
-  left: 289px;
-}
-
 .bottom-bar-shoe {
   position: absolute;
   top: 0;
   left: 143px;
   pointer-events: auto;
 }
-
-/* ---------- Shoe sheet ---------- */
 
 .sheet-outside {
   position: absolute;
@@ -1037,13 +650,12 @@ svg {
   padding: 8px 20px 28px;
   border-radius: 28px 28px 0 0;
   background: var(--bg-card);
-  /* No dark backdrop, so a soft shadow separates the sheet from the screen. */
+
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.14);
   touch-action: none;
   user-select: none;
 }
 
-/* Covers the gap under the sheet when the spring overshoots. */
 .shoe-sheet::after {
   content: '';
   position: absolute;
@@ -1078,7 +690,6 @@ svg {
   flex-direction: column;
   gap: 4px;
 }
-
 
 .sheet-title p {
   color: var(--text-secondary);
@@ -1141,8 +752,7 @@ svg {
   border-radius: 18px;
 }
 
-.shoe-row.state-ready,
-.shoe-row.state-scheduled {
+.shoe-row.state-ready {
   padding: 12px;
   background: var(--you-soft);
 }
@@ -1172,19 +782,8 @@ svg {
   letter-spacing: -0.01em;
 }
 
-.state-locked .shoe-row-title,
-.state-missed .shoe-row-title {
+.state-locked .shoe-row-title {
   color: var(--text-secondary);
-}
-
-.tag {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--surface-inverse);
-  color: var(--text-on-color);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0;
 }
 
 .shoe-row-body {
@@ -1261,8 +860,6 @@ svg {
   font-size: 13px;
 }
 
-/* ---------- Analytics ---------- */
-
 .segmented {
   display: flex;
   gap: 2px;
@@ -1327,17 +924,12 @@ svg {
   white-space: nowrap;
 }
 
-/* Which part of a label sits on its point. */
 .label-middle {
   transform: translateX(-50%);
 }
 
 .label-end {
   transform: translateX(-100%);
-}
-
-.label-above {
-  transform: translate(-100%, -100%);
 }
 
 .label-centred {
@@ -1353,81 +945,6 @@ svg {
   font-weight: 500;
 }
 
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  list-style: none;
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.key-line {
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-}
-
-.key-you {
-  background: var(--you);
-}
-
-.key-opp {
-  background: var(--opp);
-}
-
-.key-square {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--bg-sunken);
-}
-
-.key-dashed {
-  background: none;
-  border: 1px dashed var(--text-muted);
-}
-
-.breakdown-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 40px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.breakdown-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.breakdown-action {
-  flex-shrink: 0;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
 .hourly {
   overflow: hidden;
 }
@@ -1436,20 +953,6 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.hourly-summary {
-  display: flex;
-  gap: 8px;
-}
-
-.hourly-summary span {
-  padding: 6px 10px;
-  border-radius: 99px;
-  background: var(--side-soft);
-  color: var(--side-strong);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .hourly-columns,
@@ -1521,15 +1024,8 @@ svg {
   font-size: 11px;
 }
 
-/* ---------- Motion layers ---------- */
-
 .count {
   display: inline-block;
-}
-
-.count.shimmer {
-  mask-image: linear-gradient(100deg, #000 35%, rgba(0, 0, 0, 0.25) 50%, #000 65%);
-  mask-size: 300% 100%;
 }
 
 .sync-dot {
@@ -1541,33 +1037,6 @@ svg {
   inset: 0;
   border-radius: 50%;
   background: var(--status-live);
-}
-
-.vs-badge {
-  position: relative;
-  overflow: hidden;
-}
-
-.vs-text {
-  position: relative;
-}
-
-.vs-shine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, var(--opp-soft) 50%, transparent 65%);
-}
-
-.torty {
-  position: relative;
-  display: block;
-  width: 78px;
-  height: 78px;
-}
-
-.torty svg {
-  position: absolute;
-  inset: 0;
 }
 
 .shoe-button {
@@ -1592,12 +1061,6 @@ svg {
   flex-direction: column;
   align-items: center;
   align-self: stretch;
-}
-
-/* ---------- 2× Shoes card ---------- */
-
-.tip-slot {
-  flex-shrink: 0;
 }
 
 .shoes-card {
@@ -1645,7 +1108,7 @@ svg {
 
 .tile-live {
   border-color: var(--accent-flame);
-  /* Half the strength of the glow on the sheet's live row. */
+
   box-shadow: 0 0 24px color-mix(in srgb, var(--accent-flame) 50%, transparent);
 }
 
@@ -1675,7 +1138,6 @@ svg {
   background: var(--border-subtle);
 }
 
-/* Same share as the ring on the Shoe button. */
 .shoe-tile-progress span {
   display: block;
   width: 60%;
@@ -1695,8 +1157,6 @@ svg {
   cursor: default;
 }
 
-/* ---------- 2× takeover ---------- */
-
 .takeover {
   position: absolute;
   inset: 0;
@@ -1709,34 +1169,10 @@ svg {
   background: #fff;
 }
 
-.takeover-flame {
-  position: absolute;
-  top: 190px;
-  left: 121.5px;
-}
-
 .takeover-shoe {
   position: absolute;
   top: 250px;
   left: 126.5px;
   width: 140px;
   height: 140px;
-}
-
-.takeover-title,
-.takeover-sub {
-  position: absolute;
-  left: 20px;
-  width: 353px;
-  text-align: center;
-}
-
-.takeover-title {
-  top: 430px;
-}
-
-.takeover-sub {
-  top: 505px;
-  font-size: 15px;
-  font-weight: 500;
 }

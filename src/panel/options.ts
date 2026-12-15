@@ -1,5 +1,3 @@
-// Everything the control panel offers, and how a choice is kept in the address.
-
 export const pairs = [
   { id: 'violet-tangerine', name: 'Violet × Tangerine' },
   { id: 'green-raspberry', name: 'Green × Raspberry' },
@@ -8,15 +6,13 @@ export const pairs = [
 ];
 
 export type OptionGroup = {
-  /** Also the query parameter, so not "v" or "colours". */
   id: string;
   label: string;
-  /** The id of the default option. */
+
   recommended: string;
   options: { id: string; label: string }[];
 };
 
-/** The colour pair is a group like any other; the panel adds swatches. */
 export const colours: OptionGroup = {
   id: 'colours',
   label: 'Colour pair',
@@ -113,22 +109,15 @@ export type Selection = Record<string, string>;
 
 const defaultsOf = (list: OptionGroup[]): Selection => Object.fromEntries(list.map((g) => [g.id, g.recommended]));
 
-/** The States section describes the demo, not a variant. */
 const states = sections.find((section) => section.title === 'States')!.groups;
 
-/** Every variant back to its default, with the States as they are. */
 export const variantDefaults = (selection: Selection): Selection => ({
   ...selection,
   ...defaultsOf(groups.filter((g) => !states.includes(g))),
 });
 
-/** The States back to the start, with the variants as they are. */
 export const startingStates = (selection: Selection): Selection => ({ ...selection, ...defaultsOf(states) });
 
-/**
- * Matchstick is struck by swiping, so it brings Swipe with it, and picking
- * another button drops it for Lace up.
- */
 export const settle = (selection: Selection, changed?: string): Selection => {
   const next = { ...selection };
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
@@ -138,7 +127,6 @@ export const settle = (selection: Selection, changed?: string): Selection => {
   return next;
 };
 
-/** What the address asks for; anything missing or unknown falls back to recommended. */
 export function fromUrl(): Selection {
   const params = new URLSearchParams(window.location.search);
   const asked = Object.fromEntries(
@@ -150,10 +138,8 @@ export function fromUrl(): Selection {
   return settle(asked);
 }
 
-/** Writes v=3 too, so a shared link does not open on someone's saved v2. */
 export function toUrl(selection: Selection) {
   const url = new URL(window.location.href);
-  url.searchParams.set('v', '3');
   for (const [id, value] of Object.entries(selection)) url.searchParams.set(id, value);
   window.history.replaceState(null, '', url);
 }

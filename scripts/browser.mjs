@@ -1,4 +1,3 @@
-// A tiny headless-Chrome driver over the DevTools protocol, so the checks need no extra packages.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -44,7 +43,6 @@ export async function openBrowser() {
       socket.send(JSON.stringify({ id, method, params }));
     });
 
-  /** Runs an expression in the page and returns its value. */
   const run = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', {
       expression,
@@ -69,7 +67,7 @@ export async function openBrowser() {
     const exited = new Promise((resolve) => chrome.once('exit', resolve));
     chrome.kill();
     await exited;
-    // Chrome's helpers can still be writing for a moment after it exits.
+
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   };
 
@@ -77,7 +75,6 @@ export async function openBrowser() {
   return { send, run, size, goto, close };
 }
 
-/** Clicks by CSS selector, or by exact button text when it starts with "text=". */
 export const click = (page, target, index = 0) =>
   page.run(`(() => {
     const t = ${JSON.stringify(target)};

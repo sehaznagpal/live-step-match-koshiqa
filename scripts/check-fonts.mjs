@@ -1,20 +1,17 @@
-// Walks every visible piece of text in both versions and every state, and fails if
-// anything asks for, or is drawn in, a face other than Excon or Helvetica Neue.
-// Run: npm run check:fonts   (needs Google Chrome; set CHROME_PATH if it lives elsewhere)
 import { createServer } from 'vite';
 import { click, openBrowser, sleep } from './browser.mjs';
 
 const ASKED = ['Excon', 'Helvetica Neue'];
-/** What may actually draw the text. Helvetica and Arial only stand in for Helvetica Neue. */
+
 const DRAWN = /^(Excon( Variable)?|Helvetica Neue|Helvetica|Arial)$/;
-/** Headings, numbers and scores: these must ask for Excon. */
+
 const HEADINGS = [
-  '.top-bar h1', '.overview-header h3', '.shoes-header h3', '.sheet-title h2', '.takeover-title',
-  '.score-points', '.stat-chip', '.compact-player', '.gap-pill', '.gap-text strong', '.count-badge',
+  '.top-bar h1', '.overview-header h3', '.shoes-header h3', '.sheet-title h2', '.takeover-line',
+  '.count-badge',
   '.hour-row > span:not(:first-child)', '.shoe-button-label', '.tab-count',
-  '.v3-score', '.v3-lead-pill strong', '.v3-summary-header > span:first-child', '.v3-stat > .side-you',
-  '.v3-stat > .side-opp', '.info-title h2', '.info-term strong', '.info-figure', '.info-part strong', '.info-total strong',
-  '.info-fraction b', '.info-formula strong', '.info-sum > b', '.info-total-pill strong', '.v3-shoe-pill > span',
+  '.score', '.lead-pill strong', '.summary-header > span:first-child', '.stat > .side-you',
+  '.stat > .side-opp', '.info-title h2', '.info-term strong', '.info-figure', '.info-part strong', '.info-total strong',
+  '.info-fraction b', '.info-formula strong', '.info-sum > b', '.info-total-pill strong', '.shoe-pill > span',
 ].join(',');
 
 const server = await createServer({ server: { port: 0 }, logLevel: 'error' });
@@ -80,59 +77,37 @@ try {
   await page.send('DOM.enable');
   await page.send('CSS.enable');
 
-  for (const version of ['2', '3']) {
-    const name = `v${version}`;
-    await page.goto(`${base}?v=${version}`);
-    await page.run('localStorage.removeItem("step-match:v3-tip")');
-    await page.goto(`${base}?v=${version}`);
-    await sleep(2800);
-    await check(`${name} Default${version === '3' ? ' + Torty tip' : ' (Torty tip)'}`);
+  await page.goto(base);
+  await page.run('localStorage.removeItem("step-match:tip")');
+  await page.goto(base);
+  await sleep(2800);
+  await check('Default + Torty tip');
 
-    await press('.shoe-button');
-    await check(`${name} Shoe sheet`);
-    await press('[role=tab]', 700, 1);
-    await check(`${name} Shoe sheet, Saksham`);
-    await press('[role=tab]', 700, 0);
-    await press('text=Use');
-    await check(`${name} Pick a slot`);
-    await click(page, '.button-primary');
-    await sleep(650);
-    await check(`${name} 2× takeover`);
-    await sleep(2200);
-    await check(`${name} 2× live`);
-    await sleep(2600);
-    await check(`${name} 2× live, other label`);
-
-    await press('.swipe-hint', 1800);
-    await press('.breakdown-toggle');
-    await check(`${name} Scrolled + hourly breakdown`);
-    await press('.shoes-header button', 700, 1);
-    await check(`${name} 2× Shoes, Saksham`);
-
-    if (version === '3') {
-      await page.goto(`${base}?v=3`);
-      await sleep(2500);
-      await press('[aria-label=Refresh]', 1500);
-      await press('[aria-label=Refresh]', 2200);
-      await check('v3 Lead changed');
-      for (const [name, opener, expands] of [
-        ['Your steps', '[aria-label^="Your Steps"]', false],
-        ['Your Match Points', 'text=How points work', true],
-        ['Spread Score', '[aria-label^="Your Spread score"]', false],
-        ["Saksham's Match Points", '[aria-label^="Saksham\'s Steps"]', true],
-      ]) {
-        await press(opener, 1600);
-        await check(`v3 ${name} sheet`);
-        if (expands) {
-          await press('.info-toggle', 1600);
-          await check(`v3 ${name} calculation`);
-        }
-        await press('.info-done', 900);
-      }
-      await press('text=Booster Card', 1200);
-      await check('v3 Booster Card sheet');
+  await press('.shoe-button');
+  await check('Shoe sheet');
+  await press('[role=tab]', 700, 1);
+  await check('Shoe sheet, Saksham');
+  await press('[role=tab]', 700, 0);
+  await page.goto(base);
+  await sleep(2500);
+  await press('text=+50 for Saksham', 2200);
+  await check('Saksham jump');
+  for (const [name, opener, expands] of [
+    ['Your steps', '[aria-label^="Your Steps"]', false],
+    ['Your Match Points', '[aria-label^="Your"][aria-label$="Open the points breakdown"]', true],
+    ['Spread Score', '[aria-label^="Your Spread score"]', false],
+    ["Saksham's Match Points", '[aria-label^="Saksham\'s"][aria-label$="Open the points breakdown"]', true],
+  ]) {
+    await press(opener, 1600);
+    await check(`${name} sheet`);
+    if (expands) {
+      await press('.info-toggle', 1600);
+      await check(`${name} calculation`);
     }
+    await press('.info-done', 900);
   }
+  await press('[aria-label=Gift]', 1200);
+  await check('Booster Card sheet');
 
   const excon = await page.run(`({
     check: document.fonts.check('700 16px Excon') && document.fonts.check('500 16px Excon'),

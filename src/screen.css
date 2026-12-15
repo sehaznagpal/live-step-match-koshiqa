@@ -1,40 +1,20 @@
-/* v3 only. Everything is scoped to .version-switch or .v3, so v2 is untouched. */
-
-/* Headings and numbers that only v3 has. */
-.v3-lead-circle,
-.v3-stat > .side-you,
-.v3-stat > .side-opp,
-.v3-shoe-pill > span {
+.lead-circle,
+.stat > .side-you,
+.stat > .side-opp,
+.shoe-pill > span {
   font-family: var(--font-heading);
 }
 
-.v3-shoe-pill > span {
+.shoe-pill > span {
   line-height: 1.2;
 }
 
-.v3-stat > .side-you,
-.v3-stat > .side-opp {
+.stat > .side-you,
+.stat > .side-opp {
   line-height: 22px;
 }
 
-.version-switch {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 20;
-}
-
-/* On narrower windows the two options stack, to stay clear of the phone. */
-@media (min-width: 500px) and (max-width: 960px) {
-  .version-switch .segmented {
-    flex-direction: column;
-    border-radius: 18px;
-  }
-}
-
-/* ---------- Hero ---------- */
-
-.v3-hero {
+.hero {
   position: relative;
   width: 393px;
   height: 470px;
@@ -42,12 +22,8 @@
   overflow: hidden;
 }
 
-/*
- * The tint and the bars stop 12px above the hero's bottom edge. The curve already
- * covers everything below 18px, so only white ever meets white at the seam.
- */
-.v3-hero-bg,
-.v3-stage {
+.hero-bg,
+.stage {
   position: absolute;
   top: 0;
   right: 0;
@@ -55,15 +31,15 @@
   left: 0;
 }
 
-.v3-stage {
+.stage {
   overflow: hidden;
 }
 
-.v3-hero-bg {
+.hero-bg {
   background: linear-gradient(to bottom, #f2f2f4 381px, #e4e4e8 470px);
 }
 
-.v3-pinned {
+.pinned {
   position: absolute;
   top: 0;
   left: 0;
@@ -74,9 +50,9 @@
   pointer-events: none;
 }
 
-.v3-player {
+.player {
   position: absolute;
-  /* Cancels the stage's inset, so bars keep their Figma heights. */
+
   bottom: -12px;
   display: flex;
   flex-direction: column;
@@ -84,7 +60,7 @@
   width: 124px;
 }
 
-.v3-meta {
+.meta {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -92,13 +68,13 @@
   margin-bottom: 10px;
 }
 
-.v3-name {
+.name {
   color: var(--side-strong);
   font-size: 15px;
   font-weight: 500;
 }
 
-.v3 .v3-meta .sync-label {
+.phone .meta .sync-label {
   height: auto;
   padding: 0;
   background: none;
@@ -106,25 +82,24 @@
   font-size: 11px;
 }
 
-.v3 .v3-meta .sync-dot {
+.phone .meta .sync-dot {
   width: 6px;
   height: 6px;
 }
 
-.v3-avatar {
+.hero-avatar {
   position: relative;
   z-index: 2;
   width: 72px;
   height: 72px;
-  /* Floats just above the bar's 16px top face. */
+
   margin-bottom: 20px;
   border-radius: 50%;
   box-shadow: 0 0 0 3px var(--side-strong);
   transform-origin: 50% 100%;
 }
 
-/* Flat shadow on the top face. */
-.v3-avatar::after {
+.hero-avatar::after {
   content: '';
   position: absolute;
   top: calc(100% + 7px);
@@ -134,14 +109,14 @@
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.22), transparent);
 }
 
-.v3-avatar img {
+.hero-avatar img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.v3-bar {
+.bar {
   position: relative;
   z-index: 1;
   display: flex;
@@ -154,7 +129,7 @@
   transform-origin: 50% 100%;
 }
 
-.v3-face {
+.face {
   position: absolute;
   top: -16px;
   left: 0;
@@ -164,23 +139,23 @@
   clip-path: polygon(12px 0, 112px 0, 100% 100%, 0 100%);
 }
 
-.side-opp .v3-face {
+.side-opp .face {
   background: var(--opp-mid);
 }
 
-.v3-score {
+.score {
   font-family: var(--font-heading);
   font-size: 42px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-.v3-unit {
+.unit {
   font-size: 12px;
   font-weight: 500;
 }
 
-.v3-vs {
+.vs {
   position: absolute;
   right: 0;
   bottom: 40px;
@@ -191,12 +166,11 @@
   pointer-events: none;
 }
 
-.v3-vs > * {
+.vs > * {
   pointer-events: auto;
 }
 
-/* A button with no box of its own: the shapes inside draw themselves. */
-.v3-lead-circle {
+.lead-circle {
   position: relative;
   display: flex;
   align-items: center;
@@ -205,7 +179,7 @@
   font-weight: 700;
 }
 
-.v3-lead-pointer {
+.lead-pointer {
   position: relative;
   z-index: 1;
   display: flex;
@@ -215,16 +189,15 @@
   color: var(--side-strong);
 }
 
-/* The body sits clear of the tail. */
-.v3-lead-pointer.tail-left {
+.lead-pointer.tail-left {
   padding-left: 10px;
 }
 
-.v3-lead-pointer.tail-right {
+.lead-pointer.tail-right {
   padding-right: 10px;
 }
 
-.v3-lead-outline {
+.lead-outline {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -235,7 +208,7 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
-.v3-lead-points {
+.lead-points {
   display: flex;
   flex: 1;
   align-items: baseline;
@@ -245,17 +218,16 @@
   font-size: 15px;
 }
 
-.v3-lead-points small {
+.lead-points small {
   font-size: 10px;
   font-weight: 500;
 }
 
-.v3-lead-circle.is-tied {
+.lead-circle.is-tied {
   --side-strong: var(--text-secondary);
 }
 
-/* Above the bars, so each one rises out from under it. Placed as in Figma. */
-.v3-curve {
+.curve {
   position: absolute;
   bottom: -11px;
   left: 0;
@@ -263,9 +235,7 @@
   pointer-events: none;
 }
 
-/* ---------- Content ---------- */
-
-.v3-content {
+.content {
   display: flex;
   flex-direction: column;
   gap: 17px;
@@ -273,8 +243,7 @@
   padding: 8px 16px 16px;
 }
 
-.v3-summary {
-  /* Numbers, labels, padding and width, all together. */
+.summary {
   zoom: 0.9;
   align-self: center;
   margin: 0 auto;
@@ -289,8 +258,7 @@
   background: var(--bg-card);
 }
 
-/* A label set into a border, like a fieldset's legend. */
-.v3-border-label {
+.border-label {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -304,7 +272,7 @@
   line-height: 14px;
 }
 
-.v3-border-label.v3-summary-title {
+.border-label.summary-title {
   position: absolute;
   top: -9px;
   left: 50%;
@@ -317,46 +285,44 @@
   white-space: nowrap;
 }
 
-/* The rows and the bottom labels share three columns, so everything lines up. */
-.v3-stat,
-.v3-sync-chips {
+.stat,
+.sync-chips {
   display: grid;
   grid-template-columns: 1fr 120px 1fr;
   align-items: center;
 }
 
-.v3-stat {
+.stat {
   height: 28px;
 }
 
-.v3-stat > .side-you,
-.v3-stat > .side-opp {
+.stat > .side-you,
+.stat > .side-opp {
   color: var(--side-strong);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
 }
 
-.v3-sync-chips {
+.sync-chips {
   position: absolute;
   right: 16px;
   bottom: -9px;
   left: 16px;
 }
 
-.v3-sync-chips .v3-border-label {
+.sync-chips .border-label {
   padding: 2px 9px;
   border-radius: 99px;
   background: var(--bg-sunken);
   color: var(--text-secondary);
 }
 
-.v3-sync-chips > :last-child {
+.sync-chips > :last-child {
   grid-column: 3;
 }
 
-/* A value that opens a sheet. */
-.v3-value {
+.value {
   height: 28px;
   color: inherit;
   text-decoration: underline;
@@ -364,7 +330,7 @@
   text-underline-offset: 3px;
 }
 
-.v3-stat-label {
+.stat-label {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -375,33 +341,27 @@
   font-weight: 500;
 }
 
-.v3-stat-label > span {
+.stat-label > span {
   text-decoration: underline;
   text-underline-position: from-font;
 }
 
-.v3-analytics {
+.analytics-block {
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 361px;
-  /* Puts the Hour by hour title 24px below the content, as in Figma. */
+
   margin: 16px 16px 0;
   padding-bottom: 140px;
 }
 
-.v3-gap-behind {
+.gap-behind {
   background: var(--tone-opp-pill-bg);
   color: var(--tone-opp-pill-ink);
 }
 
-/* ---------- Bottom bar, Torty ---------- */
-
-/*
- * Softens whatever scrolls under the bar. 116px reaches 24px above the bar's top
- * edge. The mask fades the blur in too, so it has no hard line of its own.
- */
-.v3-nav-fade {
+.nav-fade {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -411,17 +371,17 @@
   background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-card) 85%, transparent));
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  /* Full strength by the bar's top edge, 24px down. */
+
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24px);
   mask-image: linear-gradient(to bottom, transparent, #000 24px);
   pointer-events: none;
 }
 
-.v3 .bottom-bar-bg .icon-button-chat-unread {
+.phone .bottom-bar-bg .icon-button-chat-unread {
   left: 289px;
 }
 
-.v3-torty {
+.torty {
   position: absolute;
   top: 11px;
   left: 24px;
@@ -431,11 +391,11 @@
   background: var(--bg-card);
 }
 
-.v3-torty img {
+.torty img {
   border-radius: 24px;
 }
 
-.v3-torty-dot {
+.torty-dot {
   position: absolute;
   top: -1px;
   left: 35px;
@@ -446,7 +406,7 @@
   background: var(--accent-flame);
 }
 
-.v3-tip {
+.tip {
   position: absolute;
   left: 26px;
   bottom: 81px;
@@ -457,24 +417,24 @@
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.06));
 }
 
-.v3-tip svg {
+.tip svg {
   position: absolute;
   inset: 0;
 }
 
-.v3-tip p {
+.tip p {
   position: relative;
   margin: 0 14px;
 }
 
-.v3 .v3-tip .v3-tip-title {
+.phone .tip .tip-title {
   margin-top: 10px;
   color: var(--you-strong);
   font-size: 11px;
   font-weight: 700;
 }
 
-.v3-tip-body {
+.tip-body {
   display: -webkit-box;
   overflow: hidden;
   font-size: 13px;
@@ -483,12 +443,11 @@
   -webkit-line-clamp: 2;
 }
 
-/* The live label is a white pill that replaces the v2 text under the button. */
-.v3 .shoe-button.state-live .shoe-button-label {
+.phone .shoe-button.state-live .shoe-button-label {
   visibility: hidden;
 }
 
-.v3-shoe-pill {
+.shoe-pill {
   position: absolute;
   top: 78px;
   left: -12px;
@@ -498,7 +457,7 @@
   pointer-events: none;
 }
 
-.v3-shoe-pill > span {
+.shoe-pill > span {
   grid-area: 1 / 1;
   justify-self: center;
   padding: 3px 10px;
@@ -511,53 +470,32 @@
   white-space: nowrap;
 }
 
-.v3-shoe-pill .is-time {
+.shoe-pill .is-time {
   color: var(--fire-tip);
 }
 
-.v3-shoe-pill .is-steps {
+.shoe-pill .is-steps {
   color: var(--you-strong);
 }
 
-/* ---------- Sheets ---------- */
-
-.v3-reward-art {
+.reward-art {
   border-radius: 24px;
 }
 
-.v3-reward-text {
+.reward-text {
   color: var(--text-secondary);
   font-size: 15px;
 }
 
-/* ---------- Player roles ---------- */
-
-/* Violet × Tangerine in v3: me is tangerine, the opponent violet. */
-.v3[data-pair='violet-tangerine'],
-.options .swatch[data-pair='violet-tangerine'] {
-  --you: #ff7a2f;
-  --you-strong: #c2410c;
-  --you-soft: #fff0e6;
-  --you-mid: #ffcdb0;
-  --opp: #8b5cf6;
-  --opp-strong: #6d3fd9;
-  --opp-soft: #f1ebfe;
-  --opp-mid: #d8c8fc;
-}
-
-/* ---------- Fire: 2× Shoe effects ---------- */
-
-.v3 {
+.phone {
   --fire: linear-gradient(90deg, var(--fire-core) 0 6%, var(--fire-mid) 20%, var(--fire-tip) 55%);
   --fire-soft: color-mix(in srgb, var(--fire-core) 25%, var(--bg-card));
 }
 
-.v3 .shoe-row-progress span,
-.v3 .shoe-tile-progress span {
+.phone .shoe-row-progress span,
+.phone .shoe-tile-progress span {
   background: var(--fire);
 }
-
-/* ---------- Control panel ---------- */
 
 .options {
   display: flex;
@@ -640,7 +578,6 @@
   margin-top: 10px;
 }
 
-/* The buttons that set off a jump sit right under its style. */
 .options-group + .options-chips {
   margin-top: 10px;
 }
@@ -650,7 +587,6 @@
   grid-template-columns: 1fr 1fr;
 }
 
-/* Tighter, so each pair's name stays on one line. */
 .options-chips.is-grid > .options-chip {
   gap: 6px;
   padding-right: 8px;
@@ -706,9 +642,8 @@
   display: none;
 }
 
-/* A full-height column on the right; the phone centres in what is left. */
 @media (min-width: 700px) {
-  .page.page-v3 {
+  .page {
     padding-right: 436px;
   }
 
@@ -776,59 +711,53 @@
   }
 }
 
-/* ---------- Collapsed header ---------- */
-
-/* v2's diagonal, centred on your share. The 35px run keeps its angle. */
-.v3 .arena-collapsed > .split::before {
+.phone .arena-collapsed > .split::before {
   clip-path: polygon(0 0, calc(var(--share) + 17.5px) 0, calc(var(--share) - 17.5px) 100%, 0 100%);
   transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 .arena-collapsed > .split::before {
+  .phone .arena-collapsed > .split::before {
     transition: none;
   }
 }
 
-/* ---------- Hour by hour ---------- */
-
-.v3 .label-above-start {
+.phone .label-above-start {
   transform: translateY(-100%);
 }
 
-/* Now and synced: loud at first, then gone. */
-.v3 .chart-tag {
+.phone .chart-tag {
   padding: 2px 8px;
   border-radius: 99px;
   color: var(--text-on-color);
   font-weight: 700;
   pointer-events: none;
-  /* The way in: a short fade and rise. */
+
   transition:
     opacity 0.3s ease-out,
     margin-top 0.3s ease-out;
 }
 
-.v3 .chart-now.chart-tag {
+.phone .chart-now.chart-tag {
   background: var(--you);
 }
 
-.v3 .chart-synced.chart-tag {
+.phone .chart-synced.chart-tag {
   background: var(--opp-strong);
 }
 
-.v3 .chart-tag.is-waiting {
+.phone .chart-tag.is-waiting {
   margin-top: 5px;
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 .chart-tag {
+  .phone .chart-tag {
     transition: none;
   }
 }
 
-.v3 .chart-tag.is-faded {
+.phone .chart-tag.is-faded {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -836,22 +765,22 @@
     visibility 0s 0.6s;
 }
 
-.v3 .hour-mark {
+.phone .hour-mark {
   fill: #d2d2d7;
 }
 
-.v3 .hour-hit {
+.phone .hour-hit {
   fill: transparent;
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.v3 .hour-row.is-flash {
-  animation: v3-row-flash 2.6s ease forwards;
+.phone .hour-row.is-flash {
+  animation: row-flash 2.6s ease forwards;
 }
 
-@keyframes v3-row-flash {
+@keyframes row-flash {
   0%,
   77% {
     background: var(--bg-sunken);
@@ -861,37 +790,32 @@
   }
 }
 
-.v3 .day-chart .chart-label {
+.phone .day-chart .chart-label {
   pointer-events: none;
 }
 
-.v3 .hourly-footnote {
+.phone .hourly-footnote {
   display: flex;
   align-items: flex-start;
   gap: 6px;
   line-height: 14px;
 }
 
-.v3 .hourly-footnote svg {
+.phone .hourly-footnote svg {
   flex-shrink: 0;
 }
 
-/* The gift in the top bar, drawn at the size of the other icons. */
-.v3 .icon-button-gift .glyph {
+.phone .icon-button-gift .glyph {
   width: 20px;
   height: 20px;
 }
 
-/* Above the stage, which would otherwise take the taps meant for these buttons. */
-.v3-hero .top-bar {
+.hero .top-bar {
   position: relative;
   z-index: 1;
 }
 
-/* ---------- Big jump ---------- */
-
-/* Behind the bars, so the numbers come out from the arena. */
-.v3-fly {
+.fly {
   position: absolute;
   left: 0;
   width: 124px;
@@ -899,18 +823,18 @@
   pointer-events: none;
 }
 
-.v3-fly > span {
+.fly > span {
   position: absolute;
   color: var(--side-strong);
   font-family: var(--font-heading);
   font-size: 23.5px;
   font-weight: 700;
-  /* Only the outer half of the stroke shows, as the fill is painted over it. */
+
   -webkit-text-stroke: 3px #fff;
   paint-order: stroke fill;
 }
 
-.v3-jump-overlay {
+.jump-overlay {
   position: absolute;
   inset: 0;
   z-index: 8;
@@ -923,20 +847,19 @@
   background: rgba(255, 255, 255, 0.88);
 }
 
-.v3-jump-overlay > strong {
+.jump-overlay > strong {
   color: var(--side-strong);
   font-family: var(--font-heading);
   font-size: 56px;
   font-weight: 700;
 }
 
-.v3-jump-overlay > span {
+.jump-overlay > span {
   color: var(--text-secondary);
   font-size: 15px;
 }
 
-/* Flat confetti, every third piece a dot. */
-.v3-jump-overlay > i {
+.jump-overlay > i {
   position: absolute;
   width: 8px;
   height: 12px;
@@ -944,27 +867,24 @@
   background: var(--side);
 }
 
-.v3-jump-overlay > i:nth-of-type(3n) {
+.jump-overlay > i:nth-of-type(3n) {
   width: 9px;
   height: 9px;
   border-radius: 50%;
 }
 
-/* Quieter than the lines and the axis: the rest of the day has not happened. */
-.v3 .day-chart .chart-left {
+.phone .day-chart .chart-left {
   color: #aeaeb2;
   font-size: 10px;
 }
 
-/* The bare handle keeps a finger-sized target without taking more room. */
-.v3 .swipe-hint {
+.phone .swipe-hint {
   align-self: center;
   margin: -8px 0;
   padding: 8px 24px;
 }
 
-/* The camera's lines, behind the bars and below the top bar. */
-.v3-marks {
+.marks {
   position: absolute;
   top: 94px;
   right: 0;
@@ -974,25 +894,24 @@
   pointer-events: none;
 }
 
-.v3-marks > i {
+.marks > i {
   position: absolute;
-  /* Level with the foot of the bars, where the curve ends. */
+
   bottom: 34px;
   left: 0;
   width: 100%;
   height: 1px;
-  /* In place and moving with the camera, but not drawn. */
+
   background: transparent;
 }
 
-.v3-label {
+.label {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* A bar too short for its points wears them just above its top face, under the avatar. */
-.v3-player.is-short .v3-label {
+.player.is-short .label {
   position: absolute;
   bottom: calc(100% + 17px);
   left: 0;
@@ -1003,28 +922,24 @@
   width: 100%;
   color: var(--side-strong);
   line-height: 22px;
-  animation: v3-label-in 0.3s 0.3s both;
+  animation: label-in 0.3s 0.3s both;
 }
 
-.v3-player.is-short .v3-score {
+.player.is-short .score {
   font-size: 22px;
 }
 
-/* The avatar's shadow would fall across the label. */
-.v3-player.is-short .v3-avatar::after {
+.player.is-short .hero-avatar::after {
   content: none;
 }
 
-@keyframes v3-label-in {
+@keyframes label-in {
   from {
     opacity: 0;
   }
 }
 
-/* ---------- Saksham's Shoe alert ---------- */
-
-/* A window just under the top bar, so the toast slides out from beneath it. */
-.v3 .alert-layer {
+.phone .alert-layer {
   position: absolute;
   top: 92px;
   right: 0;
@@ -1035,7 +950,7 @@
   pointer-events: none;
 }
 
-.v3 .alert-toast {
+.phone .alert-toast {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1049,14 +964,14 @@
   touch-action: none;
 }
 
-.v3 .alert-avatar {
+.phone .alert-avatar {
   position: relative;
   flex-shrink: 0;
   width: 40px;
   height: 40px;
 }
 
-.v3 .alert-avatar img {
+.phone .alert-avatar img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -1064,7 +979,7 @@
   box-shadow: 0 0 0 2px var(--opp-strong);
 }
 
-.v3 .alert-flame {
+.phone .alert-flame {
   position: absolute;
   right: -5px;
   bottom: -4px;
@@ -1076,12 +991,12 @@
   background: var(--bg-card);
 }
 
-.v3 .alert-flame svg {
+.phone .alert-flame svg {
   width: 100%;
   height: 100%;
 }
 
-.v3 .alert-text {
+.phone .alert-text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1089,19 +1004,19 @@
   min-width: 0;
 }
 
-.v3 .alert-text b {
+.phone .alert-text b {
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;
 }
 
-.v3 .alert-text small {
+.phone .alert-text small {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 15px;
 }
 
-.v3 .alert-use {
+.phone .alert-use {
   flex-shrink: 0;
   padding: 7px 11px;
   border-radius: 99px;
@@ -1111,8 +1026,7 @@
   font-weight: 700;
 }
 
-/* A small close button in the toast's top-right corner. */
-.v3 .alert-close {
+.phone .alert-close {
   position: absolute;
   top: 5px;
   right: 6px;

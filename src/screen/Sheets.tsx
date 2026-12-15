@@ -1,4 +1,3 @@
-// The Booster Card sheet. It moves and closes like the Shoe sheet.
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { sheet } from '../motion';
@@ -37,8 +36,8 @@ function Sheet({ label, title, onClose, children }: { label: string; title: stri
 export function RewardSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label="Booster Card" title="Booster Card" onClose={onClose}>
-      <img className="v3-reward-art" src="/assets/v3/booster-card.png" width={249} height={240} alt="Booster Card" />
-      <p className="v3-reward-text">You're playing for a Booster Card.</p>
+      <img className="reward-art" src="/assets/booster-card.png" width={249} height={240} alt="Booster Card" />
+      <p className="reward-text">You're playing for a Booster Card.</p>
       <RewardRows />
     </Sheet>
   );

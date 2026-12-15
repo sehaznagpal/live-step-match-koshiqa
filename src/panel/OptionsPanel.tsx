@@ -19,14 +19,12 @@ function Group({ group, value, onPick }: { group: OptionGroup; value: string; on
   );
 }
 
-/** A side panel on wide screens; under 700px a button that opens it as a bottom sheet. */
 export function OptionsPanel({
   selection,
   onChange,
   onJump,
   onResetDemo,
 }: {
-  /** Clears what has happened in the demo, leaving the variants as they are. */
   onResetDemo: () => void;
   onJump: (side: 'You' | 'Opponent') => void;
   selection: Selection;

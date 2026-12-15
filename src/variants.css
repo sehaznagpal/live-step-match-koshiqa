@@ -1,43 +1,38 @@
-/* v3's 2× Shoe variants. */
-
-/* ---------- Active Shoe: no glow in any style ---------- */
-
-.v3 .shoe-row.state-live,
-.v3 .tile-live {
+.phone .shoe-row.state-live,
+.phone .tile-live {
   position: relative;
   isolation: isolate;
   border-color: transparent;
   box-shadow: none;
 }
 
-.v3 .shoe-row.state-live,
-.v3 .tile-live:not(.tile-their-live) {
+.phone .shoe-row.state-live,
+.phone .tile-live:not(.tile-their-live) {
   background: var(--you-soft);
 }
 
-.v3 .tile-live.tile-their-live {
+.phone .tile-live.tile-their-live {
   background: var(--opp-soft);
 }
 
-.v3 .fab {
+.phone .fab {
   isolation: isolate;
 }
 
-.v3 .shoe-edge {
+.phone .shoe-edge {
   position: absolute;
   inset: -2px;
   border-radius: 18px;
   pointer-events: none;
 }
 
-.v3 .shoe-edge.is-round {
+.phone .shoe-edge.is-round {
   inset: -1.5px;
   border-radius: 50%;
 }
 
-/* Gradient rings: the middle is masked away. */
-.v3 .edge-stroke,
-.v3 .edge-moving {
+.phone .edge-stroke,
+.phone .edge-moving {
   padding: 1.5px;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -45,12 +40,11 @@
   mask-composite: exclude;
 }
 
-.v3 .edge-stroke {
+.phone .edge-stroke {
   background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
 }
 
-/* The nav button's stroke, a little see-through. */
-.v3 .shoe-edge.is-round {
+.phone .shoe-edge.is-round {
   opacity: 0.92;
 }
 
@@ -60,8 +54,7 @@
   initial-value: 0deg;
 }
 
-/* Fire running round the box, with a short silver glint in it. */
-.v3 .edge-moving {
+.phone .edge-moving {
   padding: 2.5px;
   background: conic-gradient(
     from var(--sweep),
@@ -73,23 +66,21 @@
     #eef1f6 325deg 340deg,
     var(--fire-core)
   );
-  animation: v3-sweep 2s linear infinite;
+  animation: sweep 2s linear infinite;
 }
 
-@keyframes v3-sweep {
+@keyframes sweep {
   to {
     --sweep: 360deg;
   }
 }
 
-.v3 .big-flame {
+.phone .big-flame {
   overflow: visible;
   pointer-events: none;
 }
 
-/* ---------- Activation sheet ---------- */
-
-.v3 .swipe-track {
+.phone .swipe-track {
   position: relative;
   align-self: stretch;
   height: 56px;
@@ -102,7 +93,7 @@
   -webkit-touch-callout: none;
 }
 
-.v3 .swipe-fill {
+.phone .swipe-fill {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -111,7 +102,7 @@
   background: var(--fire);
 }
 
-.v3 .swipe-label {
+.phone .swipe-label {
   position: absolute;
   inset: 0;
   display: flex;
@@ -122,7 +113,7 @@
   font-weight: 600;
 }
 
-.v3 .swipe-knob {
+.phone .swipe-knob {
   position: absolute;
   top: 4px;
   left: 4px;
@@ -136,24 +127,23 @@
   cursor: grab;
 }
 
-.v3 .swipe-knob:active {
+.phone .swipe-knob:active {
   cursor: grabbing;
 }
 
-.v3 .swipe-track.is-disabled {
+.phone .swipe-track.is-disabled {
   opacity: 0.4;
 }
 
-.v3 .swipe-track.is-disabled .swipe-knob {
+.phone .swipe-track.is-disabled .swipe-knob {
   cursor: default;
 }
 
-/* Activation: the Shoe in the middle, a back arrow in the corner, the Use sheet's gap. */
-.v3 .shoe-sheet.is-activation {
+.phone .shoe-sheet.is-activation {
   gap: 14px;
 }
 
-.v3 .stage-head {
+.phone .stage-head {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -162,19 +152,18 @@
   text-align: center;
 }
 
-.v3 .stage-head .icon-button {
+.phone .stage-head .icon-button {
   position: absolute;
   top: 0;
   left: 0;
 }
 
-/* The margins take back the artboard's empty edges, so the Shoe starts level with the arrow. */
-.v3 .stage-shoe {
+.phone .stage-shoe {
   display: flex;
   margin: -28px 0 -6px;
 }
 
-.v3 .stage-head h2 {
+.phone .stage-head h2 {
   font-family: var(--font-heading);
   font-size: 24px;
   line-height: 29px;
@@ -182,17 +171,17 @@
   letter-spacing: -0.01em;
 }
 
-.v3 .stage-head p {
+.phone .stage-head p {
   color: var(--text-secondary);
   font-size: 13px;
 }
 
-.v3 .stage-head p b {
+.phone .stage-head p b {
   color: var(--you-strong);
   font-weight: 700;
 }
 
-.v3 .stage-line {
+.phone .stage-line {
   align-self: stretch;
   overflow: hidden;
   font-size: 13px;
@@ -200,32 +189,28 @@
   text-align: center;
 }
 
-.v3 .stage-line p {
+.phone .stage-line p {
   padding-bottom: 14px;
 }
 
-.v3 .stage-line b {
+.phone .stage-line b {
   font-weight: 700;
 }
 
-.v3 .hold-button:disabled,
-.v3 .shoe-sheet.is-activation .button-primary:disabled {
+.phone .shoe-sheet.is-activation .button-primary:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-/* ---------- Takeover ---------- */
-
-.v3 .takeover {
+.phone .takeover {
   overflow: hidden;
 }
 
-/* Dark enough to hold the burst, with the screen still faintly there. */
-.v3 .takeover-backdrop {
+.phone .takeover-backdrop {
   background: rgba(14, 14, 16, 0.68);
 }
 
-.v3 .takeover-fx {
+.phone .takeover-fx {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -234,7 +219,7 @@
   pointer-events: none;
 }
 
-.v3 .takeover-shine {
+.phone .takeover-shine {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -242,14 +227,14 @@
   pointer-events: none;
 }
 
-.v3 .takeover-flash {
+.phone .takeover-flash {
   position: absolute;
   inset: 0;
   background: #fff;
   pointer-events: none;
 }
 
-.v3 .takeover-line {
+.phone .takeover-line {
   position: absolute;
   top: 430px;
   right: 16px;
@@ -262,14 +247,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 .edge-moving {
+  .phone .edge-moving {
     animation: none;
   }
 }
 
-/* ---------- A live Shoe in the hero and header ---------- */
-
-.v3 .opp-dot {
+.phone .opp-dot {
   display: inline-block;
   width: 6px;
   height: 6px;
@@ -279,84 +262,83 @@
   vertical-align: middle;
 }
 
-.v3 .compact-flame svg {
+.phone .compact-flame svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.v3 .compact-flame {
+.phone .compact-flame {
   width: 11px;
   height: 15px;
   margin-right: -3px;
 }
 
-.v3 .side-you .compact-flame {
+.phone .side-you .compact-flame {
   margin: 0 0 0 1px;
 }
 
-.v3 .side-you .bar-live {
+.phone .side-you .bar-live {
   --tint: var(--you-mid);
 }
 
-.v3 .side-opp .bar-live {
+.phone .side-opp .bar-live {
   --tint: var(--opp-mid);
 }
 
-.v3 .bar-live {
+.phone .bar-live {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-.v3 .v3-bar :is(.v3-score, .v3-unit) {
+.phone .bar :is(.score, .unit) {
   position: relative;
 }
 
-.v3 .bar-pattern {
+.phone .bar-pattern {
   width: 100%;
   height: 100%;
   fill: var(--tint);
   opacity: 0.5;
 }
 
-.v3 :is(.rise-speed, .rise-zigzag) {
+.phone :is(.rise-speed, .rise-zigzag) {
   fill: none;
   stroke: var(--tint);
   stroke-linecap: round;
 }
 
-.v3 .rise-speed {
+.phone .rise-speed {
   stroke-width: 3;
 }
 
-.v3 .rise-zigzag {
+.phone .rise-zigzag {
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
-/* Each moves up by exactly one repeat of its pattern. */
-.v3 .rise-chevrons {
-  animation: v3-rise-28 4s linear infinite;
+.phone .rise-chevrons {
+  animation: rise-28 4s linear infinite;
 }
 
-.v3 .rise-zigzag {
-  animation: v3-rise-24 3.5s linear infinite;
+.phone .rise-zigzag {
+  animation: rise-24 3.5s linear infinite;
 }
 
-@keyframes v3-rise-28 {
+@keyframes rise-28 {
   to {
     transform: translateY(-28px);
   }
 }
 
-.v3 .walk-print {
+.phone .walk-print {
   opacity: 0;
-  animation: v3-walk 5.6s ease-in-out infinite;
+  animation: walk 5.6s ease-in-out infinite;
 }
 
-@keyframes v3-walk {
+@keyframes walk {
   0% {
     opacity: 0;
   }
@@ -370,15 +352,13 @@
   }
 }
 
-@keyframes v3-rise-24 {
+@keyframes rise-24 {
   to {
     transform: translateY(-24px);
   }
 }
 
-/* ---------- 2× on a live player's avatar ---------- */
-
-.v3 .avatar-2x {
+.phone .avatar-2x {
   position: absolute;
   z-index: 1;
   display: flex;
@@ -394,8 +374,7 @@
   line-height: 1;
 }
 
-/* The words, on the same edge. */
-.v3 .avatar-2x.is-text {
+.phone .avatar-2x.is-text {
   bottom: -10px;
   left: 50%;
   height: 17px;
@@ -405,7 +384,7 @@
   transform: translateX(-50%);
 }
 
-.v3 .avatar-2x.is-corner {
+.phone .avatar-2x.is-corner {
   right: -5px;
   bottom: -5px;
   width: 25px;
@@ -413,42 +392,38 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3 :is(.rise-chevrons, .rise-zigzag, .walk-print) {
+  .phone :is(.rise-chevrons, .rise-zigzag, .walk-print) {
     animation: none;
   }
 
-  .v3 .walk-print {
+  .phone .walk-print {
     opacity: 0.8;
   }
 }
 
-/* ---------- 2× sheets ---------- */
-
-.v3 .shoe-help {
+.phone .shoe-help {
   display: flex;
   justify-content: center;
 }
 
-.v3 .shoe-help .button-text {
+.phone .shoe-help .button-text {
   text-decoration: underline;
   text-underline-position: from-font;
 }
 
-/* One gap down the use sheet: rows with no fill lose the padding that added to it. */
-.v3 .shoe-sheet.is-use {
+.phone .shoe-sheet.is-use {
   gap: 14px;
 }
 
-.v3 .shoe-sheet.is-use .shoe-row:is(.state-locked, .state-used, .state-opponent-used, .state-opponent-idle) {
+.phone .shoe-sheet.is-use .shoe-row:is(.state-locked, .state-used, .state-opponent-used, .state-opponent-idle) {
   padding-block: 0;
 }
 
-/* The use sheet's tip has no fill, so its padding would only widen the gap. */
-.v3 .shoe-sheet.is-use:not(.is-activation) .note {
+.phone .shoe-sheet.is-use:not(.is-activation) .note {
   padding-block: 0;
 }
 
-.v3 .shoe-status {
+.phone .shoe-status {
   flex-shrink: 0;
   padding: 6px 12px;
   border: 1px solid var(--border-subtle);
@@ -458,29 +433,21 @@
   font-weight: 700;
 }
 
-.v3 .shoe-sheet.is-activation .note b {
+.phone .shoe-sheet.is-activation .note b {
   color: var(--you-strong);
   font-weight: 700;
 }
 
-.v3 .shoe-sheet.is-activation .note {
+.phone .shoe-sheet.is-activation .note {
   background: var(--bg-sunken);
   color: var(--text-secondary);
 }
 
-.v3 .shoe-row.state-live.is-theirs {
+.phone .shoe-row.state-live.is-theirs {
   background: var(--opp-soft);
 }
 
-/* ---------- Hour winners ---------- */
-
-.v3 .hour-neutral {
-  fill: var(--text-disabled);
-}
-
-/* ---------- Hourly breakdown heading ---------- */
-
-.v3 .heading-pills {
+.phone .heading-pills {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -490,7 +457,7 @@
   font-weight: 700;
 }
 
-.v3 .heading-pill img {
+.phone .heading-pill img {
   width: 32px;
   height: 32px;
   margin: 0 2px;
@@ -499,13 +466,13 @@
   object-fit: cover;
 }
 
-.v3 .heading-pill b {
+.phone .heading-pill b {
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 700;
 }
 
-.v3 .heading-pill {
+.phone .heading-pill {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -515,48 +482,40 @@
   color: var(--side-strong);
 }
 
-.v3 .heading-pill small {
+.phone .heading-pill small {
   font-size: 11px;
   font-weight: 500;
 }
 
-/* ---------- Flame colour ---------- */
-
-/* Every fire effect reads these three, so swapping them recolours all of it. */
-.v3[data-flame='blue'] {
+.phone[data-flame='blue'] {
   --fire-core: #a5f3fc;
   --fire-mid: #38bdf8;
   --fire-tip: #1d4ed8;
 }
 
-.v3[data-flame='green'] {
+.phone[data-flame='green'] {
   --fire-core: #c8f5df;
   --fire-mid: #3cc48f;
   --fire-tip: #0e986a;
 }
 
-/* ---------- Excon weights ---------- */
-
-/* Numbers carry the most weight; headings, titles and labels sit a step under. */
-.v3 :is(.score-points, .stat-chip, .compact-player, .gap-pill, .gap-text strong .count, .count-badge, .tab-count, .shoe-button-label, .hour-row > span:not(:first-child), .hour-row.state-won > span:last-child, .hour-row.state-lost > span:last-child, .info-term strong, .info-figure, .info-part strong, .info-total strong, .info-fraction b, .info-fraction span, .info-formula strong, .info-sum > b, .info-total-pill strong) {
+.phone :is(.compact-player, .gap-pill, .count-badge, .tab-count, .shoe-button-label, .hour-row > span:not(:first-child), .hour-row.state-won > span:last-child, .hour-row.state-lost > span:last-child, .info-term strong, .info-figure, .info-part strong, .info-total strong, .info-fraction b, .info-fraction span, .info-formula strong, .info-sum > b, .info-total-pill strong) {
   font-weight: 700;
 }
 
-.v3 :is(.top-bar h1, .overview-header h3, .shoes-header h3, .sheet-title h2, .takeover-title, .takeover-line, .info-title h2) {
+.phone :is(.top-bar h1, .overview-header h3, .shoes-header h3, .sheet-title h2, .takeover-line, .info-title h2) {
   font-weight: 600;
 }
 
-/* ---------- Matchstick ---------- */
-
-.v3 .swipe-knob.is-match {
+.phone .swipe-knob.is-match {
   background: none;
 }
 
-.v3 .match {
+.phone .match {
   overflow: visible;
 }
 
-.v3 .swipe-spark {
+.phone .swipe-spark {
   position: absolute;
   z-index: 1;
   top: -3px;
@@ -568,13 +527,13 @@
   pointer-events: none;
 }
 
-.v3 .swipe-spark:nth-of-type(odd) {
+.phone .swipe-spark:nth-of-type(odd) {
   width: 4px;
   height: 4px;
   background: var(--fire-tip);
 }
 
-.v3 .takeover-match {
+.phone .takeover-match {
   position: absolute;
   top: 0;
   left: 0;
@@ -583,11 +542,11 @@
   pointer-events: none;
 }
 
-.v3 .match-body {
+.phone .match-body {
   display: flex;
 }
 
-.v3 .knob-shoe {
+.phone .knob-shoe {
   position: relative;
   display: block;
   width: 48px;
@@ -597,18 +556,13 @@
   transform: scaleX(-1);
 }
 
-/* The shoe at 84px, its back and flame at the middle of the white circle. */
-.v3 .knob-shoe .shoe-icon {
+.phone .knob-shoe .shoe-icon {
   position: absolute;
   top: -19px;
   left: -27px;
 }
 
-/*
- * A matchbox striker: 3px dots, 7px apart in rows 6px apart, every other row
- * half a step along. Two layers of one tile, the second shifted to fill the gaps.
- */
-.v3 .swipe-track.is-striker {
+.phone .swipe-track.is-striker {
   --dot: radial-gradient(circle, #332a2a 1.5px, transparent 1.9px);
   background-image: var(--dot), var(--dot);
   background-size: 7px 12px;
@@ -617,18 +571,15 @@
     3.5px 4px;
 }
 
-/* The striker lets its sparks and the fire's glow out past its edges. */
-.v3 .swipe-track.is-striker {
+.phone .swipe-track.is-striker {
   overflow: visible;
 }
 
-.v3 .swipe-track.is-striker .swipe-fill {
-  /* The fill itself is .swipe-fill's var(--fire), as on Hold to ignite; this only softens its edge. */
+.phone .swipe-track.is-striker .swipe-fill {
   box-shadow: 2px 0 8px 0 color-mix(in srgb, var(--fire-tip) 60%, transparent);
 }
 
-/* There for iOS to toggle, not to be seen. */
-.v3 .visually-hidden {
+.phone .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

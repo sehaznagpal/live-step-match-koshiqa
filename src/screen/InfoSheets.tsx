@@ -1,19 +1,14 @@
-// The info sheets from Figma "Live · Info sheets (v3)": your steps, your points,
-// your Spread Score and Saksham's points. The two points sheets expand in place
-// to show the calculation.
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
-import { info } from '../motion';
+import { info, instant } from '../motion';
 import { CountUp } from '../components/animated';
 import { Glyph, ShoeIcon, sideClass, type Side } from '../components/atoms';
 import { stepCap, shoeBonus, spreadMax, pointsMax, type Numbers } from './data';
 
 export type InfoSheetKind = 'steps' | 'points' | 'spread' | 'opp';
 
-/** True when the device asks for reduced motion: everything is shown at rest. */
 const Still = createContext(false);
 
-/** A button that presses down a little. */
 export function Press({ type = 'button', ...props }: HTMLMotionProps<'button'>) {
   const reduced = useReducedMotion();
   return (
@@ -21,7 +16,6 @@ export function Press({ type = 'button', ...props }: HTMLMotionProps<'button'>) 
   );
 }
 
-/** One block of sheet content. Blocks arrive top to bottom. */
 function Block({ order, className, children }: { order: number; className?: string; children: ReactNode }) {
   const still = useContext(Still);
   const { delay, stagger, distance, duration, ease } = info.content;
@@ -46,12 +40,12 @@ function Bar({ value, max }: { value: number; max: number }) {
   const width = `${(value / max) * 100}%`;
   return (
     <span className="info-track">
-      <motion.span initial={{ width: still ? width : '0%' }} animate={{ width }} transition={still ? { duration: 0 } : info.bar} />
+      <motion.span initial={{ width: still ? width : '0%' }} animate={{ width }} transition={still ? instant : info.bar} />
     </span>
   );
 }
 
-const Icon = ({ name }: { name: 'steps' | 'spread' }) => <img src={`/assets/v3/${name}.svg`} alt="" />;
+const Icon = ({ name }: { name: 'steps' | 'spread' }) => <img src={`/assets/${name}.svg`} alt="" />;
 
 function Rule({ icon, tone, title, children }: { icon: ReactNode; tone?: 'flame'; title: string; children: ReactNode }) {
   return (
@@ -65,14 +59,11 @@ function Rule({ icon, tone, title, children }: { icon: ReactNode; tone?: 'flame'
   );
 }
 
-// ---------- Booster Card ----------
-
-/** The two rows under the card. They arrive like the info sheets' content. */
 export function RewardRows() {
   const still = useReducedMotion() ?? false;
   return (
     <Still.Provider value={still}>
-      <div className="info-rules v3-reward-rows">
+      <div className="info-rules reward-rows">
         <Block order={0}>
           <Rule icon={<Icon name="steps" />} title="Doubles your best day">
             Your highest-step day this week counts twice.
@@ -88,8 +79,6 @@ export function RewardRows() {
   );
 }
 
-// ---------- Your steps ----------
-
 function Term({ order, className = '', icon, value, caption }: { order: number; className?: string; icon: ReactNode; value: ReactNode; caption: string }) {
   return (
     <Build order={order} className={`info-term ${className}`}>
@@ -100,7 +89,6 @@ function Term({ order, className = '', icon, value, caption }: { order: number; 
   );
 }
 
-/** A piece of the steps sum. The pieces land left to right. */
 function Build({ order, className, children }: { order: number; className: string; children: ReactNode }) {
   const still = useContext(Still);
   const { delay, stagger, distance, duration, ease } = info.sum;
@@ -162,8 +150,6 @@ function StepsBody({ you }: { you: Numbers }) {
   );
 }
 
-// ---------- Spread Score ----------
-
 function SpreadBody({ you }: { you: Numbers }) {
   return (
     <>
@@ -196,8 +182,6 @@ function SpreadBody({ you }: { you: Numbers }) {
   );
 }
 
-// ---------- Match Points ----------
-
 function Part({ icon, label, value, max, note }: { icon: 'steps' | 'spread'; label: string; value: number; max: number; note: string }) {
   return (
     <div className="info-part">
@@ -215,7 +199,6 @@ function Part({ icon, label, value, max, note }: { icon: 'steps' | 'spread'; lab
   );
 }
 
-/** A line of the calculation. Lines fade in one after another. */
 function Line({ order, className, children }: { order: number; className: string; children: ReactNode }) {
   const still = useContext(Still);
   const { delay, stagger, duration, ease } = info.formula;
@@ -259,7 +242,7 @@ function Calculation({ numbers }: { numbers: Numbers }) {
       initial={{ height: still ? 'auto' : 0, opacity: still ? 1 : 0 }}
       animate={{ height: 'auto', opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
-      transition={still ? { duration: 0 } : info.expand}
+      transition={still ? instant : info.expand}
     >
       <div className="info-calc">
         <Formula order={0} label={'Step Points  ·  steps counted ÷ cap × 700'} top={numbers.steps} bottom={stepCap} times={pointsMax.steps} result={numbers.stepPoints} />
@@ -302,15 +285,12 @@ function PointsBody({ side, numbers, open, onToggle }: { side: Side; numbers: Nu
           <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />
         </Press>
       </Block>
-      {/* The wrapper stays, so the sheet's spacing does not jump as it opens. */}
       <div className={`info-calc-slot ${sideClass(side)}`}>
         <AnimatePresence initial={false}>{open && <Calculation numbers={numbers} />}</AnimatePresence>
       </div>
     </>
   );
 }
-
-// ---------- Sheet ----------
 
 const titles: Record<InfoSheetKind, string> = {
   steps: 'Your steps',
@@ -325,12 +305,11 @@ const subtitles: Record<Exclude<InfoSheetKind, 'opp'>, string> = {
   spread: 'Rewards moving across the day, not all at once',
 };
 
-/** Scrim and sheet. Render inside AnimatePresence so closing reverses the motion. */
 export function InfoSheet({ kind, you, opp, onClose }: { kind: InfoSheetKind; you: Numbers; opp: Numbers; onClose: () => void }) {
   const still = useReducedMotion() ?? false;
   const [open, setOpen] = useState(false);
-  const spring = still ? { duration: 0 } : info.spring;
-  const fade = still ? { duration: 0 } : info.scrim;
+  const spring = still ? instant : info.spring;
+  const fade = still ? instant : info.scrim;
   return (
     <Still.Provider value={still}>
       <motion.div className="info-layer" initial={false} exit={{ opacity: 1 }} transition={spring}>

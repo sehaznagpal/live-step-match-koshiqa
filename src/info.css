@@ -1,5 +1,3 @@
-/* Info sheets, sized from Figma "Live · Info sheets (v3)". */
-
 .info-scrim {
   position: absolute;
   inset: 0;
@@ -31,7 +29,6 @@
   padding-bottom: 12px;
 }
 
-/* Keeps the bottom edge covered while the spring overshoots. */
 .info-sheet::after {
   content: '';
   position: absolute;
@@ -96,7 +93,6 @@
   letter-spacing: -0.01em;
 }
 
-/* Numbers and headings. */
 .info-title h2,
 .info-term strong,
 .info-figure,
@@ -320,7 +316,6 @@
   color: var(--text-secondary);
 }
 
-/* Cancels the column gap while there is nothing inside. */
 .info-calc-slot:empty {
   margin-top: -24px;
 }
@@ -416,8 +411,7 @@
   line-height: 22px;
 }
 
-/* Booster Card sheet. 4px on top of the sheet's own 16px gap makes 20px. */
-.v3-reward-rows {
+.reward-rows {
   align-self: stretch;
   margin-top: 4px;
   font-size: 12px;

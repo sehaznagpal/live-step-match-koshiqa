@@ -1,24 +1,20 @@
-// The toast for Saksham's 2× Shoe, under the top bar.
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { alert } from '../motion';
 import { Flame } from '../components/variants';
 import type { OppShoe } from './data';
-
-/** How long the toast stays, in ms. */
-const TOAST = 8000;
 
 const details: Record<Exclude<OppShoe, 'unused'>, string> = {
   live: 'Their steps count double till 7:30 PM',
   ended: 'Just ended, +3,421 steps',
 };
 
-/** Shows when Saksham's Shoe is live or has just ended, on opening and whenever that changes. */
 export function ShoeAlert({ shoe, onUse }: { shoe: OppShoe; onUse: () => void }) {
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(shoe !== 'unused'), [shoe]);
   useEffect(() => {
     if (!shown) return;
-    const timer = setTimeout(() => setShown(false), TOAST);
+    const timer = setTimeout(() => setShown(false), alert.hold * 1000);
     return () => clearTimeout(timer);
   }, [shown]);
   if (shoe === 'unused') return null;
@@ -33,8 +29,8 @@ export function ShoeAlert({ shoe, onUse }: { shoe: OppShoe; onUse: () => void })
             initial={{ y: '-110%' }}
             animate={{ y: 0 }}
             exit={{ y: '-110%' }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            // Swipe up to send it away.
+            transition={alert.slide}
+
             drag="y"
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.6, bottom: 0 }}
