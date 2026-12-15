@@ -73,7 +73,7 @@ export function Match({ lit = false }: { lit?: boolean }) {
 
 const KNOB = 48;
 
-const KNOB_SHOE = 84;
+const KNOB_SHOE = 40;
 const INSET = 4;
 
 export function SwipeButton({
