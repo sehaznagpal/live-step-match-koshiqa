@@ -571,6 +571,11 @@
   font-size: 13px;
 }
 
+.options-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .options-chips {
   display: flex;
   flex-wrap: wrap;

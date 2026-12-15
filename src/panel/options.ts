@@ -8,7 +8,7 @@ export const pairs = [
 export type OptionGroup = {
   id: string;
   label: string;
-
+  hint?: string;
   recommended: string;
   options: { id: string; label: string }[];
 };
@@ -20,9 +20,16 @@ export const colours: OptionGroup = {
   options: pairs.map(({ id, name }) => ({ id, label: name })),
 };
 
-const group = (id: string, label: string, recommended: string, options: [string, string][]): OptionGroup => ({
+const group = (
+  id: string,
+  label: string,
+  recommended: string,
+  options: [string, string][],
+  hint?: string,
+): OptionGroup => ({
   id,
   label,
+  hint,
   recommended,
   options: options.map(([optionId, name]) => ({ id: optionId, label: name })),
 });
@@ -38,15 +45,15 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['chevrons', 'Chevrons'],
         ['zigzag', 'Zigzag'],
         ['footprints', 'Footprints'],
-      ]),
+      ], '(when a Shoe is live)'),
       group('live-badge', '2× label', 'corner', [
         ['corner', 'Corner'],
         ['text', 'Text'],
-      ]),
+      ], '(when a Shoe is live)'),
       group('big-jump', 'Big jump', 'fly', [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
-      ]),
+      ], '(tap a button below)'),
     ],
   },
   {
@@ -120,6 +127,12 @@ export const startingStates = (selection: Selection): Selection => ({ ...selecti
 
 export const settle = (selection: Selection, changed?: string): Selection => {
   const next = { ...selection };
+  if (
+    (changed === 'live-hero' || changed === 'live-badge') &&
+    next['my-shoe'] !== 'live' &&
+    next['opp-shoe'] !== 'live'
+  )
+    next['my-shoe'] = 'live';
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
     if (changed === 'shoe-button') next.takeover = 'surge';
     else next['shoe-button'] = 'swipe';

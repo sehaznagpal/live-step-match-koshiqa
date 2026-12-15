@@ -5,7 +5,10 @@ import { colours, sections, settle, type OptionGroup, type Selection, variantDef
 function Group({ group, value, onPick }: { group: OptionGroup; value: string; onPick: (id: string) => void }) {
   return (
     <div className="options-group" role="group" aria-label={group.label}>
-      <p className="options-label">{group.label}</p>
+      <p className="options-label">
+        {group.label}
+        {group.hint && <span className="options-hint"> {group.hint}</span>}
+      </p>
       <div className={`options-chips${group.id === colours.id ? ' is-grid' : ''}`}>
         {group.options.map(({ id, label }) => (
           <Pressable key={id} className="options-chip" aria-pressed={value === id} onClick={() => onPick(id)}>
