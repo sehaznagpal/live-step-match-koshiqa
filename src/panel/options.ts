@@ -16,6 +16,7 @@ export type OptionGroup = {
 export const colours: OptionGroup = {
   id: 'colours',
   label: 'Colour pair',
+  hint: '(you vs opponent)',
   recommended: 'violet-tangerine',
   options: pairs.map(({ id, name }) => ({ id, label: name })),
 };
@@ -49,11 +50,11 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('live-badge', '2× label', 'corner', [
         ['corner', 'Corner'],
         ['text', 'Text'],
-      ], '(when a Shoe is live)'),
+      ], '(on avatar, when a Shoe is live)'),
       group('big-jump', 'Big jump', 'fly', [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
-      ], '(tap a button below)'),
+      ], '(after a sync, tap below)'),
     ],
   },
   {
@@ -62,7 +63,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('empty-hours', 'Empty hours', 'dash', [
         ['dash', 'Dash'],
         ['dot', 'Dot'],
-      ]),
+      ], '(not played or not synced)'),
     ],
   },
   {
@@ -71,18 +72,18 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('ready-shoe', 'Ready flame', 'dim', [
         ['dim', 'Dim'],
         ['full', 'Full'],
-      ]),
+      ], '(before activation)'),
       group('shoe-button', 'Activate by', 'swipe', [
         ['swipe', 'Swipe'],
         ['tap', 'Tap'],
-      ]),
-      group('takeover', 'Animation', 'surge', [
+      ], '(in the activation sheet)'),
+      group('takeover', 'Activation animation', 'surge', [
         ['surge', 'Embers'],
         ['charge', 'Charge'],
         ['slam', 'Slam'],
         ['matchstick', 'Matchstick'],
       ]),
-      group('takeover-from', 'Starts from', 'sheet', [
+      group('takeover-from', 'Animation starts from', 'sheet', [
         ['sheet', 'Morph'],
         ['centre', 'Center'],
       ]),
@@ -90,22 +91,22 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['orange', 'Orange'],
         ['green', 'Green'],
         ['blue', 'Blue'],
-      ]),
+      ], '(all Shoe flames)'),
     ],
   },
   {
-    title: 'States',
+    title: 'Preview states',
     groups: [
       group('my-shoe', 'My Shoe', 'ready', [
         ['ready', 'Ready'],
         ['live', 'Live'],
         ['used', 'Used'],
-      ]),
+      ], '(my 2× Shoe right now)'),
       group('opp-shoe', 'Saksham’s Shoe', 'unused', [
         ['unused', 'Unused'],
         ['live', 'Live'],
         ['ended', 'Just ended'],
-      ]),
+      ], '(shows his alert when Live)'),
     ],
   },
 ];
@@ -116,7 +117,7 @@ export type Selection = Record<string, string>;
 
 const defaultsOf = (list: OptionGroup[]): Selection => Object.fromEntries(list.map((g) => [g.id, g.recommended]));
 
-const states = sections.find((section) => section.title === 'States')!.groups;
+const states = sections.find((section) => section.title === 'Preview states')!.groups;
 
 export const variantDefaults = (selection: Selection): Selection => ({
   ...selection,
