@@ -6,7 +6,7 @@ import { StatusBar, SyncLabel, sideClass, type Side } from '../components/atoms'
 import { TopBar } from '../components/molecules';
 import { leaderOf, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
-import { LeadCircle, type PointerAt } from './LeadCircle';
+import { LeadCircle } from './LeadCircle';
 import { FlyingNumbers, type Jump } from './BigJump';
 
 /** How much of each bar's foot the curved edge covers, at the middle of a column. */
@@ -29,8 +29,8 @@ const BASE = 0.25;
 const MARK_EVERY = 250;
 /** Enough lines to fill the arena however far the camera pulls back. */
 const MARKS = 64;
-/** A bar shorter than this cannot hold its points; the leader's also carries the tag. */
-const HOLDS = { leader: 136, other: 106 };
+/** A bar shorter than this cannot hold its points. */
+const HOLDS = 106;
 /** The room a label takes between a short bar and its avatar. */
 const LABEL_ROOM = 26;
 
@@ -54,9 +54,6 @@ function Marks({ base, scale }: { base: number; scale: number }) {
     </span>
   );
 }
-
-/** From the centre of the pointer tag (90px, tail and all) to the tip of its tail. */
-const TIP = 43.35;
 
 function Player({
   side,
@@ -86,7 +83,7 @@ function Player({
   const you = side === 'You';
   // The bar grows in with a spring; after that it moves with the camera.
   const [first] = useState(height);
-  const short = height < HOLDS[leader ? 'leader' : 'other'];
+  const short = height < HOLDS;
   const room = short ? LABEL_ROOM : 0;
   const status = you ? 'Live' : 'Stale';
   const label = you ? 'live now' : synced ? 'synced just now' : 'synced 2h ago';
@@ -152,7 +149,6 @@ function Player({
 export function Hero({
   data,
   onOpen,
-  pointerAt,
   onPrize,
   youHot,
   oppHot,
@@ -164,7 +160,6 @@ export function Hero({
   /** How to show each player's live Shoe; unset when theirs is not live. */
   youHot?: LiveHighlight;
   oppHot?: LiveHighlight;
-  pointerAt: PointerAt;
   /** Opens the Booster Card. */
   onPrize: () => void;
   data: Snapshot;
@@ -173,9 +168,6 @@ export function Hero({
   const reduced = useReducedMotion();
   const leader = leaderOf(data);
   const view = camera(data.you.points, data.opp.points);
-  // On the leader's bar: the tail's tip on the centre line of that 124px column, the body towards the gap.
-  const tip = 196.5 + (leader === 'You' ? -TIP : TIP);
-  const shift = pointerAt === 'leader' && data.you.points !== data.opp.points ? COLUMN[leader] + 62 - tip : 0;
   return (
     <section className="v3-hero">
       <motion.div
@@ -194,8 +186,8 @@ export function Hero({
         <Player side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} height={view.height(data.opp.points)} />
       </div>
 
-      {/* Just above the curve: between the two bars, or on the leader's. */}
-      <div className="v3-vs" style={{ transform: `translateX(${shift}px)` }}>
+      {/* Just above the curve, between the two bars. */}
+      <div className="v3-vs">
         <motion.div
           initial={reduced ? { opacity: 0 } : { opacity: 0, ...v3.vs.from }}
           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}

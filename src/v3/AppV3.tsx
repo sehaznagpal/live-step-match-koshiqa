@@ -4,7 +4,7 @@ import type { ChartStyle } from '../components/analytics';
 import { FireContext } from '../components/fire';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
-import type { PointerAt } from './LeadCircle';
+import type { OppAlert } from './Alert';
 import type { BigJumpStyle } from './BigJump';
 import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
@@ -61,14 +61,12 @@ export function AppV3() {
             >
               <LiveScreenV3
                 key={run}
-                whose={selection['hour-whose'] as ChartStyle['whose']}
-                mark={selection['hour-mark'] as ChartStyle['mark']}
                 highlight={selection['live-hero'] as LiveHighlight}
                 badge={selection['live-badge'] as LiveBadge}
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}
-                pointerAt={selection['pointer-at'] as PointerAt}
+                oppAlert={selection['opp-alert'] as OppAlert}
                 bigJump={selection['big-jump'] as BigJumpStyle}
                 jump={jump}
               />

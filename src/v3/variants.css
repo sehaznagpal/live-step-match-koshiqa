@@ -89,33 +89,6 @@
 
 /* ---------- Activation sheet ---------- */
 
-.v3 .hold-button {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface-inverse);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.v3 .hold-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--fire);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-.v3 .hold-button.is-holding .hold-fill {
-  transform: scaleX(1);
-  transition: transform 1s linear;
-}
-
-.v3 .hold-label {
-  position: relative;
-}
-
 .v3 .swipe-track {
   position: relative;
   align-self: stretch;
@@ -425,6 +398,17 @@
   height: 17px;
 }
 
+/* The words, on the same edge. */
+.v3 .avatar-2x.is-text {
+  bottom: -10px;
+  left: 50%;
+  height: 17px;
+  padding: 0 8px;
+  font-size: 10px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
 .v3 .avatar-2x.is-corner {
   right: -5px;
   bottom: -5px;
@@ -607,6 +591,11 @@
   display: flex;
 }
 
+.v3 .knob-shoe {
+  display: flex;
+  transform: scaleX(-1);
+}
+
 /*
  * A matchbox striker: 3px dots, 7px apart in rows 6px apart, every other row
  * half a step along. Two layers of one tile, the second shifted to fill the gaps.
@@ -638,4 +627,13 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Lace up's laces, over the shoe's own artboard. */
+.v3 .takeover-laces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }

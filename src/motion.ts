@@ -29,14 +29,13 @@ export const flame = {
   spark: { duration: 1.25, delay: 0.4 },
 };
 
-/** An unused Shoe's effects, and the flame as the sheet's hold brings it up. */
+/** An unused Shoe's effects, and the flame as it ignites. */
 export const flameReady = {
   /** The dim flame's loop. Each value ends where it starts. */
   breathe: { scale: [1, 1.08, 1], y: [0, -4, 0], opacity: [0.35, 0.4, 0.35], duration: 1 },
-  /** Where the flame starts when holding the ignite button. x and y are in the 145px artboard. */
+  /** Where an igniting flame starts. x and y are in the 145px artboard. */
   dim: { scale: 0.5, opacity: 0.6, x: 4, y: 6 },
   ignite: 1,
-  flare: { scale: [1, 1.4, 1.1], duration: 0.45 },
 };
 
 /** Fire behind the Shoe button while a Shoe is live. */

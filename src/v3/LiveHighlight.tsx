@@ -3,7 +3,7 @@
 import { useReducedMotion } from 'framer-motion';
 
 export type LiveHighlight = 'chevrons' | 'footprints' | 'jitter' | 'speed' | 'zigzag';
-export type LiveBadge = 'pill' | 'corner' | 'off';
+export type LiveBadge = 'pill' | 'corner' | 'text' | 'off';
 
 /** `count` rows, `gap` apart, with one spare above the bar. */
 const rows = (count: number, gap: number) => Array.from({ length: count }, (_, i) => (i - 1) * gap);
@@ -156,5 +156,5 @@ export function BarHighlight({ kind }: { kind: LiveHighlight }) {
 /** The 2× on a live player's avatar, on its lower edge. */
 export function AvatarBadge({ kind }: { kind: LiveBadge }) {
   if (kind === 'off') return null;
-  return <span className={`avatar-2x is-${kind}`}>2×</span>;
+  return <span className={`avatar-2x is-${kind}`}>{kind === 'text' ? '2× Shoe on' : '2×'}</span>;
 }

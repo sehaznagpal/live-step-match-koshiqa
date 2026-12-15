@@ -1,13 +1,13 @@
-import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { flameReady, liveFire, sheet, toggle } from '../motion';
+import { liveFire, sheet, toggle } from '../motion';
 import { opponent } from '../data';
 import { FadeUp, SyncContext } from './animated';
 import { BigFlame, FireContext, FireGradient } from './fire';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeFlame, type ShoeOwner, type Side } from './atoms';
 import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
-import { HoldButton, ShoeEdge, ShoeVariantContext, SwipeButton } from './variants';
+import { ShoeEdge, ShoeVariantContext, SwipeButton } from './variants';
 
 export type ShoeButtonState = 'Ready' | 'Recommended' | 'Scheduled' | 'Live' | 'Used up';
 
@@ -367,14 +367,6 @@ export function ShoeSheet({
   const slot = chosen ?? (activation ? null : 'Now');
   const [from, to] = slot ? slots[slot].time.split(' – ') : [];
   const activate = () => slot && onActivate?.(slot);
-  // Holding to ignite grows the header's flame; full, it flares and then activates.
-  const [ignition, setIgnition] = useState<'ready' | 'igniting' | 'flare'>('ready');
-  const flare = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(flare.current), []);
-  const ignite = () => {
-    setIgnition('flare');
-    flare.current = setTimeout(activate, flameReady.flare.duration * 1000);
-  };
   const note =
     state === 'Opponent' && synced
       ? notes[state].replace('2h ago', opponent.after.syncLabel.replace('synced ', ''))
@@ -412,7 +404,7 @@ export function ShoeSheet({
             />
             {/* The activation animation can lift the Shoe from here. */}
             <span className="stage-shoe" data-shoe-origin>
-              <ShoeIcon size={112} flame={ignition} />
+              <ShoeIcon size={112} flame="ready" />
             </span>
             <h2>Activate 2× Shoe</h2>
             <p>
@@ -550,14 +542,7 @@ export function ShoeSheet({
                 </motion.div>
               )}
             </AnimatePresence>
-            {variants?.button === 'ignite' ? (
-              <HoldButton
-                label="Hold to ignite"
-                disabled={!slot}
-                onHold={(holding) => setIgnition(holding ? 'igniting' : 'ready')}
-                onDone={ignite}
-              />
-            ) : variants?.button === 'swipe' ? (
+            {variants?.button === 'swipe' ? (
               <SwipeButton label="Swipe to activate" match={variants.takeover === 'matchstick'} disabled={!slot} onDone={activate} />
             ) : (
               <Button label={slot ? `Activate for ${slots[slot].time}` : 'Activate'} disabled={!slot} onClick={activate} />

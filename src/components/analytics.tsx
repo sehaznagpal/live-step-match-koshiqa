@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { disclose, toggle } from '../motion';
 import { Glyph, Pressable, ScrollRootContext, useFillInView } from './atoms';
-import { HoursHeading, HourMark, type HourMarkShape, type HourWhose } from './breakdown';
+import { HoursHeading, HourMark } from './breakdown';
 
 export function SegmentedToggle<T extends string>({
   options,
@@ -111,9 +111,7 @@ const V3_BOARD = { height: 154, marks: 125, axis: 140 };
 /** What v3 changes about the chart and breakdown. v2 passes nothing. */
 export type ChartStyle = {
   /** How an hour with no winner is marked. */
-  empty: 'dot' | 'dash' | 'blank';
-  whose: HourWhose;
-  mark: HourMarkShape;
+  empty: 'dot' | 'dash';
 };
 
 /** v3's breakdown lists 6 AM to 6 PM, latest first. */
@@ -175,9 +173,9 @@ function DayChart({ v3, onHour }: { v3?: ChartStyle; onHour?: (hour: number) => 
         <circle cx={now.x} cy={now.y} r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
         <path d={`M${now.x} 4V118`} stroke={v3 ? 'var(--you)' : 'var(--text-primary)'} strokeWidth="1.2" strokeDasharray="3 3" />
         {Array.from(strip, (kind, i) =>
-          v3 && (kind === 'y' || (v3.whose !== 'mine' && kind !== '?' && kind !== '_')) ? (
-            <HourMark key={i} whose={v3.whose} shape={v3.mark} kind={kind} x={i * SQUARE_STEP} top={board.marks} size={SQUARE} />
-          ) : v3?.empty === 'blank' ? null : v3 ? (
+          v3 && kind !== '?' && kind !== '_' ? (
+            <HourMark key={i} kind={kind} x={i * SQUARE_STEP} top={board.marks} size={SQUARE} />
+          ) : v3 ? (
             <rect
               key={i}
               className="hour-mark"

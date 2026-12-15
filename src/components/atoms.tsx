@@ -145,21 +145,20 @@ function Lick({ id, x, y, duration, delay = 0, paint }: { id: keyof typeof shoeF
   );
 }
 
-/** `ready`: waiting, with a small effect. `live`: always on. `igniting`, `flare`: the sheet's hold. */
-export type ShoeFlame = 'ready' | 'live' | 'off' | 'igniting' | 'flare';
+/** `ready`: waiting, with a small effect. `live`: always on. `igniting`: growing to full. */
+export type ShoeFlame = 'ready' | 'live' | 'off' | 'igniting';
 
 /** Sizes the flame for its state, from its base. */
 function FlameLevel({ mode, grow, children }: { mode: ShoeFlame; grow?: number; children: ReactNode }) {
-  const { dim, flare, ignite } = flameReady;
-  const full = { scale: 1, opacity: 1, x: 0, y: 0 };
-  const level = mode === 'flare' ? { ...full, scale: flare.scale } : full;
+  const { dim, ignite } = flameReady;
+  const level = { scale: 1, opacity: 1, x: 0, y: 0 };
   // Grows from the base of the flame, at (92.7, 92.8) in the artboard.
   return (
     <g transform="translate(92.7 92.8)">
       <motion.g
         initial={mode === 'live' ? false : dim}
         animate={level}
-        transition={{ duration: mode === 'igniting' ? (grow ?? ignite) : flare.duration, ease: mode === 'igniting' ? 'linear' : 'easeInOut' }}
+        transition={{ duration: grow ?? ignite, ease: 'linear' }}
         style={{ transformBox: 'view-box', originX: '0px', originY: '0px' }}
       >
         <g transform="translate(-92.7 -92.8)">{children}</g>
@@ -211,7 +210,7 @@ export function ShoeIcon({
       )}
       {/* Only a live flame sits on top of the shoe; everything else is behind it. */}
       {Ready && <Ready />}
-      {v3 && (mode === 'igniting' || mode === 'flare') && <FlameLevel mode={mode} grow={grow}>{licks}</FlameLevel>}
+      {v3 && mode === 'igniting' && <FlameLevel mode={mode} grow={grow}>{licks}</FlameLevel>}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
       {!v3 ? licks : burning && <FlameLevel mode="live">{licks}</FlameLevel>}
     </svg>

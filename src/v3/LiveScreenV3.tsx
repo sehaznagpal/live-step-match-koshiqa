@@ -10,8 +10,8 @@ import { MatchSummary } from './Content';
 import { jumpPoints, mySecondShoe, oppShoes, snapshots, withBonus, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
-import type { PointerAt } from './LeadCircle';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
+import { ShoeAlert, type OppAlert } from './Alert';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { TakeoverV3 } from './TakeoverV3';
 import { RewardSheet } from './Sheets';
@@ -23,24 +23,20 @@ const COLLAPSED_HEIGHT = 118;
 export function LiveScreenV3({
   oppShoe,
   emptyHours,
-  pointerAt,
   bigJump,
+  oppAlert,
   jump,
   myShoe,
   highlight,
   badge,
-  whose,
-  mark,
 }: {
-  whose: ChartStyle['whose'];
-  mark: ChartStyle['mark'];
   highlight: LiveHighlight;
   badge: LiveBadge;
   myShoe: MyShoe;
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
-  pointerAt: PointerAt;
   bigJump: BigJumpStyle;
+  oppAlert: OppAlert;
   /** The last "Simulate jump" pressed in the panel. */
   jump: { side: Side; n: number } | null;
 }) {
@@ -132,7 +128,7 @@ export function LiveScreenV3({
     <ScrollRootContext.Provider value={scroller}>
       <div className="screen">
         <div className="scroller" ref={scroller}>
-          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} pointerAt={pointerAt} jumps={jumps} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
           <div className="v3-content">
             <SwipeHint label="" onClick={scrollToStats} />
             <MatchSummary data={data} onOpen={setSheet} />
@@ -144,7 +140,7 @@ export function LiveScreenV3({
                 if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
               }}
             >
-              <PointsOverview v3={{ empty: emptyHours, whose, mark }} />
+              <PointsOverview v3={{ empty: emptyHours }} />
             </div>
             <ShoesCard shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
           </div>
@@ -153,6 +149,8 @@ export function LiveScreenV3({
         <div className="v3-pinned">
           <StatusBar />
         </div>
+
+        <ShoeAlert style={oppAlert} shoe={oppShoe} onUse={openShoe} />
 
         <motion.div
           className="collapsed-layer"

@@ -2,13 +2,14 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion';
 
+import { ShoeIcon } from './atoms';
 import type { ReadyStyle } from './ready';
 
 export type ShoeVariants = {
   ready: ReadyStyle;
   from: 'centre' | 'sheet';
-  button: 'ignite' | 'swipe' | 'tap';
-  takeover: 'surge' | 'charge' | 'slam' | 'matchstick';
+  button: 'swipe' | 'tap';
+  takeover: 'lace' | 'surge' | 'charge' | 'slam' | 'matchstick';
 };
 
 export const ShoeVariantContext = createContext<ShoeVariants | null>(null);
@@ -35,7 +36,6 @@ export function ShoeEdge({ round = false }: { round?: boolean }) {
   return <span className={`shoe-edge edge-${round ? 'stroke is-round' : 'moving'}`} aria-hidden />;
 }
 
-const HOLD = 1000;
 /** How long the match burns on the knob before the sheet leaves, in ms. */
 const STRIKE = 450;
 /** Pixels of swipe between one spark and the next. */
@@ -77,65 +77,9 @@ export function Match({ lit = false }: { lit?: boolean }) {
 }
 /** The swipe knob's width, and its gap from the track's edge. */
 const KNOB = 48;
+/** The shoe on a plain knob: about 70% of it. */
+const KNOB_SHOE = 34;
 const INSET = 4;
-
-/** The fire fills while held and activates once full. Letting go early resets it. */
-export function HoldButton({
-  label,
-  onDone,
-  onHold,
-  disabled = false,
-}: {
-  disabled?: boolean;
-  label: string;
-  onDone: () => void;
-  onHold?: (holding: boolean) => void;
-}) {
-  const [holding, setHolding] = useState(false);
-  const active = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const fired = useRef(false);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const start = () => {
-    if (disabled || fired.current) return;
-    active.current = true;
-    setHolding(true);
-    onHold?.(true);
-    timer.current = setTimeout(() => {
-      fired.current = true;
-      onDone();
-    }, HOLD);
-  };
-  const stop = () => {
-    clearTimeout(timer.current);
-    if (fired.current || !active.current) return;
-    active.current = false;
-    setHolding(false);
-    onHold?.(false);
-  };
-  const isKey = (key: string) => key === ' ' || key === 'Enter';
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      className={`button button-primary hold-button${holding ? ' is-holding' : ''}`}
-      onPointerDown={start}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onPointerCancel={stop}
-      onKeyDown={(event) => {
-        if (!isKey(event.key)) return;
-        event.preventDefault();
-        if (!event.repeat) start();
-      }}
-      onKeyUp={(event) => isKey(event.key) && stop()}
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      <span className="hold-fill" />
-      <span className="hold-label">{label}</span>
-    </button>
-  );
-}
 
 /**
  * Drag the knob to the right end to activate; the fire fills in behind it.
@@ -210,9 +154,9 @@ export function SwipeButton({
     drag.current = null;
     // Set down without a throw, so the match settles level as it lights.
     x.jump(room());
+    buzz(TICK.ignite);
     if (!match) return onDone();
     setLit(true);
-    buzz(TICK.ignite);
     burning.current = setTimeout(onDone, STRIKE);
   };
   const release = () => {
@@ -243,7 +187,7 @@ export function SwipeButton({
           x.set(next);
           strike(next);
           const tick = Math.floor(next / max / TICK.every);
-          if (match && tick > ticks.current) buzz(TICK.pulse);
+          if (tick > ticks.current) buzz(TICK.pulse);
           ticks.current = tick;
         }
       }}
@@ -251,7 +195,7 @@ export function SwipeButton({
       onPointerCancel={release}
     >
       <motion.span className="swipe-fill" style={match ? { width: filled, opacity: glow } : { width: filled }} />
-      <motion.span className="swipe-label" style={match ? { maskImage: wipe, WebkitMaskImage: wipe } : undefined}>
+      <motion.span className="swipe-label" style={{ maskImage: wipe, WebkitMaskImage: wipe }}>
         {label}
       </motion.span>
       {sparks.map((spark) => (
@@ -266,13 +210,11 @@ export function SwipeButton({
           onAnimationComplete={() => setSparks((now) => now.filter((other) => other.id !== spark.id))}
         />
       ))}
-      {match && (
-        // Its own click must not reach the sheet.
-        <span className="visually-hidden" aria-hidden onClick={(event) => event.stopPropagation()}>
-          <input id="match-haptic" type="checkbox" tabIndex={-1} {...{ switch: '' }} />
-          <label ref={toggle} htmlFor="match-haptic" />
-        </span>
-      )}
+      {/* Its own click must not reach the sheet. */}
+      <span className="visually-hidden" aria-hidden onClick={(event) => event.stopPropagation()}>
+        <input id="swipe-haptic" type="checkbox" tabIndex={-1} {...{ switch: '' }} />
+        <label ref={toggle} htmlFor="swipe-haptic" />
+      </span>
       <motion.button
         type="button"
         className={`swipe-knob${match ? ' is-match' : ''}`}
@@ -286,13 +228,18 @@ export function SwipeButton({
           done();
         }}
       >
-        {match && (
+        {match ? (
           <motion.span
             className="match-body"
             style={reduced ? undefined : { rotate: lean, y: judder, originX: MATCH_HEAD.x / 48, originY: MATCH_HEAD.y / 48 }}
           >
             <Match lit={lit} />
           </motion.span>
+        ) : (
+          // Faces the way it is going, so the shoe leads the swipe.
+          <span className="knob-shoe">
+            <ShoeIcon size={KNOB_SHOE} flame="live" />
+          </span>
         )}
       </motion.button>
     </div>

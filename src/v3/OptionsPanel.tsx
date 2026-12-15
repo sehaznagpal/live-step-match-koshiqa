@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { allowed, colours, sections, settle, type OptionGroup, type Selection, variantDefaults } from './options';
+import { colours, sections, settle, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick }: { group: OptionGroup; value: string; onPick: (id: string) => void }) {
   return (
@@ -35,7 +35,7 @@ export function OptionsPanel({
   const [open, setOpen] = useState(false);
   const group = (g: OptionGroup) => (
     <Group
-      group={{ ...g, options: g.options.filter((o) => allowed(selection, g.id, o.id)) }}
+      group={g}
       value={selection[g.id]}
       onPick={(id) => onChange(settle({ ...selection, [g.id]: id }, g.id))}
     />

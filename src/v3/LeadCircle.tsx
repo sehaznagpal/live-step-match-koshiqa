@@ -2,9 +2,6 @@ import { v3 } from '../motion';
 import { CountUp } from '../components/animated';
 import { sideClass, type Side } from '../components/atoms';
 
-/** Where the pointer tag sits along the foot of the arena. */
-export type PointerAt = 'between' | 'leader';
-
 const TAIL = 10;
 const WIDTH = 80;
 

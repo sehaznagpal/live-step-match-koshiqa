@@ -36,10 +36,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
-      group('pointer-at', 'Lead tag', 'between', [
-        ['between', 'Edge'],
-        ['leader', 'Center'],
-      ]),
       group('live-hero', 'Bar pattern', 'jitter', [
         ['jitter', 'Jittery speed lines'],
         ['speed', 'Speed lines'],
@@ -50,31 +46,26 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('live-badge', '2× label', 'corner', [
         ['corner', 'Corner'],
         ['pill', 'Bottom'],
+        ['text', 'Text'],
         ['off', 'Off'],
       ]),
       group('big-jump', 'Big jump', 'fly', [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
       ]),
+      group('opp-alert', 'Saksham’s Shoe alert', 'toast', [
+        ['toast', 'Toast'],
+        ['moment', 'Mini moment'],
+        ['off', 'Off'],
+      ]),
     ],
   },
   {
     title: 'Hour by hour',
     groups: [
-      group('hour-whose', 'Whose wins', 'both', [
-        ['both', 'Both'],
-        ['mine', 'Mine'],
-        ['mine-grey', 'Mine + grey'],
-      ]),
-      group('hour-mark', 'Win mark', 'crown', [
-        ['crown', 'Crown'],
-        ['square', 'Square'],
-        ['gold', 'Gold crown'],
-      ]),
       group('empty-hours', 'Empty hours', 'dash', [
         ['dash', 'Dash'],
         ['dot', 'Dot'],
-        ['blank', 'Blank'],
       ]),
     ],
   },
@@ -86,11 +77,11 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['full', 'Full'],
       ]),
       group('shoe-button', 'Activate by', 'swipe', [
-        ['ignite', 'Hold'],
         ['swipe', 'Swipe'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Animation', 'matchstick', [
+      group('takeover', 'Animation', 'lace', [
+        ['lace', 'Lace up'],
         ['surge', 'Embers'],
         ['charge', 'Charge'],
         ['slam', 'Slam'],
@@ -142,19 +133,14 @@ export const variantDefaults = (selection: Selection): Selection => ({
 /** The States back to the start, with the variants as they are. */
 export const startingStates = (selection: Selection): Selection => ({ ...selection, ...defaultsOf(states) });
 
-/** Gold would not tell two players apart, so it goes when both are marked. */
-export const allowed = (selection: Selection, group: string, option: string) =>
-  !(group === 'hour-mark' && option === 'gold' && selection['hour-whose'] === 'both');
-
 /**
- * Gold gives way when both players are marked. Matchstick is struck by swiping,
- * so it brings Swipe with it, and picking another button drops it.
+ * Matchstick is struck by swiping, so it brings Swipe with it, and picking
+ * another button drops it for Lace up.
  */
 export const settle = (selection: Selection, changed?: string): Selection => {
   const next = { ...selection };
-  if (!allowed(next, 'hour-mark', next['hour-mark'])) next['hour-mark'] = 'crown';
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
-    if (changed === 'shoe-button') next.takeover = 'surge';
+    if (changed === 'shoe-button') next.takeover = 'lace';
     else next['shoe-button'] = 'swipe';
   }
   return next;
