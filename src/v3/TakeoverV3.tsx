@@ -1,6 +1,5 @@
 // v3's activation takeover: charge (gather inward), release (flash, shockwave, a
 // short shake), settle, then fade back to the screen. One piece per variant.
-// Lace up has its own, longer timeline: rise, laces, stomp, flame.
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { takeoverV3 } from '../motion';
@@ -21,17 +20,6 @@ const readyFor = 0.35;
 /** When the shoe heads for the nav button, and when it lands. */
 const back = 2.65;
 const land = 3.2;
-
-/** Lace up, in seconds: the shoe rises, its laces draw tight, it stomps, and the flame catches. */
-const LACE = { rise: 0.7, laces: 0.75, lift: 1.35, hit: 1.6, line: 2.1, back: 3.5, land: 4.05, total: 4.25 };
-/** The three laces on the shoe, as the dark bars already drawn on it: from the loose end to the tight one. */
-const LACES = [
-  { from: [48.5, 78.6], to: [60, 79.7] },
-  { from: [45, 86], to: [61, 87.4] },
-  { from: [41.5, 92.8], to: [56, 94.2] },
-];
-/** How long one lace takes to draw, and the wait between them. */
-const LACE_DRAW = { duration: 0.24, gap: 0.18 };
 
 /** Steady "random" numbers from 0 to 1, the same on every run. */
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
@@ -198,52 +186,6 @@ function Slam() {
   );
 }
 
-/** A small puff of embers from the sole where the shoe stomps. */
-function Puff() {
-  return (
-    <>
-      {Array.from({ length: 16 }, (_, i) => {
-        // Along the sole, from the toe to the heel, in board units.
-        const along = i / 15;
-        const side = along < 0.5 ? -1 : 1;
-        return (
-          <motion.circle
-            key={i}
-            cx={CX - 42 + along * 62}
-            cy={CY + 51}
-            r={1.8 + scatter(i, 0.733) * 2.4}
-            fill={fire(i)}
-            initial={{ x: 0, y: 0, opacity: 0 }}
-            animate={{ x: side * (10 + scatter(i, 0.618) * 34), y: -(6 + scatter(i, 0.271) * 24), opacity: [0, 1, 0] }}
-            transition={{ duration: 0.5, delay: LACE.hit, ease: 'easeOut' }}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-/** The laces drawing themselves over the shoe, one by one. Sized like the shoe's own artboard. */
-function Laces() {
-  return (
-    <svg className="takeover-laces" viewBox="0 0 145 145" aria-hidden>
-      {LACES.map(({ from, to }, i) => (
-        <motion.path
-          key={i}
-          d={`M${from[0]} ${from[1]}L${to[0]} ${to[1]}`}
-          stroke="#fff"
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          fill="none"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: LACE_DRAW.duration, delay: LACE.laces + i * LACE_DRAW.gap, ease: 'easeOut', opacity: { duration: 0.01, delay: LACE.laces + i * LACE_DRAW.gap } }}
-        />
-      ))}
-    </svg>
-  );
-}
-
 /** Where the shoe's flame comes from, off its centre: the match touches it there. */
 const TOUCH = { x: CX + 22, y: CY + 18 };
 /** How long the shoe takes to catch, from the touch to a full flame. */
@@ -291,10 +233,10 @@ function findMatch() {
   return { knob, x: (box.left + box.width / 2 - board.left) / k, y: (box.top + box.height / 2 - board.top) / k };
 }
 
-const effects = { lace: Puff, surge: Surge, charge: Charge, slam: Slam, matchstick: Catch };
+const effects = { surge: Surge, charge: Charge, slam: Slam, matchstick: Catch };
 
 /** How the shoe gets to the centre; each lands at the release. */
-const arrivals: Record<Exclude<ShoeVariants['takeover'], 'lace'>, object> = {
+const arrivals: Record<ShoeVariants['takeover'], object> = {
   surge: {
     initial: { scale: 2.2, opacity: 0 },
     animate: { scale: [2.2, 0.9, 1.07, 1], opacity: 1 },
@@ -359,29 +301,6 @@ function fromSheet(variant: ShoeVariants['takeover'], origin: { x: number; y: nu
   };
 }
 
-/** Lace up's shoe: up to the centre, a firm stomp once the laces are tight, then down to the nav button. */
-function laceMove(origin: { x: number; y: number; scale: number } | null) {
-  const from = origin ?? { x: 0, y: 0, scale: 0.85 };
-  const { rise, lift, hit, back, land, total } = LACE;
-  const moments = [0, rise, lift, lift + 0.15, hit, hit + 0.1, hit + 0.2, back, land, total];
-  return {
-    initial: { x: from.x, y: from.y, scale: from.scale, scaleY: 1, opacity: origin ? 1 : 0 },
-    animate: {
-      x: [from.x, 0, 0, 0, 0, 0, 0, 0, atNav.x, atNav.x],
-      y: [from.y, 0, 0, -16, 0, -4, 0, 0, atNav.y, atNav.y],
-      scale: [from.scale, 1, 1, 1, 1, 1, 1, 1, atNav.scale, atNav.scale],
-      // Stretches as it lifts, squashes on the stomp, and settles.
-      scaleY: [1, 1, 1, 1.03, 0.93, 1.02, 1, 1, 1, 1],
-      opacity: origin ? 1 : [0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    },
-    transition: {
-      duration: total,
-      times: moments.map((t) => t / total),
-      ease: ['easeOut', 'linear', 'easeOut', 'easeIn', 'easeOut', 'easeInOut', 'linear', 'easeInOut', 'linear'] as const,
-    },
-  };
-}
-
 /** A quick band of light across the shoe, clipped to its shape. */
 function Shine() {
   const mask = useId();
@@ -415,24 +334,21 @@ function Shine() {
 
 export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovered: () => void; onDone: () => void }) {
   const choices = useContext(ShoeVariantContext);
-  const variant = choices?.takeover ?? 'lace';
+  const variant = choices?.takeover ?? 'surge';
   const reduced = useReducedMotion();
   const Effect = effects[variant];
   const [origin] = useState(() => (choices?.from === 'sheet' && !reduced ? findOrigin() : null));
   const matched = variant === 'matchstick' && !reduced;
-  const laced = variant === 'lace' && !reduced;
-  // These two leave the shoe unlit until the moment: the match's touch, or the stomp.
-  const late = matched || laced;
-  const when = laced ? { release: LACE.hit, total: LACE.total, line: LACE.line } : { release, total, line: line.delay };
   const [match] = useState(() => (matched ? findMatch() : null));
   // The sheet slides away without its Shoe and match, which are now the ones flying.
   useLayoutEffect(() => {
     if (origin) origin.marked.style.visibility = 'hidden';
     if (match) match.knob.style.visibility = 'hidden';
   }, []);
-  // The flame grows on the way up, unless it is waiting for the match or the stomp.
-  const morph = !late && origin !== null && choices?.ready !== 'full';
-  const [flame, setFlame] = useState<ShoeFlame>(late ? 'off' : morph ? 'ready' : 'live');
+  // The flame grows on the way up.
+  const morph = !matched && origin !== null && choices?.ready !== 'full';
+  // With a match the shoe is unlit until it is touched.
+  const [flame, setFlame] = useState<ShoeFlame>(matched ? 'off' : morph ? 'ready' : 'live');
   const root = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onCovered, onDone });
   callbacks.current = { onCovered, onDone };
@@ -449,15 +365,15 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
       // At the release the live screen switches to boosted, and the whole screen shakes.
       setTimeout(() => {
         callbacks.current.onCovered();
-        setFlame(late ? 'igniting' : 'live');
+        setFlame(matched ? 'igniting' : 'live');
         if (reduced) return;
         root.current?.parentElement?.animate(
           ['0px, 0px', '2px, -1px', '-2px, 1px', '1px, 1px', '-1px, 0px', '0px, 0px'].map((at) => ({ transform: `translate(${at})` })),
           { duration: ms(shake) },
         );
-      }, ms(when.release)),
-      ...(late ? [setTimeout(() => setFlame('live'), ms(when.release + catching))] : []),
-      setTimeout(() => callbacks.current.onDone(), ms(when.total)),
+      }, ms(release)),
+      ...(matched ? [setTimeout(() => setFlame('live'), ms(release + catching))] : []),
+      setTimeout(() => callbacks.current.onDone(), ms(total)),
     ];
     return () => timers.forEach(clearTimeout);
   }, []);
@@ -470,7 +386,7 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
       onClick={skip}
       initial={{ opacity: 1 }}
       animate={{ opacity: 0 }}
-      transition={{ duration: fade, delay: when.total - fade, ease: 'easeInOut' }}
+      transition={{ duration: fade, delay: total - fade, ease: 'easeInOut' }}
     >
       <motion.div className="takeover-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} />
       {!reduced && (
@@ -478,13 +394,8 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
           <Effect />
         </svg>
       )}
-      <motion.div
-        className="takeover-shoe"
-        style={laced ? { originY: 1 } : undefined}
-        {...(reduced ? {} : variant === 'lace' ? laceMove(origin) : origin ? fromSheet(variant, origin) : arrivals[variant])}
-      >
-        <ShoeIcon size={140} flame={flame} grow={late ? catching : release - readyFor} />
-        {laced && <Laces />}
+      <motion.div className="takeover-shoe" {...(reduced ? {} : origin ? fromSheet(variant, origin) : arrivals[variant])}>
+        <ShoeIcon size={140} flame={flame} grow={matched ? catching : release - readyFor} />
         {variant === 'surge' && !reduced && <Shine />}
       </motion.div>
       {match && <LitMatch from={match} />}
@@ -500,7 +411,7 @@ export function TakeoverV3({ time, onCovered, onDone }: { time: string; onCovere
         className="takeover-line"
         initial={{ opacity: 0, y: reduced ? 0 : 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ ...line, delay: when.line, ease: 'easeOut' }}
+        transition={{ ...line, ease: 'easeOut' }}
       >
         2× Shoe on · {time}
       </motion.p>

@@ -4,7 +4,6 @@ import type { ChartStyle } from '../components/analytics';
 import { FireContext } from '../components/fire';
 import { ShoeVariantContext, type ShoeVariants } from '../components/variants';
 import { themeSwitch } from '../motion';
-import type { OppAlert } from './Alert';
 import type { BigJumpStyle } from './BigJump';
 import type { MyShoe, OppShoe } from './data';
 import { LiveScreenV3 } from './LiveScreenV3';
@@ -66,7 +65,6 @@ export function AppV3() {
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as ChartStyle['empty']}
-                oppAlert={selection['opp-alert'] as OppAlert}
                 bigJump={selection['big-jump'] as BigJumpStyle}
                 jump={jump}
               />

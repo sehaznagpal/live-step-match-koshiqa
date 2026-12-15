@@ -291,6 +291,10 @@
   margin-right: -3px;
 }
 
+.v3 .side-you .compact-flame {
+  margin: 0 0 0 1px;
+}
+
 .v3 .side-you .bar-live {
   --tint: var(--you-mid);
 }
@@ -388,14 +392,6 @@
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-}
-
-/* Centred on the lower edge of the ring. */
-.v3 .avatar-2x.is-pill {
-  bottom: -10px;
-  left: calc(50% - 16px);
-  width: 32px;
-  height: 17px;
 }
 
 /* The words, on the same edge. */
@@ -592,8 +588,20 @@
 }
 
 .v3 .knob-shoe {
-  display: flex;
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
   transform: scaleX(-1);
+}
+
+/* The shoe at 84px, its back and flame at the middle of the white circle. */
+.v3 .knob-shoe .shoe-icon {
+  position: absolute;
+  top: -19px;
+  left: -27px;
 }
 
 /*
@@ -627,13 +635,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Lace up's laces, over the shoe's own artboard. */
-.v3 .takeover-laces {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }

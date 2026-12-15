@@ -1040,6 +1040,7 @@
   align-items: center;
   gap: 12px;
   margin: 6px 12px 0;
+  position: relative;
   padding: 12px 12px 12px 14px;
   border-radius: 20px;
   background: var(--bg-card);
@@ -1110,39 +1111,18 @@
   font-weight: 700;
 }
 
-/* A flash of his colour over the screen, before it settles into the toast. */
-.v3 .alert-moment {
+/* A small close button in the toast's top-right corner. */
+.v3 .alert-close {
   position: absolute;
-  inset: 0;
-  z-index: 13;
+  top: 5px;
+  right: 6px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 22px;
-  background: color-mix(in srgb, var(--opp-strong) 84%, transparent);
-  color: #fff;
-}
-
-.v3 .alert-moment-pair {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.v3 .alert-moment-pair img {
-  width: 96px;
-  height: 96px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 4px #fff;
-}
-
-.v3 .alert-moment p {
-  padding: 0 32px;
-  font-family: var(--font-heading);
-  font-size: 22px;
-  font-weight: 700;
-  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
 }

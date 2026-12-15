@@ -11,7 +11,7 @@ import { jumpPoints, mySecondShoe, oppShoes, snapshots, withBonus, type MyShoe, 
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
-import { ShoeAlert, type OppAlert } from './Alert';
+import { ShoeAlert } from './Alert';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { TakeoverV3 } from './TakeoverV3';
 import { RewardSheet } from './Sheets';
@@ -24,7 +24,6 @@ export function LiveScreenV3({
   oppShoe,
   emptyHours,
   bigJump,
-  oppAlert,
   jump,
   myShoe,
   highlight,
@@ -36,7 +35,6 @@ export function LiveScreenV3({
   oppShoe: OppShoe;
   emptyHours: ChartStyle['empty'];
   bigJump: BigJumpStyle;
-  oppAlert: OppAlert;
   /** The last "Simulate jump" pressed in the panel. */
   jump: { side: Side; n: number } | null;
 }) {
@@ -150,14 +148,14 @@ export function LiveScreenV3({
           <StatusBar />
         </div>
 
-        <ShoeAlert style={oppAlert} shoe={oppShoe} onUse={openShoe} />
+        <ShoeAlert shoe={oppShoe} onUse={openShoe} />
 
         <motion.div
           className="collapsed-layer"
           style={{ opacity: progress, y: reduced ? 0 : y, pointerEvents: collapsed ? 'auto' : 'none' }}
           inert={!collapsed}
         >
-          <CollapsedV3 oppLive={oppLive} data={data} shown={collapsed} onClick={scrollToTop} />
+          <CollapsedV3 youLive={boosted} oppLive={oppLive} data={data} shown={collapsed} onClick={scrollToTop} />
         </motion.div>
 
         {/* Outside the scroller, so it stays put while content moves under it. */}

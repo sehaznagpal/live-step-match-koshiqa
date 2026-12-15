@@ -1,5 +1,5 @@
 import { useContext, useId, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { liveFire, sheet, toggle } from '../motion';
 import { opponent } from '../data';
 import { FadeUp, SyncContext } from './animated';
@@ -358,6 +358,8 @@ export function ShoeSheet({
   onActivate?: (slot: Slot) => void;
 }) {
   const [chosen, setSlot] = useState<Slot | null>(null);
+  // v3: how far both resting flames have grown, from a swipe or a tap.
+  const level = useMotionValue(0);
   const { synced } = useContext(SyncContext);
   const variants = useContext(ShoeVariantContext);
   // v3 keeps two sheets apart: one to see your Shoes, one to activate.
@@ -404,7 +406,7 @@ export function ShoeSheet({
             />
             {/* The activation animation can lift the Shoe from here. */}
             <span className="stage-shoe" data-shoe-origin>
-              <ShoeIcon size={112} flame="ready" />
+              <ShoeIcon size={112} flame="ready" level={level} />
             </span>
             <h2>Activate 2× Shoe</h2>
             <p>
@@ -543,9 +545,18 @@ export function ShoeSheet({
               )}
             </AnimatePresence>
             {variants?.button === 'swipe' ? (
-              <SwipeButton label="Swipe to activate" match={variants.takeover === 'matchstick'} disabled={!slot} onDone={activate} />
+              <SwipeButton label="Swipe to activate" match={variants.takeover === 'matchstick'} disabled={!slot} onDone={activate} level={level} />
             ) : (
-              <Button label={slot ? `Activate for ${slots[slot].time}` : 'Activate'} disabled={!slot} onClick={activate} />
+              <Button
+                label={slot ? `Activate for ${slots[slot].time}` : 'Activate'}
+                disabled={!slot}
+                // Both flames fill out first, then the animation plays.
+                onClick={() => {
+                  if (!activation) return activate();
+                  if (level.get() > 0) return;
+                  animate(level, 1, { duration: 0.4, ease: 'easeOut', onComplete: activate });
+                }}
+              />
             )}
           </Item>
           <Item order={6}>

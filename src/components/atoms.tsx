@@ -1,5 +1,5 @@
 import { createContext, useContext, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { motion, useInView, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { motion, useInView, useReducedMotion, useTransform, type HTMLMotionProps, type MotionValue } from 'framer-motion';
 import { barFill, fadeUp, flame, flameReady, halo, refresh, tap, vsBadge } from '../motion';
 import { youShare } from '../data';
 import { SyncContext } from './animated';
@@ -167,12 +167,35 @@ function FlameLevel({ mode, grow, children }: { mode: ShoeFlame; grow?: number; 
   );
 }
 
+/** v3: the flame between dim and full as `level` goes from 0 to 1, from its base. */
+function GrowFlame({ level, children }: { level: MotionValue<number>; children: ReactNode }) {
+  const { dim } = flameReady;
+  const scale = useTransform(level, [0, 1], [dim.scale, 1]);
+  const opacity = useTransform(level, [0, 1], [0, 1]);
+  const x = useTransform(level, [0, 1], [dim.x, 0]);
+  const y = useTransform(level, [0, 1], [dim.y, 0]);
+  return (
+    <g transform="translate(92.7 92.8)">
+      <motion.g style={{ scale, opacity, x, y, transformBox: 'view-box', originX: '0px', originY: '0px' }}>
+        <g transform="translate(-92.7 -92.8)">{children}</g>
+      </motion.g>
+    </g>
+  );
+}
+
+/** The dim flame, handing over to the growing one. */
+function GiveWay({ level, children }: { level: MotionValue<number>; children: ReactNode }) {
+  const opacity = useTransform(level, [0, 0.7], [1, 0]);
+  return <motion.g style={{ opacity }}>{children}</motion.g>;
+}
+
 /** Shoe illustration. The flame is its own layer and flickers. v2 always shows it. */
 export function ShoeIcon({
   owner = 'You',
   size = 48,
   flame: asked = 'live',
   grow,
+  level,
 }: {
   owner?: ShoeOwner;
   size?: number;
@@ -180,6 +203,8 @@ export function ShoeIcon({
   flame?: ShoeFlame;
   /** Seconds for an igniting flame to reach full, if not the usual. */
   grow?: number;
+  /** v3: a resting Shoe's flame, grown from dim to full as this goes from 0 to 1. */
+  level?: MotionValue<number>;
 }) {
   const v3 = useContext(FireContext);
   const mode: ShoeFlame = !v3 ? 'live' : owner === 'Locked' ? 'off' : asked;
@@ -189,6 +214,7 @@ export function ShoeIcon({
   const Ready = v3 && mode === 'ready' ? readyEffects[choices?.ready ?? 'dim'] : null;
   // A full flame looks just like a live one.
   const burning = mode === 'live' || (mode === 'ready' && choices?.ready === 'full');
+  const growing = v3 && mode === 'ready' && !burning ? level : undefined;
   const paint = fire ? `url(#${gradient})` : undefined;
   const style = {
     '--shoe-body': shoeBody[owner],
@@ -209,7 +235,8 @@ export function ShoeIcon({
         </defs>
       )}
       {/* Only a live flame sits on top of the shoe; everything else is behind it. */}
-      {Ready && <Ready />}
+      {Ready && (growing ? <GiveWay level={growing}><Ready /></GiveWay> : <Ready />)}
+      {growing && <GrowFlame level={growing}>{licks}</GrowFlame>}
       {v3 && mode === 'igniting' && <FlameLevel mode={mode} grow={grow}>{licks}</FlameLevel>}
       <use href="/assets/shoe.svg#base" width="145" height="145" />
       {!v3 ? licks : burning && <FlameLevel mode="live">{licks}</FlameLevel>}

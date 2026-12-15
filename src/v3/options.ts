@@ -45,18 +45,11 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       ]),
       group('live-badge', '2× label', 'corner', [
         ['corner', 'Corner'],
-        ['pill', 'Bottom'],
         ['text', 'Text'],
-        ['off', 'Off'],
       ]),
       group('big-jump', 'Big jump', 'fly', [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
-      ]),
-      group('opp-alert', 'Saksham’s Shoe alert', 'toast', [
-        ['toast', 'Toast'],
-        ['moment', 'Mini moment'],
-        ['off', 'Off'],
       ]),
     ],
   },
@@ -80,8 +73,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['swipe', 'Swipe'],
         ['tap', 'Tap'],
       ]),
-      group('takeover', 'Animation', 'lace', [
-        ['lace', 'Lace up'],
+      group('takeover', 'Animation', 'surge', [
         ['surge', 'Embers'],
         ['charge', 'Charge'],
         ['slam', 'Slam'],
@@ -140,7 +132,7 @@ export const startingStates = (selection: Selection): Selection => ({ ...selecti
 export const settle = (selection: Selection, changed?: string): Selection => {
   const next = { ...selection };
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
-    if (changed === 'shoe-button') next.takeover = 'lace';
+    if (changed === 'shoe-button') next.takeover = 'surge';
     else next['shoe-button'] = 'swipe';
   }
   return next;

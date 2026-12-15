@@ -1,6 +1,6 @@
 // v3's control-panel variants for 2× Shoes. Without the context (v2) nothing here renders.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion';
+import { animate, motion, useMotionValue, type MotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion';
 
 import { ShoeIcon } from './atoms';
 import type { ReadyStyle } from './ready';
@@ -9,7 +9,7 @@ export type ShoeVariants = {
   ready: ReadyStyle;
   from: 'centre' | 'sheet';
   button: 'swipe' | 'tap';
-  takeover: 'lace' | 'surge' | 'charge' | 'slam' | 'matchstick';
+  takeover: 'surge' | 'charge' | 'slam' | 'matchstick';
 };
 
 export const ShoeVariantContext = createContext<ShoeVariants | null>(null);
@@ -78,7 +78,7 @@ export function Match({ lit = false }: { lit?: boolean }) {
 /** The swipe knob's width, and its gap from the track's edge. */
 const KNOB = 48;
 /** The shoe on a plain knob: about 70% of it. */
-const KNOB_SHOE = 34;
+const KNOB_SHOE = 84;
 const INSET = 4;
 
 /**
@@ -90,12 +90,15 @@ export function SwipeButton({
   onDone,
   disabled = false,
   match = false,
+  level,
 }: {
   label: string;
   onDone: () => void;
   disabled?: boolean;
   /** The knob is a match, struck along the track. */
   match?: boolean;
+  /** Set to how far along the swipe is, 0 to 1, for flames that grow with it. */
+  level?: MotionValue<number>;
 }) {
   const [lit, setLit] = useState(false);
   const reduced = useReducedMotion();
@@ -154,6 +157,7 @@ export function SwipeButton({
     drag.current = null;
     // Set down without a throw, so the match settles level as it lights.
     x.jump(room());
+    level?.set(1);
     buzz(TICK.ignite);
     if (!match) return onDone();
     setLit(true);
@@ -163,6 +167,7 @@ export function SwipeButton({
     if (!drag.current) return;
     drag.current = null;
     animate(x, 0, { type: 'spring', stiffness: 420, damping: 32 });
+    if (level) animate(level, 0, { type: 'spring', stiffness: 420, damping: 32 });
   };
   return (
     <div
@@ -185,6 +190,7 @@ export function SwipeButton({
         if (next >= max) done();
         else {
           x.set(next);
+          level?.set(next / max);
           strike(next);
           const tick = Math.floor(next / max / TICK.every);
           if (tick > ticks.current) buzz(TICK.pulse);
@@ -236,9 +242,9 @@ export function SwipeButton({
             <Match lit={lit} />
           </motion.span>
         ) : (
-          // Faces the way it is going, so the shoe leads the swipe.
+          // Faces the way it is going, so the shoe leads the swipe. Zoomed to its back, where the flame comes out.
           <span className="knob-shoe">
-            <ShoeIcon size={KNOB_SHOE} flame="live" />
+            <ShoeIcon size={KNOB_SHOE} flame="ready" level={level} />
           </span>
         )}
       </motion.button>

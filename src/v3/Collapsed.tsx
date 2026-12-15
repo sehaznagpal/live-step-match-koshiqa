@@ -10,11 +10,14 @@ export function CollapsedV3({
   data,
   shown,
   onClick,
+  youLive,
   oppLive,
 }: {
   data: Snapshot;
   shown: boolean;
   onClick: () => void;
+  /** Your 2× Shoe is live. */
+  youLive: boolean;
   /** Saksham's 2× Shoe is live. */
   oppLive: boolean;
 }) {
@@ -30,6 +33,11 @@ export function CollapsedV3({
           <span className="compact-player side-you">
             <Avatar size="S" side="You" />
             <CountUp value={data.you.points} fromZero start={shown} />
+            {youLive && (
+              <span className="compact-flame" role="img" aria-label="Your 2× Shoe live">
+                <Flame colour="tip" />
+              </span>
+            )}
           </span>
           <span className={`gap-pill${leader === 'You' ? '' : ' v3-gap-behind'}`}>
             <CountUp key={word} value={Math.abs(data.you.points - data.opp.points)} format={(n) => `${word} ${n}`} />
