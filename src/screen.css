@@ -737,10 +737,6 @@
   color: var(--text-on-color);
   font-weight: 700;
   pointer-events: none;
-
-  transition:
-    opacity 0.3s ease-out,
-    margin-top 0.3s ease-out;
 }
 
 .phone .chart-now.chart-tag {
@@ -752,22 +748,110 @@
 }
 
 .phone .chart-tag.is-waiting {
-  margin-top: 5px;
   opacity: 0;
+  scale: 0.85;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .phone .chart-tag {
-    transition: none;
-  }
+.phone .chart-tag:not(.is-waiting, .is-faded) {
+  animation: tag-in 0.5s both;
+}
+
+.phone .chart-synced.chart-tag:not(.is-waiting, .is-faded) {
+  animation-delay: 0.15s;
 }
 
 .phone .chart-tag.is-faded {
+  animation: tag-out 0.4s ease-in forwards;
+}
+
+@keyframes tag-in {
+  0% {
+    opacity: 0;
+    scale: 0.85;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  60% {
+    opacity: 1;
+    scale: 1.06;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes tag-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.92;
+    visibility: hidden;
+  }
+}
+
+.phone .pulse-ring {
+  fill: none;
+  stroke-width: 2;
   opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.6s ease,
-    visibility 0s 0.6s;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-out forwards;
+  pointer-events: none;
+}
+
+.phone .pulse-you {
+  stroke: var(--you);
+  animation-delay: 0.45s;
+}
+
+.phone .pulse-opp {
+  stroke: var(--opp);
+  animation-delay: 0.6s;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  37.5%,
+  37.51% {
+    opacity: 0;
+    transform: scale(3);
+  }
+  37.52%,
+  62.49% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  62.5% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone .chart-tag:not(.is-waiting, .is-faded) {
+    animation: none;
+  }
+
+  .phone .chart-tag.is-faded {
+    animation: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .phone .pulse-ring {
+    display: none;
+  }
 }
 
 .phone .hour-mark {

@@ -131,6 +131,12 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
           <path d={line(theirSteps)} stroke="var(--opp)" />
           <path d={line(yourSteps)} stroke="var(--you)" />
         </g>
+        {seen && !faded && (
+          <>
+            <circle className="pulse-ring pulse-opp" cx={synced.x} cy={synced.y} r="4.5" />
+            <circle className="pulse-ring pulse-you" cx={now.x} cy={now.y} r="5" />
+          </>
+        )}
         <circle cx={synced.x} cy={synced.y} r="4.5" fill="var(--bg-card)" stroke="var(--opp)" strokeWidth="2.5" />
         <circle cx={now.x} cy={now.y} r="5" fill="var(--you)" stroke="var(--bg-card)" strokeWidth="2" />
         <path d={`M${now.x} 4V118`} stroke="var(--you)" strokeWidth="1.2" strokeDasharray="3 3" />
