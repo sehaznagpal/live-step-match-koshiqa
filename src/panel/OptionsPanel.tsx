@@ -27,7 +27,9 @@ export function OptionsPanel({
   onChange,
   onJump,
   onResetDemo,
+  onFinish,
 }: {
+  onFinish: () => void;
   onResetDemo: () => void;
   onJump: (side: 'You' | 'Opponent') => void;
   selection: Selection;
@@ -38,7 +40,13 @@ export function OptionsPanel({
     <Group
       group={g}
       value={selection[g.id]}
-      onPick={(id) => onChange(settle({ ...selection, [g.id]: id }, g.id))}
+      onPick={(id) => {
+        onChange(settle({ ...selection, [g.id]: id }, g.id));
+        if (g.id === 'my-shoe' && id === 'used') {
+          setOpen(false);
+          onFinish();
+        }
+      }}
     />
   );
   return (

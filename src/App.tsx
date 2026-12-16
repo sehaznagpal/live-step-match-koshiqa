@@ -1,11 +1,14 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
+import type { LimitStyle } from './components/shoe';
 import type { EmptyHours } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
 import type { BigJumpStyle } from './screen/BigJump';
 import type { MyShoe, OppShoe } from './screen/data';
 import { LiveScreen } from './screen/LiveScreen';
+import type { SummaryStyle } from './screen/Content';
+import type { Reminder } from './screen/Alert';
 import { colours, fromUrl, startingStates, toUrl } from './panel/options';
 import { OptionsPanel } from './panel/OptionsPanel';
 import { forgetTip } from './screen/Torty';
@@ -32,6 +35,7 @@ export function App() {
   const [selection, setSelection] = useState(fromUrl);
   const [run, setRun] = useState(0);
   const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
+  const [finish, setFinish] = useState(0);
   const scale = usePhoneScale();
   useEffect(() => toUrl(selection), [selection]);
   return (
@@ -63,6 +67,11 @@ export function App() {
                 emptyHours={selection['empty-hours'] as EmptyHours}
                 bigJump={selection['big-jump'] as BigJumpStyle}
                 jump={jump}
+                finish={finish}
+                summary={selection.summary as SummaryStyle}
+                reminder={selection.reminder as Reminder}
+                limit={selection.limit as LimitStyle}
+                limitBelow={selection['limit-pos'] === 'below'}
               />
             </div>
           </div>
@@ -70,6 +79,7 @@ export function App() {
           <OptionsPanel
             selection={selection}
             onChange={setSelection}
+            onFinish={() => setFinish((n) => n + 1)}
             onResetDemo={() => {
               forgetTip();
               setJump(null);

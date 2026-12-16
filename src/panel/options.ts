@@ -55,6 +55,12 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
       ], '(after a sync, tap below)'),
+      group('summary', 'Scoreboard', 'scorecard', [
+        ['scorecard', 'Scorecard'],
+        ['rings', 'Player rings'],
+        ['stat-rings', 'Stat rings'],
+        ['single-ring', 'Single ring'],
+      ], '(below the curve)'),
     ],
   },
   {
@@ -92,6 +98,20 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['green', 'Green'],
         ['blue', 'Blue'],
       ], '(all Shoe flames)'),
+      group('reminder', 'Shoe reminder', 'off', [
+        ['off', 'Off'],
+        ['walk', '3-4k steps'],
+        ['late', '10k steps'],
+      ], '(previews the toast)'),
+      group('limit', 'Limit bar', 'labelled', [
+        ['labelled', 'Labelled'],
+        ['path', 'Path'],
+        ['hide', 'Hide'],
+      ], '(in 2× Shoes, You tab)'),
+      group('limit-pos', 'Limit bar position', 'below', [
+        ['below', 'Below cards'],
+        ['above', 'Above cards'],
+      ]),
     ],
   },
   {
@@ -141,11 +161,14 @@ export const settle = (selection: Selection, changed?: string): Selection => {
   return next;
 };
 
+const renamed: Record<string, string> = { current: 'scorecard', classic: 'single-ring' };
+
 export function fromUrl(): Selection {
   const params = new URLSearchParams(window.location.search);
   const asked = Object.fromEntries(
     groups.map((g) => {
-      const asked = params.get(g.id);
+      const raw = params.get(g.id);
+      const asked = g.id === 'summary' && raw ? (renamed[raw] ?? raw) : raw;
       return [g.id, g.options.some((o) => o.id === asked) ? asked! : g.recommended];
     }),
   );

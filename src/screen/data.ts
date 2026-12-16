@@ -15,6 +15,7 @@ export const spreadMax = 80;
 export const pointsMax = { steps: 700, spread: 300 };
 
 export const shoeBonus = 2200;
+export const oppShoeBonus = 1500;
 
 const you: Numbers = { points: 794, steps: 11400, spread: 70, stepPoints: 532, spreadPoints: 262 };
 
@@ -36,32 +37,35 @@ export type OppShoe = 'unused' | 'live' | 'ended';
 
 export type MyShoe = 'ready' | 'live' | 'used';
 
-const myFirstUsed: Tile = { title: 'Shoe 1', body: 'Used 2:00 – 2:30 PM · +2,980 steps', owner: 'You', used: true };
+const ready = { line: 'Best before a walk' };
+export const myLive = { line: '18m left · +1,240 steps' };
+
+const myFirstUsed: Tile = { title: 'Shoe 1', body: 'Used 2:00 – 2:30 PM · +2,200 steps', card: { line: '+2,200 steps added', sub: 'Used at 2:00 PM' }, owner: 'You', used: true };
 
 export const mySecondShoe: Record<'ready' | 'live', Tile[]> = {
-  ready: [myFirstUsed, { title: 'Shoe 2', body: 'Doubles every step you take for 30 minutes.', owner: 'You', action: 'Activate' }],
-  live: [myFirstUsed, { title: 'Shoe 2', body: 'LIVE · 18m left', owner: 'You', live: true }],
+  ready: [myFirstUsed, { title: 'Shoe 2', body: 'Doubles every step you take for 30 minutes.', card: ready, owner: 'You', action: 'Activate' }],
+  live: [myFirstUsed, { title: 'Shoe 2', body: 'LIVE · 18m left', card: myLive, owner: 'You', live: true }],
 };
 
 export const oppShoes: Record<OppShoe, { tiles: Tile[]; tip: string }> = {
   unused: {
     tiles: [
-      { title: 'Shoe 1', body: 'Not activated yet', owner: 'Opponent' },
-      { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', owner: 'Locked' },
+      { title: 'Shoe 1', body: 'Not activated yet', card: { line: 'Not activated yet' }, owner: 'Opponent' },
+      { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', card: { line: 'Unlocks after Shoe 1' }, owner: 'Locked' },
     ],
     tip: 'Spread scores are close. Walk 450 steps this hour to pull ahead of Saksham.',
   },
   live: {
     tiles: [
-      { title: 'Shoe 1', body: 'LIVE · on till 7:30 PM', owner: 'Opponent', live: true },
-      { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', owner: 'Locked' },
+      { title: 'Shoe 1', body: 'LIVE · on till 7:30 PM', card: { line: 'Till 7:30 PM · +640 steps' }, owner: 'Opponent', live: true },
+      { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', card: { line: 'Unlocks after Shoe 1' }, owner: 'Locked' },
     ],
     tip: 'Saksham’s 2× Shoe is on till 7:30 PM. Their steps count double for now.',
   },
   ended: {
     tiles: [
-      { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +3,421 steps', owner: 'Opponent', used: true },
-      { title: 'Shoe 2', body: 'Not activated yet', owner: 'Opponent' },
+      { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +1,500 steps', card: { line: '+1,500 steps added', sub: 'Used at 6:30 PM' }, owner: 'Opponent', used: true },
+      { title: 'Shoe 2', body: 'Not activated yet', card: { line: 'Not activated yet' }, owner: 'Opponent' },
     ],
     tip: 'Saksham just used a 2× Shoe (+3,421 steps). Only that slot counted double.',
   },

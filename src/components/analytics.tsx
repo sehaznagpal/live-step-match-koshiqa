@@ -66,6 +66,21 @@ const hours: [HourState, string, string, string][] = [
   ['Lost', '250', '350', '−100'],
 ];
 
+const num = (value: string) => Number(value.replace(/,/g, ''));
+const spreadFrom = (steps: number) => Math.min(5, Math.floor(steps / 200));
+
+const latestHour = (metric: 'Steps' | 'Spread') => {
+  const row = hours.findIndex(([state]) => state === 'Won' || state === 'Lost');
+  const [, you, opp] = hours[row];
+  const of = metric === 'Steps' ? (v: string) => num(v) : (v: string) => spreadFrom(num(v));
+  const lead = of(you) - of(opp);
+  const side: 'you' | 'opp' | undefined = lead > 0 ? 'you' : lead < 0 ? 'opp' : undefined;
+  const by = Math.abs(lead).toLocaleString('en-US');
+  const more = metric === 'Steps' ? `took ${by} more steps` : `scored ${by} more spread ${by === '1' ? 'point' : 'points'}`;
+  const text = `${clock(LATEST_ROW - row)}: ${side ? `${side === 'you' ? 'you' : 'Saksham'} ${more}` : 'neck and neck'}`;
+  return { side, text };
+};
+
 const strip = '______ooooooyy???_______';
 
 const W = 361;
@@ -217,7 +232,6 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
   const rows = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<{ row: number; wait: number; n: number }>();
   const [flash, setFlash] = useState<number>();
-  const won = (state: HourState) => hours.filter(([s]) => s === state).length;
   const pick = (hour: number) => {
     setPicked((last) => ({ row: rowOf(hour), wait: open ? 0 : Math.round((disclose.duration + disclose.scrollLag) * 1000), n: (last?.n ?? 0) + 1 }));
     setFlash(undefined);
@@ -246,7 +260,7 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
     <section className="points-overview">
       <div className="overview-header">
         <div>
-          <h3>Hour by hour</h3>
+          <h3>Hour by Hour</h3>
           <p className="section-subtitle">How each hour played out</p>
         </div>
         <SegmentedToggle<Metric>
@@ -260,7 +274,7 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
         />
       </div>
       <DayChart empty={emptyHours} onHour={pick} />
-      <HoursHeading you={won('Won')} opp={won('Lost')} open={open} onToggle={() => setOpen(!open)} />
+      <HoursHeading {...latestHour(metric)} open={open} onToggle={() => setOpen(!open)} />
       <AnimatePresence initial={false}>
         {open && (
           <motion.div

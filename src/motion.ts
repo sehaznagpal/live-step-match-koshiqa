@@ -176,3 +176,6 @@ export const info = {
   formula: { delay: 0.18, stagger: 0.14, duration: 0.25, ease: ease.out },
   pop: { from: 0.85, spring: { type: 'spring' as const, stiffness: 420, damping: 20 } },
 };
+
+/* seconds from the start of the "Shoe finished" moment */
+export const shoeFinish = { pop: 1.4, fly: 1.75, land: 2.35, done: 2.5, fade: 0.3, still: 1.2 };

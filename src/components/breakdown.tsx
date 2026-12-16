@@ -4,26 +4,20 @@ export function HourMark({ kind, x, top, size }: { kind: string; x: number; top:
   return <rect x={x} y={top} width={size} height={size} rx="2.5" fill={`var(--${kind === 'y' ? 'you' : 'opp'})`} />;
 }
 
-type HeadingProps = { you: number; opp: number; open: boolean; onToggle: () => void };
+type HeadingProps = { side?: 'you' | 'opp'; text: string; open: boolean; onToggle: () => void };
 
 const Chevron = ({ open }: { open: boolean }) => <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />;
 
-const spoken = ({ you, opp }: HeadingProps) => `Hourly breakdown. You won ${you} hours, Saksham won ${opp}.`;
-
-export function HoursHeading(props: HeadingProps) {
-  const { you, opp, open, onToggle } = props;
-  const pill = (side: 'you' | 'opp', count: number) => (
-    <span className={`heading-pill side-${side}`}>
-      <img className={`side-${side}`} src={`/assets/avatar-${side}.jpg`} alt="" />
-      <b>{count}</b>
-      <small>{count === 1 ? 'hr' : 'hrs'}</small>
-    </span>
-  );
+export function HoursHeading({ side, text, open, onToggle }: HeadingProps) {
+  const sides = side ? [side] : (['you', 'opp'] as const);
   return (
-    <Pressable className="heading-pills" aria-label={spoken(props)} aria-expanded={open} onClick={onToggle}>
-      <span>Hours won</span>
-      {pill('you', you)}
-      {pill('opp', opp)}
+    <Pressable className="heading-pills" aria-label={`${text}. Hourly breakdown`} aria-expanded={open} onClick={onToggle}>
+      <span className={`heading-pill ${side ? `side-${side}` : 'is-level'}`}>
+        {sides.map((s) => (
+          <img key={s} className={`side-${s}`} src={`/assets/avatar-${s}.jpg`} alt="" />
+        ))}
+        <span>{text}</span>
+      </span>
       <Chevron open={open} />
     </Pressable>
   );

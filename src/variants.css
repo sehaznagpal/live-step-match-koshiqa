@@ -507,6 +507,10 @@
   font-weight: 600;
 }
 
+.phone :is(.summary-heading, .overview-header h3, .shoes-header h3) {
+  font-weight: 500;
+}
+
 .phone .swipe-knob.is-match {
   background: none;
 }

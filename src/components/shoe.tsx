@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion';
+import { AnimatePresence, animate, motion, useMotionValue , useReducedMotion } from 'framer-motion';
 import { sheet, toggle } from '../motion';
 import { FadeUp } from './animated';
 import { BigFlame } from './fire';
+import { shoeBonus, stepCap } from '../screen/data';
+import { countUp } from '../motion';
 import { CountBadge, IconButton, Pressable, ShoeIcon, type ShoeFlame, type ShoeOwner, type Side } from './atoms';
 import { SegmentedToggle } from './analytics';
 import { Button, Note } from './molecules';
@@ -34,8 +36,8 @@ const shoeRows: Record<ShoeRowState, { title: string; body: string; owner: ShoeO
   Ready: { title: 'Shoe 1', body: 'Ready. Pick a 30-min slot.', owner: 'You' },
   Live: { title: 'Shoe 1', body: '+1,240 steps · 18m 22s left', owner: 'You' },
   Locked: { title: 'Shoe 2', body: 'Unlocks when Shoe 1 ends', owner: 'Locked' },
-  Used: { title: 'Shoe 1', body: 'Used 2:00 – 2:30 PM · +2,980 steps', owner: 'You' },
-  'Opponent used': { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +3,421 steps', owner: 'Opponent' },
+  Used: { title: 'Shoe 1', body: 'Used 2:00 – 2:30 PM · +2,200 steps', owner: 'You' },
+  'Opponent used': { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +1,500 steps', owner: 'Opponent' },
   'Opponent idle': { title: 'Shoe 2', body: 'Not activated yet', owner: 'Opponent' },
 };
 
@@ -379,37 +381,120 @@ export function ShoeSheet({
 export type Tile = {
   title: string;
   body: string;
+  card?: { line: string; sub?: string };
   owner: ShoeOwner;
   live?: boolean;
   used?: boolean;
   action?: 'Activate' | 'Locked';
 };
 
-const locked: Tile = { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', owner: 'Locked', action: 'Locked' };
+const locked: Tile = { title: 'Shoe 2', body: 'Unlocks once Shoe 1 has been used.', card: { line: 'Unlocks after Shoe 1' }, owner: 'Locked', action: 'Locked' };
 
 const yourTiles: Record<'Ready' | 'Live', Tile[]> = {
   Ready: [
-    { title: 'Shoe 1', body: 'Doubles every step you take for 30 minutes.', owner: 'You', action: 'Activate' },
+    { title: 'Shoe 1', body: 'Doubles every step you take for 30 minutes.', card: { line: 'Best before a walk' }, owner: 'You', action: 'Activate' },
     locked,
   ],
-  Live: [{ title: 'Shoe 1', body: 'LIVE · 18m left', owner: 'You', live: true }, locked],
+  Live: [{ title: 'Shoe 1', body: 'LIVE · 18m left', card: { line: '18m left · +1,240 steps' }, owner: 'You', live: true }, locked],
 };
 
 function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate: () => void }) {
-  const kind = tile.live ? 'live' : tile.owner.toLowerCase();
+  const kind = tile.used ? 'locked' : tile.live ? 'live' : tile.owner.toLowerCase();
   return (
-    <div className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}`}>
-      <ShoeIcon owner={tile.owner} size={56} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
-      <p className="shoe-tile-title">{tile.title}</p>
-      <p className="shoe-tile-body">{tile.body}</p>
-      {tile.live && (
-        <span className="shoe-tile-progress">
-          <span />
+    <div
+      data-shoe={tile.owner === 'You' && tile.title === 'Shoe 1' ? 'mine-1' : undefined}
+      className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}`}
+    >
+      <div className="shoe-tile-head">
+        <p className="shoe-tile-title">{tile.title}</p>
+        <span className={`shoe-tile-shoe is-${tile.owner === 'Locked' || tile.used ? 'off' : tile.live ? 'live' : 'ready'}`}>
+          <ShoeIcon owner={tile.used ? 'Locked' : tile.owner} size={74} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
         </span>
-      )}
-      {tile.action === 'Activate' && <Button kind="Pill primary" label="Activate" onClick={onActivate} />}
-      {tile.action === 'Locked' && <Button kind="Pill ghost" label="Locked" disabled />}
+      </div>
+      <p className="shoe-tile-body">{tile.card?.line ?? tile.body}</p>
+      <div className="shoe-tile-slot">
+        {tile.live ? (
+          <span className="shoe-tile-progress">
+            <span />
+          </span>
+        ) : tile.action === 'Activate' ? (
+          <Button kind="Pill primary" label="Activate" onClick={onActivate} />
+        ) : tile.used ? (
+          <Button kind="Pill ghost" label={tile.card?.sub ?? 'Used'} disabled />
+        ) : tile.owner === 'Locked' ? (
+          <Button kind="Pill ghost" label="Locked" disabled />
+        ) : (
+          <span className="shoe-tile-chip">Unused</span>
+        )}
+      </div>
       {tile.live && <ShoeEdge />}
+    </div>
+  );
+}
+
+export type LimitStyle = 'labelled' | 'path' | 'hide';
+
+type LimitState = 'ready' | 'live' | 'used';
+
+const count = (n: number) => n.toLocaleString('en-US');
+
+function LimitBar({ state, style, walked }: { state: LimitState; style: 'labelled' | 'path'; walked: number }) {
+  const reduced = useReducedMotion();
+  const used = state === 'used';
+  const share = Math.min(1, walked / stepCap);
+  const transition = { duration: reduced ? 0 : countUp.duration, ease: countUp.ease };
+  const fill = (
+    <motion.span className="limit-fill" initial={false} animate={{ width: used ? '100%' : '0%' }} transition={transition} />
+  );
+  const spoken = `${count(walked)} of ${count(stepCap)} steps walked. ${used ? `Shoe bonus +${count(shoeBonus)}` : state === 'live' ? 'Shoe bonus counting now' : 'Shoe bonus not used yet'}.`;
+  if (style === 'path')
+    return (
+      <div className={`limit-path is-${state}`} role="img" aria-label={spoken}>
+        <span className="path-main">
+          <motion.span className="path-walked" initial={false} animate={{ width: `${share * 100}%` }} transition={transition} />
+        </span>
+        <span className="path-bonus">{fill}</span>
+        <span className="path-shoe">
+          <ShoeIcon size={22} />
+        </span>
+        <span className="path-flag" />
+        <span className="path-yours">Your steps</span>
+        <span className="path-cap">{count(stepCap)}</span>
+        <motion.span className="path-me" initial={false} animate={{ left: `${share * 74}%` }} transition={transition}>
+          <img src="/assets/avatar-you.jpg" alt="" />
+        </motion.span>
+        <motion.span
+          className="path-steps"
+          initial={false}
+          animate={{ left: `${share * 74}%`, x: `${-share * 100}%` }}
+          transition={transition}
+        >
+          {count(walked)}
+        </motion.span>
+        <span className="path-label">Shoe bonus</span>
+        {used && <b className="path-added">+{count(shoeBonus)}</b>}
+      </div>
+    );
+  return (
+    <div className={`limit-labelled is-${state}`} role="img" aria-label={spoken}>
+      <span className="limit-title">Your steps</span>
+      <span />
+      <span className="limit-title">
+        <ShoeIcon size={16} />
+        Shoe bonus
+      </span>
+      <span className="limit-zone">
+        <motion.span className="limit-fill is-you" initial={false} animate={{ width: `${share * 100}%` }} transition={transition} />
+      </span>
+      <span className="limit-plus">+</span>
+      <span className="limit-zone is-bonus">{fill}</span>
+      <span className="limit-value">
+        {count(walked)} / {count(stepCap)}
+      </span>
+      <span />
+      <span className={`limit-value${state === 'ready' ? '' : ' is-bonus'}`}>
+        {used ? `+${count(shoeBonus)}` : state === 'live' ? 'Counting now' : 'Not used yet'}
+      </span>
     </div>
   );
 }
@@ -421,7 +506,9 @@ export function ShoesCard({
   mine,
   theirsLive,
   onHelp,
+  limit,
 }: {
+  limit?: { state: LimitState; style: LimitStyle; walked: number; below: boolean };
   onHelp: () => void;
   theirsLive: boolean;
   mine?: Tile[];
@@ -431,10 +518,16 @@ export function ShoesCard({
 }) {
   const [side, setSide] = useState<Side>('You');
   const tiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
+  const bar = limit && limit.style !== 'hide' && side === 'You' && (
+    <LimitBar state={limit.state} style={limit.style} walked={limit.walked} />
+  );
   return (
     <section className="shoes-card">
       <div className="shoes-header">
-        <h3>2× Shoes</h3>
+        <div>
+          <h3>2× Shoes</h3>
+          <p className="section-subtitle">{side === 'You' ? 'Double your steps for 30 minutes' : 'Beware, their steps can double too'}</p>
+        </div>
         <SegmentedToggle<Side>
           id="shoes-pill"
           options={[
@@ -455,11 +548,13 @@ export function ShoesCard({
           onChange={setSide}
         />
       </div>
+      {!limit?.below && bar}
       <div className="shoe-tiles">
         {tiles.map((tile) => (
           <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} />
         ))}
       </div>
+      {limit?.below && bar}
       <div className="shoe-help">
         <Button kind="Text" label="How 2× Shoes work" onClick={onHelp} />
       </div>

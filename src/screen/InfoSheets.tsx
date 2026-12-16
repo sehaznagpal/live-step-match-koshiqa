@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 
 import { info, instant } from '../motion';
 import { CountUp } from '../components/animated';
 import { Glyph, ShoeIcon, sideClass, type Side } from '../components/atoms';
-import { stepCap, shoeBonus, spreadMax, pointsMax, type Numbers } from './data';
+import { stepCap, spreadMax, pointsMax, type Numbers } from './data';
 
 export type InfoSheetKind = 'steps' | 'points' | 'spread' | 'opp';
 
@@ -104,12 +104,12 @@ function Build({ order, className, children }: { order: number; className: strin
   );
 }
 
-function StepsBody({ you }: { you: Numbers }) {
+function StepsBody({ you, bonus }: { you: Numbers; bonus: number }) {
   const at = (order: number) => info.sum.delay + order * info.sum.stagger;
   return (
     <>
       <div className="info-equation">
-        <Term order={0} icon={<Icon name="steps" />} value={<Num value={you.steps - shoeBonus} delay={at(0)} />} caption="Walked" />
+        <Term order={0} icon={<Icon name="steps" />} value={<Num value={you.steps - bonus} delay={at(0)} />} caption="Walked" />
         <Build order={1} className="info-operator">+</Build>
         <Term
           order={2}
@@ -117,7 +117,7 @@ function StepsBody({ you }: { you: Numbers }) {
           icon={<ShoeIcon size={26} />}
           value={
             <>
-              +<Num value={shoeBonus} delay={at(2)} />
+              +<Num value={bonus} delay={at(2)} />
             </>
           }
           caption="2× Shoe bonus"
@@ -305,7 +305,7 @@ const subtitles: Record<Exclude<InfoSheetKind, 'opp'>, string> = {
   spread: 'Rewards moving across the day, not all at once',
 };
 
-export function InfoSheet({ kind, you, opp, onClose }: { kind: InfoSheetKind; you: Numbers; opp: Numbers; onClose: () => void }) {
+export function InfoSheet({ kind, you, opp, youBonus, onClose }: { youBonus: number; kind: InfoSheetKind; you: Numbers; opp: Numbers; onClose: () => void }) {
   const still = useReducedMotion() ?? false;
   const [open, setOpen] = useState(false);
   const spring = still ? instant : info.spring;
@@ -354,7 +354,7 @@ export function InfoSheet({ kind, you, opp, onClose }: { kind: InfoSheetKind; yo
               <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
             </Press>
           </Block>
-          {kind === 'steps' && <StepsBody you={you} />}
+          {kind === 'steps' && <StepsBody you={you} bonus={youBonus} />}
           {kind === 'spread' && <SpreadBody you={you} />}
           {(kind === 'points' || kind === 'opp') && (
             <PointsBody
