@@ -223,6 +223,22 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
 
 export type HourList = 'card' | 'panel';
 
+/* Card widens first, then drops; closing runs the same steps backwards */
+const grow = 0.15;
+
+const unfold = (card: boolean, reduced: boolean) => {
+  if (reduced)
+    return { initial: { height: 'auto', opacity: 0 }, animate: { height: 'auto', opacity: 1 }, exit: { opacity: 0 }, transition: { duration: disclose.duration } };
+  const wait = card ? grow : 0;
+  const fade = card ? 0.1 : 0;
+  const { duration, ease } = disclose;
+  return {
+    initial: { height: 0, opacity: 0 },
+    animate: { height: 'auto', opacity: 1, transition: { height: { duration, ease, delay: wait }, opacity: { duration: duration - fade, delay: wait + fade } } },
+    exit: { height: 0, opacity: 0, transition: { height: { duration, ease }, opacity: { duration: duration - fade } } },
+  };
+};
+
 type Metric = 'Steps' | 'Spread';
 
 export function PointsOverview({ emptyHours, list }: { emptyHours: EmptyHours; list: HourList }) {
@@ -235,7 +251,7 @@ export function PointsOverview({ emptyHours, list }: { emptyHours: EmptyHours; l
   const [picked, setPicked] = useState<{ row: number; wait: number; n: number }>();
   const [flash, setFlash] = useState<number>();
   const pick = (hour: number) => {
-    setPicked((last) => ({ row: rowOf(hour), wait: open ? 0 : Math.round((disclose.duration + disclose.scrollLag) * 1000), n: (last?.n ?? 0) + 1 }));
+    setPicked((last) => ({ row: rowOf(hour), wait: open ? 0 : Math.round((disclose.duration + disclose.scrollLag + (list === 'card' ? grow : 0)) * 1000), n: (last?.n ?? 0) + 1 }));
     setFlash(undefined);
     setOpen(true);
   };
@@ -277,15 +293,12 @@ export function PointsOverview({ emptyHours, list }: { emptyHours: EmptyHours; l
       </div>
       <DayChart empty={emptyHours} onHour={pick} />
       <div className={`hour-box is-${list}${open ? ' is-open' : ''}`}>
-      <HoursHeading {...latestHour(metric)} tint={latestHour('Steps').side} open={open} wide={open && list === 'card'} onToggle={() => setOpen(!open)} />
+      <HoursHeading {...latestHour(metric)} tint={latestHour('Steps').side} open={open} card={list === 'card'} onToggle={() => setOpen(!open)} />
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
             className="hourly"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={disclose}
+            {...unfold(list === 'card', !!reduced)}
           >
             <div className="hourly-inner">
               <div className="hourly-columns">

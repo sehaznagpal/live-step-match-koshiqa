@@ -593,28 +593,15 @@
 .phone .heading-pill .glyph {
   width: 16px;
   height: 16px;
-  margin-left: auto;
+  transition: rotate 0.35s;
+}
+
+.phone .heading-pills[aria-expanded='true'] .glyph {
+  rotate: 180deg;
 }
 
 .phone .heading-pill {
-  justify-content: center;
   white-space: nowrap;
-  transition:
-    background-color 0.35s,
-    color 0.35s;
-}
-
-.phone .heading-pill > span {
-  overflow: hidden;
-}
-
-.phone .heading-pill.is-open {
-  background: var(--bg-sunken);
-  color: var(--text-primary);
-}
-
-.phone .heading-pill.is-open img {
-  box-shadow: 0 0 0 2px var(--border-subtle);
 }
 
 .phone .hour-box .heading-pills {
@@ -622,25 +609,73 @@
 }
 
 .phone .hour-box.is-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.phone .hour-box.is-card .heading-pill {
+  background: none;
+  transition: color 0.35s 0.15s;
+}
+
+.phone .hour-box.is-card .heading-pill img {
+  transition: box-shadow 0.35s 0.15s;
+}
+
+.phone .hour-box.is-card.is-open .heading-pill {
+  color: var(--text-primary);
+  transition-delay: 0s;
+}
+
+.phone .hour-box.is-card.is-open .heading-pill img {
+  box-shadow: 0 0 0 2px var(--border-subtle);
+  transition-delay: 0s;
+}
+
+/* closed it is the pill's tint; open it is the card. The bottom edge follows the list */
+.hour-shell {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: calc(50% - var(--pill) / 2);
+  bottom: 0;
+  left: calc(50% - var(--pill) / 2);
   border: 1px solid transparent;
-  border-radius: 24px;
-  transition: border-color 0.35s;
+  border-radius: 22px;
+  background: var(--side-soft);
+  transition:
+    left 0.25s 0.25s,
+    right 0.25s 0.25s,
+    top 0.25s 0.25s,
+    background-color 0.35s 0.15s,
+    border-color 0.35s 0.15s;
 }
 
-.phone .hour-box.is-card.is-open {
+.hour-shell.is-level {
+  background: var(--bg-sunken);
+}
+
+.is-open > .hour-shell {
+  top: -10px;
+  right: 0;
+  left: 0;
   border-color: var(--border-subtle);
-}
-
-.phone .hour-box.is-card .heading-pill.is-open {
   background: var(--bg-card);
+  transition-delay: 0s;
 }
 
-.hour-box .hourly-inner {
-  padding-top: 8px;
+@media (prefers-reduced-motion: reduce) {
+  .phone .heading-pill .glyph,
+  .hour-shell,
+  .is-open > .hour-shell {
+    transition:
+      background-color 0.35s,
+      border-color 0.35s;
+  }
 }
 
 .hour-box.is-card .hourly-inner {
-  padding: 8px 12px 14px;
+  padding: 10px 12px 14px;
 }
 
 .hour-box.is-panel .hourly-inner {
