@@ -1171,9 +1171,28 @@
   justify-content: space-between;
 }
 
-.summary-scorecard .stat {
-  grid-template-columns: 1fr 104px 1fr;
+.summary-scorecard .stat,
+.score-sync {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
   column-gap: 4px;
+}
+
+.score-sync > span {
+  justify-self: center;
+}
+
+.score-sync > span:last-child {
+  grid-column: 3;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .summary-scorecard .stat .value {

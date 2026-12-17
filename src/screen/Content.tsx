@@ -90,6 +90,23 @@ function SyncPills() {
   );
 }
 
+function ScoreSync() {
+  return (
+    <div className="score-sync">
+      <span className="classic-sync is-live">
+        <span className="sync-dot sync-live" aria-hidden />
+        <span aria-hidden>Live</span>
+        <span className="sr-only">You, live</span>
+      </span>
+      <span className="classic-sync">
+        <img src="/assets/icons/refresh-sm.svg" width={12} height={12} alt="" />
+        <span aria-hidden>2h ago</span>
+        <span className="sr-only">Saksham, synced 2h ago</span>
+      </span>
+    </div>
+  );
+}
+
 function Sync({ coloured }: { coloured: boolean }) {
   return (
     <div className={`sync-foot${coloured ? ' is-coloured' : ''}`}>
@@ -281,7 +298,7 @@ export function MatchSummary(props: Props) {
                 </div>
               ))
             )}
-            {variant === 'stat-rings' ? <Sync coloured /> : <SyncPills />}
+            {variant === 'stat-rings' ? <Sync coloured /> : variant === 'scorecard' ? <ScoreSync /> : <SyncPills />}
           </>
         )}
       </div>
