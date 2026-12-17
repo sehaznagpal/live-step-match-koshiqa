@@ -509,7 +509,24 @@
 }
 
 .options details[open] {
-  padding-bottom: 24px;
+  padding-bottom: 28px;
+}
+
+.options .options-part {
+  padding: 8px 0 16px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.options details + .options-part,
+.options .options-group + .options-part {
+  margin-top: 36px;
+  padding: 24px 0 8px;
+  border-top: 3px solid var(--border-subtle);
+}
+
+.options .options-part + details {
+  border-top: 0;
 }
 
 .options details[open] summary {
@@ -533,11 +550,7 @@
 .options-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.options-group + .options-chips {
+  gap: 6px;
   margin-top: 10px;
 }
 
@@ -557,7 +570,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 14px;
+  padding: 9px 10px;
   border: 1px solid var(--border-subtle);
   border-radius: 99px;
   background: var(--bg-card);
@@ -1995,4 +2008,9 @@
 
 .options-group.is-off .options-chip {
   cursor: default;
+}
+
+.options-chip.is-action {
+  border-style: dashed;
+  border-color: var(--text-disabled);
 }

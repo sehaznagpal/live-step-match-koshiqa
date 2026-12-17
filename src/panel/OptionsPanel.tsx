@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { colours, sections, settle, type OptionGroup, type Selection, variantDefaults } from './options';
+import { colours, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick, off }: { group: OptionGroup; value: string; onPick: (id: string) => void; off?: boolean }) {
   return (
@@ -9,7 +9,7 @@ function Group({ group, value, onPick, off }: { group: OptionGroup; value: strin
         {group.label}
         {group.hint && <span className="options-hint"> {group.hint}</span>}
       </p>
-      <div className={`options-chips${group.id === colours.id ? ' is-grid' : ''}`}>
+      <div className={`options-chips${group.id === colours.id || group.id === 'summary' ? ' is-grid' : ''}`}>
         {group.options.map(({ id, label }) => (
           <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>
             {group.id === colours.id && <span className="swatch" data-pair={id} />}
@@ -41,7 +41,10 @@ export function OptionsPanel({
   const group = (g: OptionGroup) => (
     <Group
       group={g}
-      off={selection.limit === 'joined' && (g.id === 'limit-pos' || g.id === 'bar-text')}
+      off={
+        (g.id === 'shoe-steps' && selection.summary !== 'scorecard') ||
+        ((g.id === 'limit-pos' || g.id === 'bar-text') && (selection.limit === 'joined' || selection.limit === 'hide'))
+      }
       value={selection[g.id]}
       onPick={(id) => {
         onChange(settle({ ...selection, [g.id]: id }, g.id));
@@ -70,34 +73,41 @@ export function OptionsPanel({
           </Pressable>
         </div>
         <div className="options-body">
+          <h3 className="options-part">Preview states</h3>
+          {states.map((g) => (
+            <Fragment key={g.id}>{group(g)}</Fragment>
+          ))}
+          <div className="options-group" role="group" aria-label="New steps synced">
+            <p className="options-label">New steps synced</p>
+            <div className="options-chips">
+              {(
+                [
+                  ['You', '+75 for me'],
+                  ['Opponent', '+50 for Saksham'],
+                ] as const
+              ).map(([side, label]) => (
+                <Pressable
+                  key={side}
+                  className="options-chip is-action"
+                  onClick={() => {
+                    setOpen(false);
+                    onJump(side);
+                  }}
+                >
+                  <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden>
+                    <path d="M2 1.2v7.6L9 5z" fill="currentColor" />
+                  </svg>
+                  {label}
+                </Pressable>
+              ))}
+            </div>
+          </div>
+          <h3 className="options-part">Design options</h3>
           {sections.map((section) => (
-            <details key={section.title} open>
+            <details key={section.title}>
               <summary>{section.title}</summary>
               {section.groups.map((g) => (
-                <Fragment key={g.id}>
-                  {group(g)}
-                  {g.id === 'big-jump' && (
-                    <div className="options-group options-chips">
-                      {(
-                        [
-                          ['You', '+75 for me'],
-                          ['Opponent', '+50 for Saksham'],
-                        ] as const
-                      ).map(([side, label]) => (
-                        <Pressable
-                          key={side}
-                          className="options-chip"
-                          onClick={() => {
-                            setOpen(false);
-                            onJump(side);
-                          }}
-                        >
-                          {label}
-                        </Pressable>
-                      ))}
-                    </div>
-                  )}
-                </Fragment>
+                <Fragment key={g.id}>{group(g)}</Fragment>
               ))}
             </details>
           ))}

@@ -15,7 +15,7 @@ export type OptionGroup = {
 
 export const colours: OptionGroup = {
   id: 'colours',
-  label: 'Colour pair',
+  label: 'Player colours',
   hint: '(you vs opponent)',
   recommended: 'violet-tangerine',
   options: pairs.map(({ id, name }) => ({ id, label: name })),
@@ -35,8 +35,31 @@ const group = (
   options: options.map(([optionId, name]) => ({ id: optionId, label: name })),
 });
 
+export const states: OptionGroup[] = [
+  group('my-shoe', 'My Shoe', 'ready', [
+    ['ready', 'Ready'],
+    ['live', 'Live'],
+    ['used', 'Shoe 1 used'],
+    ['both', 'Both used'],
+  ]),
+  group('opp-shoe', 'Saksham’s Shoe', 'unused', [
+    ['unused', 'Unused'],
+    ['live', 'Live'],
+    ['used', 'Shoe 1 used'],
+    ['both', 'Both used'],
+  ]),
+  group('my-steps', 'My steps', 'normal', [
+    ['normal', 'Normal'],
+    ['cap', 'Cap reached'],
+  ]),
+  group('reminder', 'Shoe reminder toast', 'off', [
+    ['off', 'Off'],
+    ['walk', '3-4k steps'],
+    ['late', '10k steps'],
+  ]),
+];
+
 export const sections: { title: string; groups: OptionGroup[] }[] = [
-  { title: 'Colours', groups: [colours] },
   {
     title: 'Hero',
     groups: [
@@ -46,16 +69,21 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['chevrons', 'Chevrons'],
         ['zigzag', 'Zigzag'],
         ['footprints', 'Footprints'],
-      ], '(when a Shoe is live)'),
+      ], '(seen when a Shoe is live)'),
       group('live-badge', '2× label', 'corner', [
         ['corner', 'Corner'],
         ['text', 'Text'],
-      ], '(on avatar, when a Shoe is live)'),
-      group('big-jump', 'Big jump', 'fly', [
+      ], '(seen when a Shoe is live)'),
+      group('big-jump', 'New steps animation', 'fly', [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
-      ], '(after a sync, tap below)'),
-      group('summary', 'Scoreboard', 'scorecard', [
+      ], '(seen when new steps sync)'),
+    ],
+  },
+  {
+    title: 'Scoreboard',
+    groups: [
+      group('summary', 'Layout', 'scorecard', [
         ['scorecard', 'Scorecard'],
         ['rings', 'Player rings'],
         ['stat-rings', 'Stat rings'],
@@ -65,25 +93,26 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['both', 'Both'],
         ['icon', 'Shoe icon'],
         ['total', 'Total steps'],
-      ]),
+      ], '(Scorecard only)'),
     ],
   },
   {
-    title: 'Hour by hour',
+    title: '2× Shoes',
     groups: [
-      group('empty-hours', 'Empty hours', 'dash', [
-        ['dash', 'Dash'],
-        ['dot', 'Dot'],
-      ], '(not played or not synced)'),
-      group('hour-list', 'Hourly list', 'card', [
-        ['card', 'Card'],
-        ['panel', 'Panel'],
+      group('limit', 'Steps bar', 'both', [
+        ['both', 'Both Shoes'],
+        ['one', 'One at a time'],
+        ['joined', 'Joined'],
+        ['hide', 'Hide'],
+      ], '(your steps + steps from Shoes)'),
+      group('bar-text', 'Bar text', 'one', [
+        ['one', 'One line'],
+        ['two', 'Two lines'],
       ]),
-    ],
-  },
-  {
-    title: '2× Shoe',
-    groups: [
+      group('limit-pos', 'Bar position', 'below', [
+        ['below', 'Below cards'],
+        ['above', 'Above cards'],
+      ]),
       group('ready-shoe', 'Ready flame', 'dim', [
         ['dim', 'Dim'],
         ['full', 'Full'],
@@ -91,7 +120,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('shoe-button', 'Activate by', 'swipe', [
         ['swipe', 'Swipe'],
         ['tap', 'Tap'],
-      ], '(in the activation sheet)'),
+      ]),
       group('takeover', 'Activation animation', 'surge', [
         ['surge', 'Embers'],
         ['charge', 'Charge'],
@@ -102,69 +131,49 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['sheet', 'Morph'],
         ['centre', 'Center'],
       ]),
-      group('flame-colour', 'Flame colour', 'orange', [
-        ['orange', 'Orange'],
-        ['green', 'Green'],
-        ['blue', 'Blue'],
-      ], '(all Shoe flames)'),
-      group('reminder', 'Shoe reminder', 'off', [
-        ['off', 'Off'],
-        ['walk', '3-4k steps'],
-        ['late', '10k steps'],
-      ]),
-      group('limit', 'Limit bar', 'both', [
-        ['both', 'Both Shoes'],
-        ['one', 'One at a time'],
-        ['hide', 'Hide'],
-        ['joined', 'Joined'],
-      ]),
-      group('bar-text', 'Bar text', 'one', [
-        ['one', 'One line'],
-        ['two', 'Two lines'],
-      ]),
-      group('limit-pos', 'Limit bar position', 'below', [
-        ['below', 'Below cards'],
-        ['above', 'Above cards'],
-      ]),
     ],
   },
   {
-    title: 'Preview states',
+    title: 'Hour by Hour',
     groups: [
-      group('my-shoe', 'My Shoe', 'ready', [
-        ['ready', 'Ready'],
-        ['live', 'Live'],
-        ['used', 'Shoe 1 used'],
-        ['both', 'Both used'],
+      group('hour-list', 'Hourly list', 'card', [
+        ['card', 'Card'],
+        ['panel', 'Panel'],
       ]),
-      group('opp-shoe', 'Saksham’s Shoe', 'unused', [
-        ['unused', 'Unused'],
-        ['live', 'Live'],
-        ['used', 'Shoe 1 used'],
-        ['both', 'Both used'],
-      ]),
-      group('my-steps', 'My steps', 'normal', [
-        ['normal', 'Normal'],
-        ['cap', 'Cap reached'],
+      group('empty-hours', 'Empty hours', 'dash', [
+        ['dash', 'Dash'],
+        ['dot', 'Dot'],
+      ], '(not played or not synced)'),
+    ],
+  },
+  {
+    title: 'Colours',
+    groups: [
+      colours,
+      group('flame-colour', 'Shoe flame', 'orange', [
+        ['orange', 'Orange'],
+        ['green', 'Green'],
+        ['blue', 'Blue'],
       ]),
     ],
   },
 ];
 
-const groups = sections.flatMap((section) => section.groups);
+const groups = [...states, ...sections.flatMap((section) => section.groups)];
 
 export type Selection = Record<string, string>;
 
 const defaultsOf = (list: OptionGroup[]): Selection => Object.fromEntries(list.map((g) => [g.id, g.recommended]));
 
-const states = sections.find((section) => section.title === 'Preview states')!.groups;
+/* what "Reset demo" restores; the reminder toast counts as a variant there */
+const demo = states.filter((g) => g.id !== 'reminder');
 
 export const variantDefaults = (selection: Selection): Selection => ({
   ...selection,
-  ...defaultsOf(groups.filter((g) => !states.includes(g))),
+  ...defaultsOf(groups.filter((g) => !demo.includes(g))),
 });
 
-export const startingStates = (selection: Selection): Selection => ({ ...selection, ...defaultsOf(states) });
+export const startingStates = (selection: Selection): Selection => ({ ...selection, ...defaultsOf(demo) });
 
 export const settle = (selection: Selection, changed?: string): Selection => {
   const next = { ...selection };
