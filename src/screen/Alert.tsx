@@ -5,9 +5,9 @@ import { Flame } from '../components/variants';
 import { ShoeIcon } from '../components/atoms';
 import { type OppShoe } from './data';
 
-const details: Record<Exclude<OppShoe, 'unused'>, string> = {
+const details: Record<'live' | 'used', string> = {
   live: 'Their steps count double till 7:30 PM',
-  ended: 'Just ended, +3,421 steps',
+  used: 'Just ended, +3,421 steps',
 };
 
 export type Reminder = 'off' | 'walk' | 'late';
@@ -32,11 +32,11 @@ export function ShoeAlert({
 }) {
   const [theirs, setTheirs] = useState(false);
   const [mine, setMine] = useState(false);
-  useEffect(() => setTheirs(shoe !== 'unused'), [shoe]);
+  useEffect(() => setTheirs(shoe === 'live' || shoe === 'used'), [shoe]);
   useEffect(() => setMine(reminder !== 'off'), [reminder]);
   const kind = hidden
     ? null
-    : theirs && shoe !== 'unused'
+    : theirs && (shoe === 'live' || shoe === 'used')
       ? 'theirs'
       : mine && reminder !== 'off'
         ? reminder
@@ -71,7 +71,7 @@ export function ShoeAlert({
             <button type="button" className="alert-close" aria-label="Close" onClick={dismiss}>
               ×
             </button>
-            {kind === 'theirs' && shoe !== 'unused' ? (
+            {kind === 'theirs' ? (
               <span className="alert-avatar">
                 <img src="/assets/avatar-opp.jpg" alt="" />
                 <span className="alert-flame">
@@ -84,7 +84,7 @@ export function ShoeAlert({
               </span>
             )}
             <span className="alert-text">
-              {kind === 'theirs' && shoe !== 'unused' && (
+              {kind === 'theirs' && (shoe === 'live' || shoe === 'used') && (
                 <>
                   <b>Saksham activated a 2× Shoe</b>
                   <small>{details[shoe]}</small>

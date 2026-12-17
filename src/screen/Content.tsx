@@ -1,4 +1,6 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { ShoePop, type ShoeInfo } from './ShoePop';
 import { motion, useReducedMotion } from 'framer-motion';
 import { countUp, live } from '../motion';
 import { CountUp } from '../components/animated';
@@ -33,22 +35,25 @@ const names: Record<Kind, string> = { steps: 'Steps', spread: 'Spread score' };
 const fmt = (n: number) => n.toLocaleString('en-US');
 const max: Record<Kind, number> = { steps: stepCap, spread: spreadMax };
 
-type Props = { data: Snapshot; onOpen: Open; variant: SummaryStyle; shoeSteps: ShoeSteps; shoeUsed: { you: boolean; opp: boolean } };
+type Props = { data: Snapshot; onOpen: Open; variant: SummaryStyle; shoeSteps: ShoeSteps; shoes: { you?: ShoeInfo; opp?: ShoeInfo } };
 
-function Value({ kind, side, props, mark }: { kind: Kind; side: 'you' | 'opp'; props: Props; mark?: boolean }) {
+type Pop = (side: 'you' | 'opp', anchor: HTMLElement) => void;
+
+function Value({ kind, side, props, onPop }: { kind: Kind; side: 'you' | 'opp'; props: Props; onPop?: Pop }) {
+  const shoe = onPop && props.shoes[side];
   const value = total(props, side, kind);
   return (
     <span className={`side-${side} stat-side`}>
       <Press
         className="value hit"
         aria-label={`${side === 'you' ? 'Your' : "Saksham's"} ${names[kind]}: ${fmt(value)} of ${fmt(max[kind])}`}
-        onClick={() => props.onOpen(side === 'you' ? kind : 'opp')}
+        onClick={(event) => (shoe ? onPop!(side, event.currentTarget) : props.onOpen(side === 'you' ? kind : 'opp'))}
       >
         <span className="value-number">
           <CountUp value={value} />
-          {mark && (
+          {shoe && props.shoeSteps !== 'total' && (
             <span className="value-shoe" aria-hidden>
-              <ShoeIcon size={28} flame="off" />
+              <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={28} flame="off" />
             </span>
           )}
         </span>
@@ -246,10 +251,11 @@ function Classic({ props }: { props: Props }) {
   );
 }
 
-const marked = (props: Props, side: 'you' | 'opp', kind: Kind) => kind === 'steps' && props.shoeSteps !== 'total' && props.shoeUsed[side];
-
 export function MatchSummary(props: Props) {
   const { onOpen, variant } = props;
+  const [pop, setPop] = useState<{ side: 'you' | 'opp'; anchor: HTMLElement }>();
+  const toggle: Pop = (side, anchor) => setPop((now) => (now?.side === side ? undefined : { side, anchor }));
+  const info = pop && props.shoes[pop.side];
   return (
     <Enter order={2}>
       <div className={`summary summary-${variant}`} role="group" aria-label="Scoreboard">
@@ -269,9 +275,9 @@ export function MatchSummary(props: Props) {
             ) : (
               kinds.map((kind) => (
                 <div key={kind} className="stat">
-                  <Value kind={kind} side="you" props={props} mark={marked(props, 'you', kind)} />
+                  <Value kind={kind} side="you" props={props} onPop={kind === 'steps' ? toggle : undefined} />
                   <Label kind={kind} onOpen={onOpen} text={kind === 'steps' && props.shoeSteps !== 'icon' ? 'Total steps' : undefined} />
-                  <Value kind={kind} side="opp" props={props} mark={marked(props, 'opp', kind)} />
+                  <Value kind={kind} side="opp" props={props} onPop={kind === 'steps' ? toggle : undefined} />
                 </div>
               ))
             )}
@@ -279,6 +285,11 @@ export function MatchSummary(props: Props) {
           </>
         )}
       </div>
+      <AnimatePresence>
+        {pop && info && variant === 'scorecard' && (
+          <ShoePop key={pop.side} side={pop.side} anchor={pop.anchor} shoe={info} onClose={() => setPop(undefined)} />
+        )}
+      </AnimatePresence>
     </Enter>
   );
 }

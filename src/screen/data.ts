@@ -17,6 +17,7 @@ export const pointsMax = { steps: 700, spread: 300 };
 export const shoeBonus = 2200;
 export const secondShoeBonus = 1800;
 export const oppShoeBonus = 1500;
+export const oppSecondShoeBonus = 1300;
 
 const you: Numbers = { points: 794, steps: 11400, spread: 70, stepPoints: 532, spreadPoints: 262 };
 
@@ -34,7 +35,7 @@ export const withBonus = ({ you, opp }: Snapshot, bonus: { You: number; Opponent
 
 export const leaderOf = ({ you, opp }: Snapshot) => (you.points >= opp.points ? 'You' : 'Opponent') as 'You' | 'Opponent';
 
-export type OppShoe = 'unused' | 'live' | 'ended';
+export type OppShoe = 'unused' | 'live' | 'used' | 'both';
 
 export type MyShoe = 'ready' | 'live' | 'used' | 'both';
 
@@ -69,11 +70,18 @@ export const oppShoes: Record<OppShoe, { tiles: Tile[]; tip: string }> = {
     ],
     tip: 'Saksham’s 2× Shoe is on till 7:30 PM. Their steps count double for now.',
   },
-  ended: {
+  used: {
     tiles: [
       { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +1,500 steps', card: { line: '+1,500 steps added', sub: 'Used at 6:30 PM' }, owner: 'Opponent', used: true },
       { title: 'Shoe 2', body: 'Not activated yet', card: { line: 'Not activated yet' }, owner: 'Opponent' },
     ],
     tip: 'Saksham just used a 2× Shoe (+3,421 steps). Only that slot counted double.',
+  },
+  both: {
+    tiles: [
+      { title: 'Shoe 1', body: 'Used 6:30 – 7:00 PM · +1,500 steps', card: { line: '+1,500 steps added', sub: 'Used at 6:30 PM' }, owner: 'Opponent', used: true },
+      { title: 'Shoe 2', body: 'Used 7:00 – 7:30 PM · +1,300 steps', card: { line: '+1,300 steps added', sub: 'Used at 7:00 PM' }, owner: 'Opponent', used: true },
+    ],
+    tip: 'Saksham has used both 2× Shoes. Their steps count once from here.',
   },
 };

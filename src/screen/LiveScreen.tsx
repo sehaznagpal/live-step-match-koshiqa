@@ -7,7 +7,7 @@ import { ShoeSheet, ShoesCard, slots, type BarText, type LimitStyle, type ShoeSh
 import { PointsOverview, type EmptyHours, type HourList } from '../components/analytics';
 import { Collapsed } from './Collapsed';
 import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
-import { jumpPoints, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, myLive, type MyShoe, type OppShoe } from './data';
+import { jumpPoints, oppSecondShoeBonus, oppShoeBonus, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, myLive, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
@@ -189,7 +189,13 @@ export function LiveScreen({
             <MatchSummary
               data={board}
               shoeSteps={shoeSteps}
-              shoeUsed={{ you: boosted || second, opp: oppShoe !== 'unused' }}
+              shoes={{
+                you: boosted || second ? { live: boosted, count: used, bonus: myBonus } : undefined,
+                opp:
+                  oppShoe === 'unused'
+                    ? undefined
+                    : { live: oppLive, count: oppShoe === 'both' ? 2 : 1, bonus: oppShoeBonus + (oppShoe === 'both' ? oppSecondShoeBonus : 0) },
+              }}
               onOpen={setSheet}
               variant={summary}
             />

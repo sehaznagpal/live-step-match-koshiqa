@@ -139,7 +139,8 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('opp-shoe', 'Saksham’s Shoe', 'unused', [
         ['unused', 'Unused'],
         ['live', 'Live'],
-        ['ended', 'Just ended'],
+        ['used', 'Shoe 1 used'],
+        ['both', 'Both used'],
       ]),
       group('my-steps', 'My steps', 'normal', [
         ['normal', 'Normal'],
@@ -186,7 +187,7 @@ export function fromUrl(): Selection {
   const asked = Object.fromEntries(
     groups.map((g) => {
       const raw = params.get(g.id);
-      const asked = g.id === 'summary' && raw ? (renamed[raw] ?? raw) : raw;
+      const asked = g.id === 'summary' && raw ? (renamed[raw] ?? raw) : g.id === 'opp-shoe' && raw === 'ended' ? 'used' : raw;
       return [g.id, g.options.some((o) => o.id === asked) ? asked! : g.recommended];
     }),
   );

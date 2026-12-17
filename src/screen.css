@@ -1722,11 +1722,6 @@
   left: 100%;
   display: flex;
   translate: -1px -55%;
-  pointer-events: none;
-}
-
-.value-shoe .shoe-icon {
-  --shoe-body: var(--fire-tip) !important;
 }
 
 .phone .shoe-finish {
@@ -1887,4 +1882,58 @@
 .cap-card .button {
   align-self: stretch;
   margin-top: 8px;
+}
+
+.shoe-pop {
+  position: absolute;
+  z-index: 30;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.14));
+}
+
+.shoe-pop-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 10px;
+  border: 1.5px solid var(--side-strong);
+  border-radius: 20px;
+  background: var(--bg-card);
+  white-space: nowrap;
+}
+
+.shoe-pop-body b {
+  display: block;
+  color: var(--side-strong);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.shoe-pop-body small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.shoe-pop-tail {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--bg-card);
+  rotate: 45deg;
+}
+
+.shoe-pop.is-above .shoe-pop-tail {
+  bottom: -4px;
+  border-right: 1.5px solid var(--side-strong);
+  border-bottom: 1.5px solid var(--side-strong);
+}
+
+.shoe-pop.is-below .shoe-pop-tail {
+  top: -4px;
+  border-top: 1.5px solid var(--side-strong);
+  border-left: 1.5px solid var(--side-strong);
 }
