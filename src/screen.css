@@ -1988,7 +1988,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
+  height: 40px;
   padding: 0 16px;
   overflow: hidden;
   border-radius: 18px 18px 6px 6px;
@@ -2032,11 +2032,11 @@
   border-radius: inherit;
 }
 
-/* 24px circles whose middle sits on the middle of the 4px seam */
+/* 28px circles sitting 40% on the tile and 60% on the card */
 .shoe-seams {
   position: absolute;
   z-index: 2;
-  top: -14px;
+  top: -13px;
   right: 0;
   left: 0;
   display: grid;
@@ -2054,8 +2054,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--border-subtle);
   border-radius: 50%;
   background: var(--bg-card);
@@ -2067,8 +2067,40 @@
   color: var(--text-disabled);
 }
 
-.shoe-block .shoe-tag-plus {
+.shoe-tag b,
+.shoe-tag small {
+  font: inherit;
+}
+
+/* Tile: big number, small word, like the walked tile */
+.is-tile .shoe-tag-plus {
   display: none;
+}
+
+.is-tile .shoe-tag {
+  top: 6px;
+  line-height: 22px;
+  letter-spacing: 0;
+}
+
+.is-tile .shoe-tag b {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.is-tile.is-long .shoe-tag b {
+  font-size: 20px;
+}
+
+.is-tile .shoe-tag small {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.phone .is-tile .shoe-tile-title {
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .shoe-tile-head {

@@ -413,9 +413,11 @@ const yourTiles: Record<'Ready' | 'Live', Tile[]> = {
 };
 
 /* Joined: the steps this Shoe adds to the sum */
+const shoeSteps = (tile: Tile) => Number((tile.used ? tile.body : (tile.card?.line ?? '')).match(/\+([\d,]+) steps/)?.[1].replace(/,/g, '') ?? 0);
+
 function ShoeTag({ tile, side }: { tile: Tile; side: Side }) {
   const state = tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready';
-  const steps = Number((tile.used ? tile.body : (tile.card?.line ?? '')).match(/\+([\d,]+) steps/)?.[1].replace(/,/g, '') ?? 0);
+  const steps = shoeSteps(tile);
   return (
     <span className={`shoe-tag is-${state} ${side === 'You' ? 'side-you' : 'side-opp'}`}>
       <span className="shoe-tag-plus" aria-hidden>
@@ -425,13 +427,7 @@ function ShoeTag({ tile, side }: { tile: Tile; side: Side }) {
       </span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={state} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-          {state === 'ready' || state === 'locked' ? (
-            '2× steps'
-          ) : (
-            <>
-              {state === 'live' ? <CountUp value={steps} fromZero /> : count(steps)} steps
-            </>
-          )}
+          <b>{state === 'ready' || state === 'locked' ? '2×' : state === 'live' ? <CountUp value={steps} fromZero /> : count(steps)}</b> <small>steps</small>
         </motion.span>
       </AnimatePresence>
     </span>
@@ -571,8 +567,8 @@ function Seams({ tiles }: { tiles: Tile[] }) {
       {tiles.map((tile) => (
         <span key={tile.title} className={`shoe-seam${tile.used || tile.owner === 'Locked' ? ' is-off' : ''}`}>
           <i>
-            <svg viewBox="0 0 10 10" width="10" height="10">
-              <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <svg viewBox="0 0 10 10" width="12" height="12">
+              <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </i>
         </span>
@@ -607,6 +603,8 @@ export function ShoesCard({
   const tiles =
     tagged && side === 'You' ? shownTiles.map((tile) => (tile.action === 'Activate' ? { ...tile, card: { line: hint(style, limit!.walked) } } : tile)) : shownTiles;
   const bar = limit && !tagged && side === 'You' && <LimitBar {...limit} />;
+  /* a four-digit number gets a touch smaller, in both cards so they still match */
+  const long = tiles.some((tile) => (tile.used || tile.live) && shoeSteps(tile) >= 1000) ? ' is-long' : '';
   const cards = (
     <div className="shoe-tiles">
       {tiles.map((tile) => (
@@ -643,7 +641,7 @@ export function ShoesCard({
       </div>
       {!limit?.below && bar}
       {block ? (
-        <div className="shoe-block">
+        <div className={`shoe-block is-tile${long}`}>
           <WalkedTile {...block} />
           <div className="shoe-block-cards">
             {cards}
@@ -651,7 +649,7 @@ export function ShoesCard({
           </div>
         </div>
       ) : tagged ? (
-        <div className="shoe-tagged">{cards}</div>
+        <div className={`shoe-tagged${style === 'tile' ? ` is-tile${long}` : ''}`}>{cards}</div>
       ) : (
         cards
       )}
