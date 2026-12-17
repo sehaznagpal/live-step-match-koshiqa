@@ -415,19 +415,20 @@ const yourTiles: Record<'Ready' | 'Live', Tile[]> = {
 /* Joined: the steps this Shoe adds to the sum */
 const shoeSteps = (tile: Tile) => Number((tile.used ? tile.body : (tile.card?.line ?? '')).match(/\+([\d,]+) steps/)?.[1].replace(/,/g, '') ?? 0);
 
-function ShoeTag({ tile, side }: { tile: Tile; side: Side }) {
+/* "pill" is the label pinned to a card; "numbers" lets it count the Shoe's steps instead of always reading 2× */
+function ShoeTag({ tile, side, pill, numbers }: { tile: Tile; side: Side; pill?: boolean; numbers?: boolean }) {
   const state = tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready';
   const steps = shoeSteps(tile);
   return (
-    <span className={`shoe-tag is-${state} ${side === 'You' ? 'side-you' : 'side-opp'}`}>
+    <span className={`shoe-tag is-${state} ${side === 'You' ? 'side-you' : 'side-opp'}${pill ? ' is-pill' : ''}`} data-count={numbers || undefined}>
       <span className="shoe-tag-plus" aria-hidden>
         <svg viewBox="0 0 10 10" width="10" height="10">
           <path d="M5 1.5v7M1.5 5h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       </span>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.span key={state} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-          <b>{state === 'ready' || state === 'locked' ? '2×' : state === 'live' ? <CountUp value={steps} fromZero /> : count(steps)}</b> <small>steps</small>
+        <motion.span key={numbers ? state : 'label'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+          <b>{!numbers || state === 'ready' || state === 'locked' ? '2×' : state === 'live' ? <CountUp value={steps} fromZero /> : count(steps)}</b> <small>steps</small>
         </motion.span>
       </AnimatePresence>
     </span>
@@ -440,7 +441,7 @@ const joinedLine = (tile: Tile) => {
   if (tile.live) return tile.card?.line.split(' · ')[0];
 };
 
-function ShoeTile({ tile, onActivate, joined }: { tile: Tile; onActivate: () => void; joined?: Side }) {
+function ShoeTile({ tile, onActivate, side, joined, pill }: { tile: Tile; onActivate: () => void; side: Side; joined?: boolean; pill: boolean }) {
   const kind = tile.used ? 'locked' : tile.live ? 'live' : tile.owner.toLowerCase();
   return (
     <div
@@ -448,7 +449,7 @@ function ShoeTile({ tile, onActivate, joined }: { tile: Tile; onActivate: () => 
       className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}${tile.action === 'Missed' ? ' is-missed' : ''}`}
     >
       <div className="shoe-tile-head">
-        {joined && <ShoeTag tile={tile} side={joined} />}
+        <ShoeTag tile={tile} side={side} pill={pill} numbers={joined} />
         <p className="shoe-tile-title">{tile.title}</p>
         <span className={`shoe-tile-shoe is-${tile.owner === 'Locked' || tile.used ? 'off' : tile.live ? 'live' : 'ready'}`}>
           <ShoeIcon owner={tile.used ? 'Locked' : tile.owner} size={74} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
@@ -608,7 +609,7 @@ export function ShoesCard({
   const cards = (
     <div className="shoe-tiles">
       {tiles.map((tile) => (
-        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} joined={tagged ? side : undefined} />
+        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} side={side} joined={tagged} pill={style !== 'tile'} />
       ))}
     </div>
   );

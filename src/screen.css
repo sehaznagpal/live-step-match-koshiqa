@@ -2245,3 +2245,25 @@
   background: transparent;
   color: var(--text-disabled);
 }
+
+/* the pinned label: Both Shoes, One at a time and No bar */
+.shoe-tag.is-pill {
+  box-sizing: border-box;
+  top: -4px;
+  height: 24px;
+  gap: 3px;
+  padding: 0 6px 0 2px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  font-size: 11px;
+  line-height: 24px;
+}
+
+.shoe-tag {
+  transition: color 0.6s;
+}
+
+.shoe-tag.is-pill .shoe-tag-plus {
+  width: 18px;
+  height: 18px;
+}
