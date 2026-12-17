@@ -446,7 +446,7 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate: () => void }) 
   );
 }
 
-export type LimitStyle = 'both' | 'one' | 'hide';
+export type LimitStyle = 'both' | 'one' | 'hide' | 'joined';
 
 export type BarText = 'one' | 'two';
 
@@ -503,6 +503,28 @@ function LimitBar({ style, text, walked, used, live, capped }: Limit) {
   );
 }
 
+/* Joined: only my walked steps; the Shoe cards are the rest of the sum */
+function WalkedLine({ walked, capped }: Limit) {
+  const reduced = useReducedMotion();
+  const text = capped ? `${count(stepCap)} steps, maxed` : `${count(walked)} / ${count(stepCap)} steps walked`;
+  return (
+    <div className="walked">
+      <span className="limit-zone" aria-hidden>
+        <motion.span
+          className="limit-fill is-you"
+          initial={false}
+          animate={{ width: `${Math.min(1, walked / stepCap) * 100}%` }}
+          transition={{ duration: reduced ? 0 : countUp.duration, ease: countUp.ease }}
+        />
+      </span>
+      <span className="limit-value">{text}</span>
+    </div>
+  );
+}
+
+const hint = (walked: number) =>
+  walked < 10000 ? 'Best before a walk' : walked < 13500 ? `Use before ${count(stepCap)} steps` : `Only ${count(stepCap - walked)} steps left`;
+
 export function ShoesCard({
   shoeState,
   onActivate,
@@ -521,9 +543,18 @@ export function ShoesCard({
   theirs: Tile[];
 }) {
   const [side, setSide] = useState<Side>('You');
-  const tiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
-  const bar = limit && limit.style !== 'hide' && side === 'You' && (
+  const joined = side === 'You' && limit?.style === 'joined' ? limit : undefined;
+  const shownTiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
+  const tiles = joined ? shownTiles.map((tile) => (tile.action === 'Activate' ? { ...tile, card: { line: hint(joined.walked) } } : tile)) : shownTiles;
+  const bar = limit && limit.style !== 'hide' && limit.style !== 'joined' && side === 'You' && (
     <LimitBar {...limit} />
+  );
+  const cards = (
+    <div className="shoe-tiles">
+      {tiles.map((tile) => (
+        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} />
+      ))}
+    </div>
   );
   return (
     <section className="shoes-card">
@@ -553,11 +584,19 @@ export function ShoesCard({
         />
       </div>
       {!limit?.below && bar}
-      <div className="shoe-tiles">
-        {tiles.map((tile) => (
-          <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} />
-        ))}
-      </div>
+      {joined && <WalkedLine {...joined} />}
+      {joined ? (
+        <div className="shoe-join">
+          {cards}
+          <span className="shoe-join-plus" aria-hidden>
+            <svg viewBox="0 0 10 10" width="10" height="10">
+              <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </span>
+        </div>
+      ) : (
+        cards
+      )}
       {limit?.below && bar}
       <div className="shoe-help">
         <Button kind="Text" label="How 2× Shoes work" onClick={onHelp} />

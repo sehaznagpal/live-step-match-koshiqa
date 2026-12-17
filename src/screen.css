@@ -1956,3 +1956,43 @@
   border-top: 1.5px solid var(--side-strong);
   border-left: 1.5px solid var(--side-strong);
 }
+
+.walked {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+/* the same 20px below the cards as above the line */
+.shoe-join {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.shoe-join .shoe-tile-body {
+  white-space: nowrap;
+}
+
+.shoe-join-plus {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.options-group.is-off {
+  opacity: 0.4;
+}
+
+.options-group.is-off .options-chip {
+  cursor: default;
+}

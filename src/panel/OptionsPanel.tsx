@@ -2,16 +2,16 @@ import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
 import { colours, sections, settle, type OptionGroup, type Selection, variantDefaults } from './options';
 
-function Group({ group, value, onPick }: { group: OptionGroup; value: string; onPick: (id: string) => void }) {
+function Group({ group, value, onPick, off }: { group: OptionGroup; value: string; onPick: (id: string) => void; off?: boolean }) {
   return (
-    <div className="options-group" role="group" aria-label={group.label}>
+    <div className={`options-group${off ? ' is-off' : ''}`} role="group" aria-label={group.label}>
       <p className="options-label">
         {group.label}
         {group.hint && <span className="options-hint"> {group.hint}</span>}
       </p>
       <div className={`options-chips${group.id === colours.id ? ' is-grid' : ''}`}>
         {group.options.map(({ id, label }) => (
-          <Pressable key={id} className="options-chip" aria-pressed={value === id} onClick={() => onPick(id)}>
+          <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>
             {group.id === colours.id && <span className="swatch" data-pair={id} />}
             {label}
             {group.recommended === id && <span className="options-dot" role="img" aria-label="Default" title="Default" />}
@@ -41,6 +41,7 @@ export function OptionsPanel({
   const group = (g: OptionGroup) => (
     <Group
       group={g}
+      off={selection.limit === 'joined' && (g.id === 'limit-pos' || g.id === 'bar-text')}
       value={selection[g.id]}
       onPick={(id) => {
         onChange(settle({ ...selection, [g.id]: id }, g.id));

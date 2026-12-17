@@ -116,6 +116,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['both', 'Both Shoes'],
         ['one', 'One at a time'],
         ['hide', 'Hide'],
+        ['joined', 'Joined'],
       ]),
       group('bar-text', 'Bar text', 'one', [
         ['one', 'One line'],
