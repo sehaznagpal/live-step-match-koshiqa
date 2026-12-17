@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue , useReducedMotion } from 'framer-motion';
 import { sheet, toggle } from '../motion';
-import { FadeUp } from './animated';
+import { CountUp, FadeUp } from './animated';
 import { BigFlame } from './fire';
 import { secondShoeBonus, shoeBonus, stepCap } from '../screen/data';
 import { countUp } from '../motion';
@@ -412,7 +412,39 @@ const yourTiles: Record<'Ready' | 'Live', Tile[]> = {
   Live: [{ title: 'Shoe 1', body: 'LIVE · 18m left', card: { line: '18m left · +1,240 steps' }, owner: 'You', live: true }, locked],
 };
 
-function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate: () => void }) {
+/* Joined: the steps this Shoe adds to the sum */
+function ShoeTag({ tile, side }: { tile: Tile; side: Side }) {
+  const state = tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready';
+  const steps = Number((tile.used ? tile.body : (tile.card?.line ?? '')).match(/\+([\d,]+) steps/)?.[1].replace(/,/g, '') ?? 0);
+  return (
+    <span className={`shoe-tag is-${state} ${side === 'You' ? 'side-you' : 'side-opp'}`}>
+      <span className="shoe-tag-plus" aria-hidden>
+        <svg viewBox="0 0 10 10" width="10" height="10">
+          <path d="M5 1.5v7M1.5 5h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      </span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={state} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+          {state === 'ready' || state === 'locked' ? (
+            '2× steps'
+          ) : (
+            <>
+              {state === 'live' ? <CountUp value={steps} fromZero /> : count(steps)} steps
+            </>
+          )}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/* the tag carries the number, so the detail line says when instead */
+const joinedLine = (tile: Tile) => {
+  if (tile.used) return tile.body.match(/Used (.+?) ·/)?.[1].replace(' – ', ' to ');
+  if (tile.live) return tile.card?.line.split(' · ')[0];
+};
+
+function ShoeTile({ tile, onActivate, joined }: { tile: Tile; onActivate: () => void; joined?: Side }) {
   const kind = tile.used ? 'locked' : tile.live ? 'live' : tile.owner.toLowerCase();
   return (
     <div
@@ -420,12 +452,13 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate: () => void }) 
       className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}`}
     >
       <div className="shoe-tile-head">
+        {joined && <ShoeTag tile={tile} side={joined} />}
         <p className="shoe-tile-title">{tile.title}</p>
         <span className={`shoe-tile-shoe is-${tile.owner === 'Locked' || tile.used ? 'off' : tile.live ? 'live' : 'ready'}`}>
           <ShoeIcon owner={tile.used ? 'Locked' : tile.owner} size={74} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
         </span>
       </div>
-      <p className="shoe-tile-body">{tile.card?.line ?? tile.body}</p>
+      <p className="shoe-tile-body">{(joined && joinedLine(tile)) || (tile.card?.line ?? tile.body)}</p>
       <div className="shoe-tile-slot">
         {tile.live ? (
           <span className="shoe-tile-progress">
@@ -434,7 +467,7 @@ function ShoeTile({ tile, onActivate }: { tile: Tile; onActivate: () => void }) 
         ) : tile.action === 'Activate' ? (
           <Button kind="Pill primary" label="Activate" onClick={onActivate} />
         ) : tile.used ? (
-          <Button kind="Pill ghost" label={tile.card?.sub ?? 'Used'} disabled />
+          <Button kind="Pill ghost" label={joined ? 'Used' : (tile.card?.sub ?? 'Used')} disabled />
         ) : tile.owner === 'Locked' ? (
           <Button kind="Pill ghost" label={tile.action === 'Missed' ? 'Missed' : 'Locked'} disabled />
         ) : (
@@ -506,7 +539,6 @@ function LimitBar({ style, text, walked, used, live, capped }: Limit) {
 /* Joined: only my walked steps; the Shoe cards are the rest of the sum */
 function WalkedLine({ walked, capped }: Limit) {
   const reduced = useReducedMotion();
-  const text = capped ? `${count(stepCap)} steps, maxed` : `${count(walked)} / ${count(stepCap)} steps walked`;
   return (
     <div className="walked">
       <span className="limit-zone" aria-hidden>
@@ -517,7 +549,10 @@ function WalkedLine({ walked, capped }: Limit) {
           transition={{ duration: reduced ? 0 : countUp.duration, ease: countUp.ease }}
         />
       </span>
-      <span className="limit-value">{text}</span>
+      <span className="limit-value">
+        <b>{count(capped ? stepCap : walked)}</b>
+        {capped ? ' steps, maxed' : ` / ${count(stepCap)} steps walked`}
+      </span>
     </div>
   );
 }
@@ -552,7 +587,7 @@ export function ShoesCard({
   const cards = (
     <div className="shoe-tiles">
       {tiles.map((tile) => (
-        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} />
+        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} joined={limit?.style === 'joined' ? side : undefined} />
       ))}
     </div>
   );
@@ -585,18 +620,7 @@ export function ShoesCard({
       </div>
       {!limit?.below && bar}
       {joined && <WalkedLine {...joined} />}
-      {joined ? (
-        <div className="shoe-join">
-          {cards}
-          <span className="shoe-join-plus" aria-hidden>
-            <svg viewBox="0 0 10 10" width="10" height="10">
-              <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-          </span>
-        </div>
-      ) : (
-        cards
-      )}
+      {joined ? <div className="shoe-join">{cards}</div> : cards}
       {limit?.below && bar}
       <div className="shoe-help">
         <Button kind="Text" label="How 2× Shoes work" onClick={onHelp} />

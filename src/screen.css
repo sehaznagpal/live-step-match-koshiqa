@@ -1978,7 +1978,6 @@
 
 /* the same 20px below the cards as above the line */
 .shoe-join {
-  position: relative;
   margin-bottom: 8px;
 }
 
@@ -1986,20 +1985,81 @@
   white-space: nowrap;
 }
 
-.shoe-join-plus {
+.walked b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.shoe-tile-head {
+  position: relative;
+}
+
+.shoe-tag {
   position: absolute;
-  top: -8px;
-  left: calc(50% - 12px);
+  z-index: 1;
+  top: -2px;
+  left: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 50%;
-  background: var(--bg-card);
-  color: var(--text-secondary);
+  gap: 4px;
+  color: var(--side-strong);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
   pointer-events: none;
+}
+
+.shoe-tag-plus {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--side);
+  color: #fff;
+  transition: background-color 0.6s;
+}
+
+.shoe-tag.is-locked,
+.shoe-tag.is-missed {
+  color: var(--text-muted);
+}
+
+.shoe-tag.is-locked .shoe-tag-plus,
+.shoe-tag.is-missed .shoe-tag-plus {
+  background: var(--text-disabled);
+}
+
+.shoe-tag.is-used {
+  color: var(--text-secondary);
+}
+
+.shoe-tag.is-used .shoe-tag-plus {
+  background: var(--text-secondary);
+}
+
+.shoe-tag.is-live .shoe-tag-plus {
+  animation: tag-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes tag-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--side) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shoe-tag.is-live .shoe-tag-plus {
+    animation: none;
+  }
 }
 
 .options-group.is-off {
