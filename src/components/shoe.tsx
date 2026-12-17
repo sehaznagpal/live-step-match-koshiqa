@@ -479,7 +479,7 @@ function ShoeTile({ tile, onActivate, joined }: { tile: Tile; onActivate: () => 
   );
 }
 
-export type LimitStyle = 'both' | 'one' | 'hide' | 'joined';
+export type LimitStyle = 'both' | 'one' | 'none' | 'tile';
 
 export type BarText = 'one' | 'two';
 
@@ -536,29 +536,50 @@ function LimitBar({ style, text, walked, used, live, capped }: Limit) {
   );
 }
 
-/* Joined: only my walked steps; the Shoe cards are the rest of the sum */
-function WalkedLine({ walked, capped }: Limit) {
+/* Tile: my walked steps as the first piece of the block, filled as far as the cap allows */
+function WalkedTile({ walked, capped }: Limit) {
   const reduced = useReducedMotion();
+  const share = Math.min(1, walked / stepCap);
   return (
-    <div className="walked">
-      <span className="limit-zone" aria-hidden>
-        <motion.span
-          className="limit-fill is-you"
-          initial={false}
-          animate={{ width: `${Math.min(1, walked / stepCap) * 100}%` }}
-          transition={{ duration: reduced ? 0 : countUp.duration, ease: countUp.ease }}
-        />
+    <div className="walked-tile">
+      <motion.span
+        className="walked-fill"
+        aria-hidden
+        initial={false}
+        animate={{ width: `${share * 100}%` }}
+        transition={{ duration: reduced ? 0 : countUp.duration, ease: countUp.ease }}
+      />
+      <span className="walked-steps">
+        <b>{count(capped ? stepCap : walked)}</b> steps walked
       </span>
-      <span className="limit-value">
-        <b>{count(capped ? stepCap : walked)}</b>
-        {capped ? ' steps, maxed' : ` / ${count(stepCap)} steps walked`}
-      </span>
+      <span className="walked-max">{capped ? 'maxed' : `max ${count(stepCap)}`}</span>
     </div>
   );
 }
 
-const hint = (walked: number) =>
-  walked < 10000 ? 'Best before a walk' : walked < 13500 ? `Use before ${count(stepCap)} steps` : `Only ${count(stepCap - walked)} steps left`;
+const hint = (style: LimitStyle, walked: number) => {
+  if (walked < 10000) return 'Best before a walk';
+  const left = count(stepCap - walked);
+  if (style === 'none') return `${left} steps left to use`;
+  return walked < 13500 ? `Use before ${count(stepCap)} steps` : `Only ${left} steps left`;
+};
+
+/* one "+" on each seam between the walked tile and a card */
+function Seams({ tiles }: { tiles: Tile[] }) {
+  return (
+    <span className="shoe-seams" aria-hidden>
+      {tiles.map((tile) => (
+        <span key={tile.title} className={`shoe-seam${tile.used || tile.owner === 'Locked' ? ' is-off' : ''}`}>
+          <i>
+            <svg viewBox="0 0 10 10" width="10" height="10">
+              <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </i>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function ShoesCard({
   shoeState,
@@ -578,16 +599,18 @@ export function ShoesCard({
   theirs: Tile[];
 }) {
   const [side, setSide] = useState<Side>('You');
-  const joined = side === 'You' && limit?.style === 'joined' ? limit : undefined;
+  const style = limit?.style;
+  /* No bar and Tile: the cards carry the Shoe steps themselves */
+  const tagged = style === 'none' || style === 'tile';
+  const block = side === 'You' && style === 'tile' ? limit : undefined;
   const shownTiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
-  const tiles = joined ? shownTiles.map((tile) => (tile.action === 'Activate' ? { ...tile, card: { line: hint(joined.walked) } } : tile)) : shownTiles;
-  const bar = limit && limit.style !== 'hide' && limit.style !== 'joined' && side === 'You' && (
-    <LimitBar {...limit} />
-  );
+  const tiles =
+    tagged && side === 'You' ? shownTiles.map((tile) => (tile.action === 'Activate' ? { ...tile, card: { line: hint(style, limit!.walked) } } : tile)) : shownTiles;
+  const bar = limit && !tagged && side === 'You' && <LimitBar {...limit} />;
   const cards = (
     <div className="shoe-tiles">
       {tiles.map((tile) => (
-        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} joined={limit?.style === 'joined' ? side : undefined} />
+        <ShoeTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} joined={tagged ? side : undefined} />
       ))}
     </div>
   );
@@ -619,8 +642,19 @@ export function ShoesCard({
         />
       </div>
       {!limit?.below && bar}
-      {joined && <WalkedLine {...joined} />}
-      {joined ? <div className="shoe-join">{cards}</div> : cards}
+      {block ? (
+        <div className="shoe-block">
+          <WalkedTile {...block} />
+          <div className="shoe-block-cards">
+            {cards}
+            <Seams tiles={tiles} />
+          </div>
+        </div>
+      ) : tagged ? (
+        <div className="shoe-tagged">{cards}</div>
+      ) : (
+        cards
+      )}
       {limit?.below && bar}
       <div className="shoe-help">
         <Button kind="Text" label="How 2× Shoes work" onClick={onHelp} />

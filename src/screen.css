@@ -1970,24 +1970,105 @@
   border-left: 1.5px solid var(--side-strong);
 }
 
-.walked {
-  display: flex;
-  flex-direction: column;
-  margin-top: 8px;
-}
-
-/* the same 20px below the cards as above the line */
-.shoe-join {
-  margin-bottom: 8px;
-}
-
-.shoe-join .shoe-tile-body {
+.shoe-tagged .shoe-tile-body,
+.shoe-block .shoe-tile-body {
   white-space: nowrap;
 }
 
-.walked b {
+/* one block cut into pieces: card radius outside, a small one where pieces meet */
+.shoe-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.walked-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-radius: 18px 18px 6px 6px;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.walked-fill {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: color-mix(in srgb, var(--you) 20%, var(--bg-card));
+}
+
+.walked-steps b {
   color: var(--text-primary);
+  font-size: 15px;
   font-weight: 600;
+}
+
+.shoe-block-cards {
+  position: relative;
+}
+
+.phone .shoe-block .shoe-tiles {
+  column-gap: 4px;
+}
+
+.phone .shoe-block .shoe-tile:first-child {
+  border-radius: 6px 6px 6px 18px;
+}
+
+.phone .shoe-block .shoe-tile:last-child {
+  border-radius: 6px 6px 18px;
+}
+
+.phone .shoe-block .shoe-edge {
+  border-radius: inherit;
+}
+
+/* 24px circles whose middle sits on the middle of the 4px seam */
+.shoe-seams {
+  position: absolute;
+  z-index: 2;
+  top: -14px;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 4px;
+  pointer-events: none;
+}
+
+.shoe-seam {
+  display: flex;
+  justify-content: center;
+}
+
+.shoe-seam i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--you);
+  transition: color 0.6s;
+}
+
+.shoe-seam.is-off i {
+  color: var(--text-disabled);
+}
+
+.shoe-block .shoe-tag-plus {
+  display: none;
 }
 
 .shoe-tile-head {

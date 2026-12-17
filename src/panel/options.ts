@@ -102,8 +102,8 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('limit', 'Steps bar', 'both', [
         ['both', 'Both Shoes'],
         ['one', 'One at a time'],
-        ['joined', 'Joined'],
-        ['hide', 'Hide'],
+        ['none', 'No bar'],
+        ['tile', 'Tile'],
       ], '(your steps + steps from Shoes)'),
       group('bar-text', 'Bar text', 'one', [
         ['one', 'One line'],
@@ -191,13 +191,14 @@ export const settle = (selection: Selection, changed?: string): Selection => {
 };
 
 const renamed: Record<string, string> = { current: 'scorecard', classic: 'single-ring' };
+const oldBars: Record<string, string> = { hide: 'none', joined: 'tile' };
 
 export function fromUrl(): Selection {
   const params = new URLSearchParams(window.location.search);
   const asked = Object.fromEntries(
     groups.map((g) => {
       const raw = params.get(g.id);
-      const asked = g.id === 'summary' && raw ? (renamed[raw] ?? raw) : g.id === 'opp-shoe' && raw === 'ended' ? 'used' : raw;
+      const asked = g.id === 'summary' && raw ? (renamed[raw] ?? raw) : g.id === 'opp-shoe' && raw === 'ended' ? 'used' : g.id === 'limit' && raw ? (oldBars[raw] ?? raw) : raw;
       return [g.id, g.options.some((o) => o.id === asked) ? asked! : g.recommended];
     }),
   );
