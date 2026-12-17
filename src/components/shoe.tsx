@@ -565,7 +565,7 @@ function Seams({ tiles }: { tiles: Tile[] }) {
   return (
     <span className="shoe-seams" aria-hidden>
       {tiles.map((tile) => (
-        <span key={tile.title} className={`shoe-seam${tile.used || tile.owner === 'Locked' ? ' is-off' : ''}`}>
+        <span key={tile.title} className={`shoe-seam${tile.used ? ' is-used' : tile.owner === 'Locked' ? ' is-off' : ''}`}>
           <i>
             <svg viewBox="0 0 10 10" width="12" height="12">
               <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -641,7 +641,7 @@ export function ShoesCard({
       </div>
       {!limit?.below && bar}
       {block ? (
-        <div className={`shoe-block is-tile${long}`}>
+        <div className={`shoe-block is-tile side-you${long}`}>
           <WalkedTile {...block} />
           <div className="shoe-block-cards">
             {cards}
@@ -649,7 +649,7 @@ export function ShoesCard({
           </div>
         </div>
       ) : tagged ? (
-        <div className={`shoe-tagged${style === 'tile' ? ` is-tile${long}` : ''}`}>{cards}</div>
+        <div className={`shoe-tagged${style === 'tile' ? ` is-tile ${side === 'You' ? 'side-you' : 'side-opp'}${long}` : ''}`}>{cards}</div>
       ) : (
         cards
       )}
