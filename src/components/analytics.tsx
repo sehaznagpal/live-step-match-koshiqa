@@ -221,9 +221,11 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
   );
 }
 
+export type HourList = 'card' | 'panel';
+
 type Metric = 'Steps' | 'Spread';
 
-export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
+export function PointsOverview({ emptyHours, list }: { emptyHours: EmptyHours; list: HourList }) {
   const [metric, setMetric] = useState<Metric>('Steps');
   const [open, setOpen] = useState(false);
 
@@ -274,7 +276,8 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
         />
       </div>
       <DayChart empty={emptyHours} onHour={pick} />
-      <HoursHeading {...latestHour(metric)} open={open} onToggle={() => setOpen(!open)} />
+      <div className={`hour-box is-${list}${open ? ' is-open' : ''}`}>
+      <HoursHeading {...latestHour(metric)} tint={latestHour('Steps').side} open={open} wide={open && list === 'card'} onToggle={() => setOpen(!open)} />
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -307,6 +310,7 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </section>
   );
 }

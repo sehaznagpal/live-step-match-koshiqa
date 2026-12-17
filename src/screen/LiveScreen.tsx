@@ -3,11 +3,11 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { bigJump as bigJumpMotion, collapse } from '../motion';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
-import { ShoeSheet, ShoesCard, slots, type LimitStyle, type ShoeSheetState, type Slot } from '../components/shoe';
-import { PointsOverview, type EmptyHours } from '../components/analytics';
+import { ShoeSheet, ShoesCard, slots, type BarText, type LimitStyle, type ShoeSheetState, type Slot } from '../components/shoe';
+import { PointsOverview, type EmptyHours, type HourList } from '../components/analytics';
 import { Collapsed } from './Collapsed';
-import { MatchSummary, type SummaryStyle } from './Content';
-import { jumpPoints, mySecondShoe, oppShoes, shoeBonus, snapshot, withBonus, type MyShoe, type OppShoe } from './data';
+import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
+import { jumpPoints, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, myLive, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
@@ -16,6 +16,7 @@ import { ShoeFinish } from './ShoeFinish';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
 import { Takeover } from './Takeover';
 import { RewardSheet } from './Sheets';
+import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
 
 const HERO_HEIGHT = 470;
@@ -34,7 +35,17 @@ export function LiveScreen({
   reminder,
   limit,
   limitBelow,
+  capped,
+  maxed,
+  shoeSteps,
+  barText,
+  hourList,
 }: {
+  capped: boolean;
+  maxed: number;
+  shoeSteps: ShoeSteps;
+  barText: BarText;
+  hourList: HourList;
   summary: SummaryStyle;
   reminder: Reminder;
   limit: LimitStyle;
@@ -65,12 +76,23 @@ export function LiveScreen({
     setSeen(finish);
     setEnding({ n: finish, landed: false });
   }
-  if (ending && myShoe !== 'used') setEnding(undefined);
-  const playing = !!ending && myShoe === 'used';
-  const shown: MyShoe = playing && !ending.landed ? 'live' : myShoe;
-  const boosted = activated || shown === 'live';
-  const second = shown === 'used';
-  const shoesLeft = (second ? 1 : 2) - (boosted ? 1 : 0);
+  const finished = myShoe === 'used' || myShoe === 'both';
+  if (ending && !finished) setEnding(undefined);
+  const playing = !!ending && finished;
+  const running = playing && !ending.landed;
+  const used = finished ? (myShoe === 'both' ? 2 : 1) - (running ? 1 : 0) : 0;
+  const boosted = activated || running || myShoe === 'live';
+  const second = used > 0;
+  const spent = used === 2;
+  const shoesLeft = capped ? 0 : Math.max(0, 2 - used - (boosted ? 1 : 0));
+
+  const [seenMax, setSeenMax] = useState(maxed);
+  const [popup, setPopup] = useState(false);
+  if (seenMax !== maxed) {
+    setSeenMax(maxed);
+    setPopup(true);
+  }
+  if (popup && !capped) setPopup(false);
   const [takingOver, setTakingOver] = useState(false);
   const [slot, setSlot] = useState<Slot>('Now');
   const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
@@ -81,15 +103,24 @@ export function LiveScreen({
   const [jumps, setJumps] = useState<Partial<Record<Side, Jump>>>({});
   const [celebrate, setCelebrate] = useState<{ side: Side; n: number }>();
   const data = withBonus(snapshot, bonus);
-  const myBonus = shown === 'used' ? shoeBonus : 0;
+  const myBonus = (used > 0 ? shoeBonus : 0) + (spent ? secondShoeBonus : 0);
+  const walked = capped ? stepCap : data.you.steps - myBonus;
+  const board = capped ? { ...data, you: { ...data.you, steps: walked + myBonus } } : data;
   const shoeOpen = sheet === 'open' || sheet === 'pick';
   const theirs = oppShoes[oppShoe];
   const oppLive = oppShoe === 'live';
-  const tip = useTortyTip(sheet !== 'closed' || takingOver, theirs.tip);
+  const tip = useTortyTip(sheet !== 'closed' || takingOver || popup, theirs.tip);
+
+  const [first, secondTile] = second ? mySecondShoe[boosted ? 'live' : 'ready'] : [];
+  let mine = spent ? myBothUsed : second ? [first, secondTile] : undefined;
+  if (capped && !spent) {
+    const one = second ? first : boosted ? { title: 'Shoe 1', body: 'LIVE · 18m left', card: myLive, owner: 'You' as const, live: true } : missed('Shoe 1');
+    mine = [one, second && boosted ? secondTile : missed('Shoe 2')];
+  }
 
   useEffect(() => {
-    if (finish) setSheet('closed');
-  }, [finish]);
+    if (finish || maxed) setSheet('closed');
+  }, [finish, maxed]);
 
   const land = ({ side, n }: { side: Side; n: number }) => {
     const points = jumpPoints[side];
@@ -156,7 +187,9 @@ export function LiveScreen({
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
-              data={data}
+              data={board}
+              shoeSteps={shoeSteps}
+              shoeUsed={{ you: boosted || second, opp: oppShoe !== 'unused' }}
               onOpen={setSheet}
               variant={summary}
             />
@@ -169,9 +202,9 @@ export function LiveScreen({
                 if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
               }}
             >
-              <ShoesCard limit={{ state: boosted ? 'live' : second ? 'used' : 'ready', style: limit, walked: data.you.steps - myBonus, below: limitBelow }} shoeState={shoeState} mine={second ? mySecondShoe[boosted ? 'live' : 'ready'] : undefined} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
+              <ShoesCard limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
             </div>
-            <PointsOverview emptyHours={emptyHours} />
+            <PointsOverview emptyHours={emptyHours} list={hourList} />
           </div>
         </div>
 
@@ -181,8 +214,8 @@ export function LiveScreen({
 
         <ShoeAlert
           shoe={oppShoe}
-          reminder={boosted ? 'off' : reminder}
-          hidden={playing}
+          reminder={boosted || capped || spent ? 'off' : reminder}
+          hidden={playing || popup}
           onShown={setToast}
           onUse={openShoe}
         />
@@ -197,7 +230,7 @@ export function LiveScreen({
 
         <div className="nav-fade" aria-hidden />
         <BottomBar shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
-        <TortyBubble open={tip.open && !toast && !playing} tip={theirs.tip} />
+        <TortyBubble open={tip.open && !toast && !playing && !popup} tip={theirs.tip} />
 
         {sheet !== 'closed' && !infoKind && <div className="sheet-outside" onClick={close} />}
         <AnimatePresence>
@@ -206,6 +239,8 @@ export function LiveScreen({
               key="shoe"
               state={sheetState}
               second={second}
+              spent={spent}
+              capped={capped}
               shoesLeft={shoesLeft}
               theirs={theirs.tiles}
               onTab={setSide}
@@ -220,7 +255,7 @@ export function LiveScreen({
               }}
             />
           )}
-          {infoKind && <InfoSheet key={infoKind} kind={infoKind} youBonus={myBonus} you={data.you} opp={data.opp} onClose={close} />}
+          {infoKind && <InfoSheet key={infoKind} kind={infoKind} youBonus={myBonus} you={board.you} opp={board.opp} onClose={close} />}
           {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
         </AnimatePresence>
 
@@ -241,10 +276,14 @@ export function LiveScreen({
         {playing && (
           <ShoeFinish
             key={ending.n}
+            shoe={myShoe === 'both' ? 2 : 1}
+            bonus={myShoe === 'both' ? secondShoeBonus : shoeBonus}
             onLand={() => setEnding((now) => now && { ...now, landed: true })}
             onDone={() => setEnding(undefined)}
           />
         )}
+
+        <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 
         {takingOver && <Takeover time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
       </div>

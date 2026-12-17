@@ -1,13 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
-import type { LimitStyle } from './components/shoe';
-import type { EmptyHours } from './components/analytics';
+import type { BarText, LimitStyle } from './components/shoe';
+import type { EmptyHours, HourList } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
 import type { BigJumpStyle } from './screen/BigJump';
 import type { MyShoe, OppShoe } from './screen/data';
 import { LiveScreen } from './screen/LiveScreen';
-import type { SummaryStyle } from './screen/Content';
+import type { ShoeSteps, SummaryStyle } from './screen/Content';
 import type { Reminder } from './screen/Alert';
 import { colours, fromUrl, startingStates, toUrl } from './panel/options';
 import { OptionsPanel } from './panel/OptionsPanel';
@@ -36,6 +36,7 @@ export function App() {
   const [run, setRun] = useState(0);
   const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
   const [finish, setFinish] = useState(0);
+  const [maxed, setMaxed] = useState(0);
   const scale = usePhoneScale();
   useEffect(() => toUrl(selection), [selection]);
   return (
@@ -68,6 +69,11 @@ export function App() {
                 bigJump={selection['big-jump'] as BigJumpStyle}
                 jump={jump}
                 finish={finish}
+                capped={selection['my-steps'] === 'cap'}
+                maxed={maxed}
+                shoeSteps={selection['shoe-steps'] as ShoeSteps}
+                barText={selection['bar-text'] as BarText}
+                hourList={selection['hour-list'] as HourList}
                 summary={selection.summary as SummaryStyle}
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}
@@ -80,6 +86,7 @@ export function App() {
             selection={selection}
             onChange={setSelection}
             onFinish={() => setFinish((n) => n + 1)}
+            onMaxed={() => setMaxed((n) => n + 1)}
             onResetDemo={() => {
               forgetTip();
               setJump(null);

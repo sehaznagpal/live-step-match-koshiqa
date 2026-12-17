@@ -589,3 +589,92 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.phone .heading-pill .glyph {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+
+.phone .heading-pill {
+  justify-content: center;
+  white-space: nowrap;
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+
+.phone .heading-pill > span {
+  overflow: hidden;
+}
+
+.phone .heading-pill.is-open {
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+}
+
+.phone .heading-pill.is-open img {
+  box-shadow: 0 0 0 2px var(--border-subtle);
+}
+
+.phone .hour-box .heading-pills {
+  width: 100%;
+}
+
+.phone .hour-box.is-card {
+  border: 1px solid transparent;
+  border-radius: 24px;
+  transition: border-color 0.35s;
+}
+
+.phone .hour-box.is-card.is-open {
+  border-color: var(--border-subtle);
+}
+
+.phone .hour-box.is-card .heading-pill.is-open {
+  background: var(--bg-card);
+}
+
+.hour-box .hourly-inner {
+  padding-top: 8px;
+}
+
+.hour-box.is-card .hourly-inner {
+  padding: 8px 12px 14px;
+}
+
+.hour-box.is-panel .hourly-inner {
+  position: relative;
+  margin-top: 8px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: var(--bg-sunken);
+}
+
+.hour-box.is-panel .hourly {
+  position: relative;
+}
+
+.hour-box.is-panel .hourly::before {
+  position: absolute;
+  top: 1px;
+  left: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--bg-sunken);
+  content: '';
+}
+
+.phone .hour-box.is-panel .hour-row.is-flash {
+  animation-name: row-flash-panel;
+}
+
+@keyframes row-flash-panel {
+  0%,
+  77% {
+    background: var(--bg-card);
+  }
+  100% {
+    background: transparent;
+  }
+}

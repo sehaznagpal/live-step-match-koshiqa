@@ -958,24 +958,24 @@ svg {
 .hourly-columns,
 .hour-row {
   display: flex;
+  justify-content: space-between;
   padding: 0 4px;
 }
 
 .hourly-columns > span,
 .hour-row > span {
-  width: 66px;
-  text-align: right;
+  width: 64px;
+  text-align: center;
 }
 
 .hourly-columns > span:first-child,
 .hour-row > span:first-child {
-  width: 111px;
   text-align: left;
 }
 
 .hourly-columns > span:last-child,
 .hour-row > span:last-child {
-  width: 58px;
+  text-align: right;
 }
 
 .hourly-columns {

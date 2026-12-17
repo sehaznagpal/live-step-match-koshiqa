@@ -129,11 +129,11 @@ function StepsBody({ you, bonus }: { you: Numbers; bonus: number }) {
         <p>
           <b>Step cap</b>
           <span className="info-figure">
-            <Num value={you.steps} /> / {stepCap.toLocaleString('en-US')}
+            <Num value={Math.min(you.steps, stepCap)} /> / {stepCap.toLocaleString('en-US')}
           </span>
         </p>
-        <Bar value={you.steps} max={stepCap} />
-        <small>{(stepCap - you.steps).toLocaleString('en-US')} more steps until the cap</small>
+        <Bar value={Math.min(you.steps, stepCap)} max={stepCap} />
+        <small>{you.steps - bonus >= stepCap ? 'Steps are maxed out' : `${Math.max(0, stepCap - you.steps).toLocaleString('en-US')} more steps until the cap`}</small>
       </Block>
       <Block order={3} className="info-rules">
         <Rule icon={<Icon name="steps" />} title="Steps stop scoring at 15,000">

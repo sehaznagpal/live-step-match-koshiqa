@@ -60,7 +60,12 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['rings', 'Player rings'],
         ['stat-rings', 'Stat rings'],
         ['single-ring', 'Single ring'],
-      ], '(below the curve)'),
+      ]),
+      group('shoe-steps', 'Shoe steps', 'both', [
+        ['both', 'Both'],
+        ['icon', 'Shoe icon'],
+        ['total', 'Total steps'],
+      ]),
     ],
   },
   {
@@ -70,6 +75,10 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['dash', 'Dash'],
         ['dot', 'Dot'],
       ], '(not played or not synced)'),
+      group('hour-list', 'Hourly list', 'card', [
+        ['card', 'Card'],
+        ['panel', 'Panel'],
+      ]),
     ],
   },
   {
@@ -102,12 +111,16 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['off', 'Off'],
         ['walk', '3-4k steps'],
         ['late', '10k steps'],
-      ], '(previews the toast)'),
-      group('limit', 'Limit bar', 'labelled', [
-        ['labelled', 'Labelled'],
-        ['path', 'Path'],
+      ]),
+      group('limit', 'Limit bar', 'both', [
+        ['both', 'Both Shoes'],
+        ['one', 'One at a time'],
         ['hide', 'Hide'],
-      ], '(in 2× Shoes, You tab)'),
+      ]),
+      group('bar-text', 'Bar text', 'one', [
+        ['one', 'One line'],
+        ['two', 'Two lines'],
+      ]),
       group('limit-pos', 'Limit bar position', 'below', [
         ['below', 'Below cards'],
         ['above', 'Above cards'],
@@ -120,13 +133,18 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
       group('my-shoe', 'My Shoe', 'ready', [
         ['ready', 'Ready'],
         ['live', 'Live'],
-        ['used', 'Used'],
-      ], '(my 2× Shoe right now)'),
+        ['used', 'Shoe 1 used'],
+        ['both', 'Both used'],
+      ]),
       group('opp-shoe', 'Saksham’s Shoe', 'unused', [
         ['unused', 'Unused'],
         ['live', 'Live'],
         ['ended', 'Just ended'],
-      ], '(shows his alert when Live)'),
+      ]),
+      group('my-steps', 'My steps', 'normal', [
+        ['normal', 'Normal'],
+        ['cap', 'Cap reached'],
+      ]),
     ],
   },
 ];

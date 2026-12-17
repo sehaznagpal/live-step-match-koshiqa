@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { countUp, live } from '../motion';
 import { CountUp } from '../components/animated';
 import { useFillInView } from '../components/atoms';
+import { ShoeIcon } from '../components/atoms';
 import { spreadMax, stepCap, type Snapshot } from './data';
 import { Press, type InfoSheetKind } from './InfoSheets';
 
@@ -23,6 +24,8 @@ function Enter({ order, children, className }: { order: number; children: ReactN
 
 type Open = (kind: InfoSheetKind) => void;
 
+export type ShoeSteps = 'both' | 'icon' | 'total';
+
 export type SummaryStyle = 'scorecard' | 'rings' | 'stat-rings' | 'single-ring';
 
 type Kind = 'steps' | 'spread';
@@ -30,9 +33,9 @@ const names: Record<Kind, string> = { steps: 'Steps', spread: 'Spread score' };
 const fmt = (n: number) => n.toLocaleString('en-US');
 const max: Record<Kind, number> = { steps: stepCap, spread: spreadMax };
 
-type Props = { data: Snapshot; onOpen: Open; variant: SummaryStyle };
+type Props = { data: Snapshot; onOpen: Open; variant: SummaryStyle; shoeSteps: ShoeSteps; shoeUsed: { you: boolean; opp: boolean } };
 
-function Value({ kind, side, props, max: withMax }: { kind: Kind; side: 'you' | 'opp'; props: Props; max?: boolean }) {
+function Value({ kind, side, props, mark }: { kind: Kind; side: 'you' | 'opp'; props: Props; mark?: boolean }) {
   const value = total(props, side, kind);
   return (
     <span className={`side-${side} stat-side`}>
@@ -41,18 +44,24 @@ function Value({ kind, side, props, max: withMax }: { kind: Kind; side: 'you' | 
         aria-label={`${side === 'you' ? 'Your' : "Saksham's"} ${names[kind]}: ${fmt(value)} of ${fmt(max[kind])}`}
         onClick={() => props.onOpen(side === 'you' ? kind : 'opp')}
       >
-        <CountUp value={value} />
-        {withMax && value <= max[kind] && <span className="stat-max">/{fmt(max[kind])}</span>}
+        <span className="value-number">
+          <CountUp value={value} />
+          {mark && (
+            <span className="value-shoe" aria-hidden>
+              <ShoeIcon size={28} flame="off" />
+            </span>
+          )}
+        </span>
       </Press>
     </span>
   );
 }
 
-function Label({ kind, onOpen }: { kind: Kind; onOpen: Open }) {
+function Label({ kind, onOpen, text = names[kind] }: { kind: Kind; onOpen: Open; text?: string }) {
   return (
     <Press className="stat-label hit" aria-label={`How ${names[kind]} points are worked out`} onClick={() => onOpen(kind)}>
       <img src={`/assets/${kind}.svg`} width={18} height={18} alt="" />
-      <span>{names[kind]}</span>
+      <span>{text}</span>
     </Press>
   );
 }
@@ -237,6 +246,8 @@ function Classic({ props }: { props: Props }) {
   );
 }
 
+const marked = (props: Props, side: 'you' | 'opp', kind: Kind) => kind === 'steps' && props.shoeSteps !== 'total' && props.shoeUsed[side];
+
 export function MatchSummary(props: Props) {
   const { onOpen, variant } = props;
   return (
@@ -258,9 +269,9 @@ export function MatchSummary(props: Props) {
             ) : (
               kinds.map((kind) => (
                 <div key={kind} className="stat">
-                  <Value kind={kind} side="you" props={props} max />
-                  <Label kind={kind} onOpen={onOpen} />
-                  <Value kind={kind} side="opp" props={props} max />
+                  <Value kind={kind} side="you" props={props} mark={marked(props, 'you', kind)} />
+                  <Label kind={kind} onOpen={onOpen} text={kind === 'steps' && props.shoeSteps !== 'icon' ? 'Total steps' : undefined} />
+                  <Value kind={kind} side="opp" props={props} mark={marked(props, 'opp', kind)} />
                 </div>
               ))
             )}

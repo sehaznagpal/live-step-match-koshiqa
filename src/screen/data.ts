@@ -15,6 +15,7 @@ export const spreadMax = 80;
 export const pointsMax = { steps: 700, spread: 300 };
 
 export const shoeBonus = 2200;
+export const secondShoeBonus = 1800;
 export const oppShoeBonus = 1500;
 
 const you: Numbers = { points: 794, steps: 11400, spread: 70, stepPoints: 532, spreadPoints: 262 };
@@ -35,7 +36,7 @@ export const leaderOf = ({ you, opp }: Snapshot) => (you.points >= opp.points ? 
 
 export type OppShoe = 'unused' | 'live' | 'ended';
 
-export type MyShoe = 'ready' | 'live' | 'used';
+export type MyShoe = 'ready' | 'live' | 'used' | 'both';
 
 const ready = { line: 'Best before a walk' };
 export const myLive = { line: '18m left · +1,240 steps' };
@@ -46,6 +47,12 @@ export const mySecondShoe: Record<'ready' | 'live', Tile[]> = {
   ready: [myFirstUsed, { title: 'Shoe 2', body: 'Doubles every step you take for 30 minutes.', card: ready, owner: 'You', action: 'Activate' }],
   live: [myFirstUsed, { title: 'Shoe 2', body: 'LIVE · 18m left', card: myLive, owner: 'You', live: true }],
 };
+
+const mySecondUsed: Tile = { title: 'Shoe 2', body: 'Used 5:00 – 5:30 PM · +1,800 steps', card: { line: '+1,800 steps added', sub: 'Used at 5:00 PM' }, owner: 'You', used: true };
+
+export const myBothUsed: Tile[] = [myFirstUsed, mySecondUsed];
+
+export const missed = (title: string): Tile => ({ title, body: 'Steps are maxed out', card: { line: 'Steps are maxed out' }, owner: 'Locked', action: 'Missed' });
 
 export const oppShoes: Record<OppShoe, { tiles: Tile[]; tip: string }> = {
   unused: {

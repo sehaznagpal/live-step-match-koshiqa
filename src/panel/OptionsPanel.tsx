@@ -28,7 +28,9 @@ export function OptionsPanel({
   onJump,
   onResetDemo,
   onFinish,
+  onMaxed,
 }: {
+  onMaxed: () => void;
   onFinish: () => void;
   onResetDemo: () => void;
   onJump: (side: 'You' | 'Opponent') => void;
@@ -42,9 +44,13 @@ export function OptionsPanel({
       value={selection[g.id]}
       onPick={(id) => {
         onChange(settle({ ...selection, [g.id]: id }, g.id));
-        if (g.id === 'my-shoe' && id === 'used') {
+        if (g.id === 'my-shoe' && (id === 'used' || id === 'both')) {
           setOpen(false);
           onFinish();
+        }
+        if (g.id === 'my-steps' && id === 'cap') {
+          setOpen(false);
+          onMaxed();
         }
       }}
     />

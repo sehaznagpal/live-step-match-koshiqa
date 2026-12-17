@@ -3,27 +3,26 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { shoeFinish as timing } from '../motion';
 import { CountUp } from '../components/animated';
 import { ShoeIcon } from '../components/atoms';
-import { shoeBonus } from './data';
 
 const prints = ['core', 'mid', 'tip'];
 const scatter = (i: number, seed: number) => ((i + 1) * seed) % 1;
 const plus = (n: number) => `+${n.toLocaleString('en-US')}`;
 
 /* the card's detail line if it can be seen, otherwise my score in the sticky header or the hero */
-function findTarget(screen: HTMLElement) {
+function findTarget(screen: HTMLElement, shoe: number) {
   const box = screen.getBoundingClientRect();
   const k = box.width / screen.offsetWidth;
   const inert = screen.querySelector('.collapsed-layer')?.hasAttribute('inert');
   const top = box.top + (inert ? 60 : 118) * k;
   const bottom = box.bottom - 116 * k;
-  const line = screen.querySelector<HTMLElement>('[data-shoe="mine-1"] .shoe-tile-body');
+  const line = screen.querySelector<HTMLElement>(`[data-shoe="mine-${shoe}"] .shoe-tile-body`);
   const seen = line?.getBoundingClientRect();
   if (line && seen && seen.top >= top && seen.bottom <= bottom) return { element: line, pulse: false };
   const score = screen.querySelector<HTMLElement>(inert ? '.scroller .player.side-you .score' : '.compact-player.side-you');
   return score && { element: score, pulse: true };
 }
 
-export function ShoeFinish({ onLand, onDone }: { onLand: () => void; onDone: () => void }) {
+export function ShoeFinish({ bonus, shoe, onLand, onDone }: { bonus: number; shoe: number; onLand: () => void; onDone: () => void }) {
   const reduced = useReducedMotion();
   const layer = useRef<HTMLButtonElement>(null);
   const number = useRef<HTMLDivElement>(null);
@@ -47,7 +46,7 @@ export function ShoeFinish({ onLand, onDone }: { onLand: () => void; onDone: () 
       at(timing.pop, () => setPhase('pop')),
       at(timing.fly, () => {
         const screen = layer.current!.parentElement as HTMLElement;
-        const found = findTarget(screen);
+        const found = findTarget(screen, shoe);
         target.current = found;
         if (found) {
           const k = screen.getBoundingClientRect().width / screen.offsetWidth;
@@ -76,7 +75,7 @@ export function ShoeFinish({ onLand, onDone }: { onLand: () => void; onDone: () 
       ref={layer}
       type="button"
       className="shoe-finish"
-      aria-label={`${plus(shoeBonus)} bonus steps. Tap to skip`}
+      aria-label={`${plus(bonus)} bonus steps. Tap to skip`}
       initial={{ opacity: 0 }}
       animate={{ opacity: phase === 'fade' ? 0 : 1 }}
       transition={{ duration: timing.fade }}
@@ -121,7 +120,7 @@ export function ShoeFinish({ onLand, onDone }: { onLand: () => void; onDone: () 
             animate={{ scale: phase === 'pop' ? [1, 1.3, 1] : 1 }}
             transition={{ duration: 0.3 }}
           >
-            <CountUp value={shoeBonus} fromZero format={plus} delay={0.15} duration={timing.pop - 0.25} />
+            <CountUp value={bonus} fromZero format={plus} delay={0.15} duration={timing.pop - 0.25} />
           </motion.div>
         </motion.span>
         <motion.span className="finish-label" animate={{ opacity: flying ? 0 : 1 }} transition={{ duration: 0.15 }}>
