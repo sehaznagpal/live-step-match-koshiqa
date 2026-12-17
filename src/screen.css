@@ -2071,8 +2071,8 @@
 }
 
 .shoe-seam.is-used i {
-  border-color: var(--you);
-  background: var(--you);
+  border-color: var(--text-secondary);
+  background: var(--text-secondary);
   color: #fff;
 }
 
@@ -2201,12 +2201,12 @@
   border-color: var(--text-disabled);
 }
 
-/* Tile colours: deeper tint is counted, light tint is still possible, grey is not available */
-.phone .is-tile .shoe-tile.is-used {
-  background: color-mix(in srgb, var(--side) 20%, var(--bg-card));
+/* Tile colours: walked and still possible carry the player's colour; used, locked and missed are grey */
+.phone .is-tile .shoe-tile:is(.is-used, .is-missed) {
+  background: var(--border-subtle);
 }
 
-.is-tile .shoe-tag:is(.is-ready, .is-live, .is-used) {
+.is-tile .shoe-tag:is(.is-ready, .is-live) {
   color: color-mix(in srgb, var(--side-strong) 88%, #000);
 }
 
@@ -2214,16 +2214,34 @@
   opacity: 1;
 }
 
-.phone .is-tile .shoe-tile.is-used .shoe-tile-title {
-  color: var(--text-primary);
-}
-
-.phone .is-tile .shoe-tile.is-used .shoe-tile-body {
+.is-tile .shoe-tag:is(.is-used, .is-missed) {
   color: var(--text-secondary);
 }
 
-.phone .is-tile .shoe-tile.is-used .button:disabled {
-  border: 1px solid color-mix(in srgb, var(--side) 45%, var(--bg-card));
+.phone .is-tile .shoe-tile:is(.is-used, .is-missed) :is(.shoe-tile-title, .shoe-tile-body) {
+  color: var(--text-secondary);
+}
+
+.phone .is-tile .shoe-tile:is(.is-used, .is-missed) .button:disabled {
+  border: 1px solid color-mix(in srgb, var(--text-disabled) 70%, var(--border-subtle));
   background: transparent;
   color: var(--text-secondary);
+}
+
+.phone .is-tile .shoe-tile.tile-locked:not(.is-used, .is-missed) {
+  background: #f5f5f7;
+}
+
+.phone .is-tile .shoe-tile.tile-locked:not(.is-used, .is-missed) :is(.shoe-tag, .shoe-tile-title, .shoe-tile-body) {
+  color: var(--text-muted);
+}
+
+.phone .is-tile .shoe-tile.tile-locked:not(.is-used, .is-missed) .shoe-icon {
+  opacity: 0.7;
+}
+
+.phone .is-tile .shoe-tile.tile-locked:not(.is-used, .is-missed) .button:disabled {
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-disabled);
 }

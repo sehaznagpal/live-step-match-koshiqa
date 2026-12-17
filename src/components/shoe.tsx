@@ -445,7 +445,7 @@ function ShoeTile({ tile, onActivate, joined }: { tile: Tile; onActivate: () => 
   return (
     <div
       data-shoe={tile.owner === 'You' ? `mine-${tile.title.slice(-1)}` : undefined}
-      className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}`}
+      className={`shoe-tile tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}${tile.action === 'Missed' ? ' is-missed' : ''}`}
     >
       <div className="shoe-tile-head">
         {joined && <ShoeTag tile={tile} side={joined} />}
@@ -565,7 +565,7 @@ function Seams({ tiles }: { tiles: Tile[] }) {
   return (
     <span className="shoe-seams" aria-hidden>
       {tiles.map((tile) => (
-        <span key={tile.title} className={`shoe-seam${tile.used ? ' is-used' : tile.owner === 'Locked' ? ' is-off' : ''}`}>
+        <span key={tile.title} className={`shoe-seam${tile.used ? ' is-used' : tile.owner === 'Locked' || tile.action === 'Missed' ? ' is-off' : ''}`}>
           <i>
             <svg viewBox="0 0 10 10" width="12" height="12">
               <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
