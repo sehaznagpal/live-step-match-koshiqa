@@ -197,8 +197,8 @@ export const settle = (selection: Selection, changed?: string): Selection => {
     next['opp-shoe'] !== 'live'
   )
     next['my-shoe'] = 'live';
-  if (changed === 'shoe-steps' && !['my-shoe', 'opp-shoe'].some((id) => ['used', 'both'].includes(next[id])))
-    next['my-shoe'] = 'used';
+  /* the line under my steps only shows once a Shoe of mine has been used */
+  if (changed === 'shoe-steps' && !['used', 'both'].includes(next['my-shoe'])) next['my-shoe'] = 'used';
   if (changed && activation.includes(changed)) next['my-shoe'] = 'ready';
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
     if (changed === 'shoe-button') next.takeover = 'surge';

@@ -529,10 +529,12 @@
   padding: 16px;
 }
 
-.guide-board .summary {
-  padding: 12px;
-  border-radius: 16px;
-  background: var(--bg-card);
+.guide-board .sb-section {
+  width: 100%;
+  pointer-events: none;
+}
+
+.guide-board .guide-sync-link {
   pointer-events: none;
 }
 
@@ -632,13 +634,6 @@
   content: '';
   position: absolute;
   inset: -14px -8px;
-}
-
-/* the scoreboard's label sits in a flex line */
-small > .guide-sync-link {
-  display: inline-flex;
-  align-items: center;
-  gap: inherit;
 }
 
 /* the chart, its heading and one open row fit the visual area */

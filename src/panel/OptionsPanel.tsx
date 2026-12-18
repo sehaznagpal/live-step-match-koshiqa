@@ -8,7 +8,7 @@ function Group({ group, value, onPick, off }: { group: OptionGroup; value: strin
       <p className="options-label">
         {group.label}
         {group.hint && <span className="options-hint"> {group.hint}</span>}
-        {previewed.includes(group.id) && <span className="options-hint"> (previews when selected)</span>}
+        {previewed.includes(group.id) && <span className="options-hint"> {group.id === 'shoe-steps' ? '(shows when a Shoe has been used)' : '(previews when selected)'}</span>}
       </p>
       <div className={`options-chips${group.id === colours.id || group.id === 'summary' ? ' is-grid' : ''}${group.options[0].note ? ' is-noted' : ''}`}>
         {group.options.map(({ id, label, note }) => {

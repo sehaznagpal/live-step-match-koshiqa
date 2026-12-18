@@ -514,7 +514,7 @@
   font-weight: 600;
 }
 
-.phone :is(.summary-heading, .overview-header h3, .shoes-header h3) {
+.phone :is(.overview-header h3, .shoes-header h3) {
   font-weight: 500;
 }
 
@@ -691,81 +691,8 @@
   margin-top: 24px;
 }
 
-.phone :is(.summary-heading, .shoes-header h3, .shoes-header .section-subtitle, .overview-header h3, .limit-value, .chart-time) {
+.phone :is(.shoes-header h3, .shoes-header .section-subtitle, .overview-header h3, .limit-value, .chart-time) {
   text-box: trim-both cap alphabetic;
-}
-
-/* Scoreboard: 12 from the heading's baseline to the divider */
-.phone :is(.sb-table, .sb-rows) .sb-row.sb-head {
-  padding-bottom: 12px;
-}
-
-.phone :is(.sb-table, .sb-rows) .sb-head .stat-label {
-  height: auto;
-}
-
-.phone :is(.sb-table, .sb-rows) .sb-head .stat-label > span {
-  display: block;
-  text-box: trim-both cap alphabetic;
-}
-
-.phone .sb:is(.sb-table, .sb-rows) .sb-row {
-  column-gap: 24px;
-}
-
-.phone .sb-who {
-  gap: 8px;
-  padding-left: 4px;
-}
-
-.phone .sb.sb-rows .sb-row {
-  column-gap: 28px;
-}
-
-.phone .sb.sb-rows .sb-who {
-  padding-left: 0;
-}
-
-/* a bigger player block fills the row; the number columns stay as they are */
-.phone .sb.sb-rows .sb-row:not(.sb-head) {
-  height: 64px;
-}
-
-.phone .sb.sb-rows .sb-who {
-  gap: 12px;
-}
-
-.phone .sb.sb-rows .sb-who > img {
-  width: 48px;
-  height: 48px;
-}
-
-.phone .sb.sb-rows .sb-who > span {
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.phone .sb.sb-rows .sb-who b {
-  font-size: 17px;
-  line-height: 20px;
-}
-
-/* sync status as a pill: green while live, the sheets' amber once it is old */
-.phone .sb.sb-rows .sb-who .guide-sync-link {
-  height: 20px;
-  gap: 4px;
-  padding: 0 8px;
-  border-radius: 99px;
-  background: #e3f5ec;
-  color: #11704a;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-}
-
-.phone .sb.sb-rows .sb-who.side-opp .guide-sync-link {
-  background: #fff4d6;
-  color: #8a5a00;
 }
 
 /* 2x Shoes */
@@ -886,28 +813,4 @@
 
 .phone .shoe-tile .shoe-when {
   margin-top: 8px;
-}
-
-/* Table: the shoe has to fit in the 24px between the two columns */
-.phone .sb-table .value-shoe {
-  scale: 0.7;
-  transform-origin: right center;
-}
-
-.phone .sb-table .sb-title small {
-  margin-top: 8px;
-}
-
-/* The shoe hangs 6px left of the steps number, out of the layout. The offsets allow for the empty space
-   in its artwork (8px at the right of a 28px box, and its middle sits 4.5px low) */
-.phone .sb-rows .value-shoe {
-  top: 50%;
-  right: 100%;
-  translate: 0 -18.5px;
-}
-
-.phone .sb-table .value-shoe {
-  top: 50%;
-  right: 100%;
-  translate: 0 -17px;
 }

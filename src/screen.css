@@ -1077,15 +1077,6 @@
   margin-left: -12px;
 }
 
-.summary-heading {
-  color: var(--text-primary);
-  font-family: var(--font-heading);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 22px;
-  text-align: left;
-}
-
 .hit {
   position: relative;
 }
@@ -1109,191 +1100,78 @@
   white-space: nowrap;
 }
 
-/* ---------- Scoreboard: Table, Centred, Players as rows ---------- */
+/* ---------- Scoreboard: Players as rows, Table, Centred ---------- */
 
-.sb {
-  gap: 12px;
-}
-
-/* Table and Players as rows sit straight on the page; Centred is the one boxed layout */
-.sb-table,
-.sb-rows {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.sb .summary-heading {
-  text-align: left;
-}
-
-.sb-centred {
-  gap: 8px;
-}
-
-.sb.sb-centred .summary-heading {
-  text-align: center;
-}
-
-.sb-body {
+.sb-section {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  width: 361px;
+}
+
+/* the 2x Shoe cards' radius; the outline draws the border without moving what is inside */
+.summary.sb {
+  display: block;
+  width: 361px;
+  padding: 16px;
+  border: 0;
+  border-radius: 18px;
+  outline: 1px solid var(--border-subtle);
+  outline-offset: -1px;
+  background: var(--bg-card);
 }
 
 .sb-row {
+  position: relative;
   display: grid;
   align-items: center;
+  column-gap: 16px;
 }
 
-.sb .stat-side {
-  color: var(--side-strong);
+.sb-rows .sb-row {
+  grid-template-columns: minmax(0, 1fr) 88px 88px;
 }
 
-.sb .value {
-  display: flex;
-  font-family: var(--font-heading);
-  font-size: 22px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 24px;
-  white-space: nowrap;
+.sb-table .sb-row {
+  grid-template-columns: minmax(0, 1fr) 96px 96px;
 }
 
-.sb .stat-label {
-  gap: 4px;
-  color: var(--text-secondary);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-.sb .stat-label > span {
-  text-decoration: underline dotted var(--text-muted) 1px;
-  text-underline-offset: 2px;
-}
-
-.sb-player,
-.sb-who > span {
-  display: flex;
-  flex-direction: column;
-}
-
-.sb-player b,
-.sb-who b {
-  color: var(--side-strong);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 17px;
-}
-
-.sb small,
-.sb-pill {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 17px;
-  white-space: nowrap;
-}
-
-/* hairlines from margin to margin: darker under the header, lighter between rows */
-:is(.sb-table, .sb-rows) .sb-row + .sb-row {
-  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent);
-}
-
-:is(.sb-table, .sb-rows) .sb-head + .sb-row {
-  border-top-color: var(--border-subtle);
-}
-
-/* the heading shares the header row, on one baseline with the names or column labels */
-:is(.sb-table, .sb-rows) .sb-row.sb-head {
-  align-items: baseline;
-  height: auto;
-  padding-bottom: 8px;
-}
-
-:is(.sb-table, .sb-rows) .stat-side {
-  align-items: flex-end;
-}
-
-:is(.sb-table, .sb-rows) .value-shoe {
-  right: 100%;
-  left: auto;
-  translate: 1px -55%;
-}
-
-/* Table and Players as rows: the two number columns are as wide as their widest item, shared by every row,
-   the last one ending at the margin. The first column takes the rest */
-:is(.sb-table, .sb-rows) .sb-body {
+/* one set of columns for every row, so the side columns stay put whatever the middle holds */
+.summary.sb.sb-centred {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 12px;
 }
 
-:is(.sb-table, .sb-rows) .sb-row {
+.sb-centred .sb-row {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
 }
 
-:is(.sb-table, .sb-rows) .sb-row:not(.sb-head) {
+.sb-head,
+.sb-foot {
+  margin-bottom: 12px;
+}
+
+.sb-foot {
+  margin: 12px 0 0;
+}
+
+.sb-rows .sb-line {
   height: 56px;
 }
 
-.sb-table .sb-player {
-  align-items: center;
+.sb-table .sb-line {
+  height: 48px;
 }
 
-/* at least 40px from the stat labels to the columns */
-.sb-table :is(.sb-title, .sb-row > .stat-label) {
-  padding-right: 16px;
+.sb-centred .sb-line {
+  height: 40px;
 }
 
-.sb-table .stat-label {
-  justify-content: flex-start;
-}
-
-.sb-title {
-  display: flex;
-  flex-direction: column;
-}
-
-.sb-title small {
-  margin-top: -1px;
-}
-
-.sb.sb-centred {
-  padding: 16px;
-}
-
-/* Centred: three equal columns, one spacing from heading to pills */
-.sb.sb-centred,
-.sb-centred .sb-body {
-  gap: 12px;
-}
-
-.sb-centred .sb-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  height: 24px;
-}
-
-.sb-centred .stat-side {
-  align-items: center;
-}
-
-.sb-centred .stat-label {
-  justify-self: center;
-}
-
-.sb-centred .sb-row.sb-foot {
-  position: relative;
-  height: auto;
-  padding-top: 12px;
-}
-
-.sb-foot::before {
+/* dividers are drawn over the row, so they add nothing to its height */
+.sb-rows .sb-line + .sb-line::before,
+.sb-table .sb-line::before {
   position: absolute;
   top: 0;
   right: 0;
@@ -1303,89 +1181,149 @@
   content: '';
 }
 
-.sb-pill {
-  justify-self: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 99px;
-  background: var(--bg-sunken);
-  color: var(--text-secondary);
-}
-
-.sb-pill.is-live {
-  background: color-mix(in srgb, var(--status-live) 14%, var(--bg-card));
-  color: var(--text-primary);
-}
-
-.sb-pill:last-child {
-  grid-column: 3;
-}
-
-/* the shoe sits on the outer side, clear of the label and mirrored across the box */
-.sb-centred .side-you .value-shoe {
-  right: 100%;
-  left: auto;
-  translate: 3px -55%;
-}
-
-.sb-centred .side-opp .value-shoe {
-  translate: -3px -55%;
-}
-
-/* Players as rows */
-.sb-rows .sb-row {
-  align-items: center;
-}
-
-/* Players as rows: one grid for the header and both players, the last column ending at the margin */
-.sb.sb-rows .sb-body {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 28px;
-}
-
-/* a long name gives way before it gets closer than 10px to the shoe */
-.sb-rows .sb-who {
-  min-width: 0;
-  padding-right: 8px;
-}
-
-.sb-rows .sb-who > span {
-  min-width: 0;
-}
-
-.sb-rows .sb-who b {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.sb .stat-label {
+  justify-self: end;
+  height: 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
   white-space: nowrap;
 }
 
-.sb-rows .sb-head .stat-label {
-  align-items: baseline;
+.sb-table .sb-line .stat-label {
+  justify-self: start;
 }
 
-.sb.sb-rows .stat-side {
+.sb-centred .stat-label {
+  justify-self: center;
+}
+
+.sb .stat-label > span {
+  text-decoration: underline dotted var(--text-muted) 1px;
+  text-underline-offset: 2px;
+}
+
+.sb .stat-side {
+  align-items: flex-end;
+  color: var(--side-strong);
+}
+
+.sb-centred .stat-side {
   align-items: center;
 }
 
-.sb-rows .stat-label {
-  justify-content: center;
-  color: var(--text-muted);
-  font-size: 13px;
+.sb .value {
+  display: flex;
+  height: 24px;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
 }
 
-.sb-who {
+.value-shoe {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-left: 2px;
+  gap: 4px;
+  height: 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
-.sb-who > img {
+.sb-face {
   width: 32px;
   height: 32px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 2px var(--side);
+}
+
+.sb-table .sb-face {
+  width: 24px;
+  height: 24px;
+}
+
+.sb-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sb-who > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sb b {
+  color: var(--side-strong);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.sb-who b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+}
+
+.sb-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.sb-table .sb-player {
+  align-items: flex-end;
+}
+
+.sb-centred .sb-player:last-child {
+  grid-column: 3;
+}
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.sync-pill.guide-sync-link {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.sync-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-stale);
+}
+
+.sync-pill.is-live i {
+  background: var(--status-live);
 }
 
 /* Used and Missed cards are plain grey */
@@ -1595,14 +1533,6 @@
 
 .value-number {
   position: relative;
-}
-
-.value-shoe {
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  display: flex;
-  translate: -1px -55%;
 }
 
 .phone .shoe-finish {

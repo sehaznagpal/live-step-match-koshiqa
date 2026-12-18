@@ -243,8 +243,8 @@ export function LiveScreen({
     close();
     const el = scroller.current;
     if (!el) return;
-    if (['live-hero', 'live-badge', 'summary', 'shoe-steps'].includes(id)) el.scrollTo({ top: 0, behavior: 'smooth' });
-    const section = ['limit', 'card-layout', 'ready-shoe'].includes(id) ? '.shoes-card' : id === 'empty-hours' ? '.points-overview' : null;
+    if (['live-hero', 'live-badge'].includes(id)) el.scrollTo({ top: 0, behavior: 'smooth' });
+    const section = ['summary', 'shoe-steps'].includes(id) ? '.sb-section' : ['limit', 'card-layout', 'ready-shoe'].includes(id) ? '.shoes-card' : id === 'empty-hours' ? '.points-overview' : null;
     const target = section && el.querySelector<HTMLElement>(section);
     if (target) el.scrollTo({ top: target.offsetTop - 132, behavior: 'smooth' });
   }, [preview]);
