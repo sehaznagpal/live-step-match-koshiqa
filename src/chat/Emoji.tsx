@@ -21,7 +21,7 @@ function load(char: string) {
 }
 
 /* rests on its first frame; each new value of `play` runs one loop */
-export function Emoji({ char, size, play = 0, onDone }: { char: string; size: number; play?: number; onDone?: () => void }) {
+export function Emoji({ char, size, play = 0, onDone, still }: { char: string; size: number; play?: number; onDone?: () => void; still?: number }) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLSpanElement>(null);
   const anim = useRef<AnimationItem>(undefined);
@@ -31,7 +31,7 @@ export function Emoji({ char, size, play = 0, onDone }: { char: string; size: nu
   const wanted = useRef(play);
   wanted.current = play;
 
-  const rest = () => anim.current?.goToAndStop(Math.round((REST[char] ?? 0) * anim.current.totalFrames), true);
+  const rest = () => anim.current?.goToAndStop(Math.round((still ?? REST[char] ?? 0) * anim.current.totalFrames), true);
   const run = () => {
     if (wanted.current && !reduced) anim.current?.goToAndPlay(0, true);
     else rest();

@@ -1,83 +1,43 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { guide as timing, instant } from '../motion';
 import { Pressable, StatusBar } from '../components/atoms';
 import { useTrap } from '../chat/Dock';
-import { rules, tabs, tips, type Step } from './content';
-import { visuals } from './visuals';
+import { tabs } from './content';
+import { Drift, Torty } from './kit';
+import { scenes } from './scenes';
+import { Rules } from './scenes/Rules';
 import type { GuideAt } from './context';
 
 /* every step in order, the rules page last */
 const pages = tabs.flatMap((tab) => (tab.steps.length ? tab.steps.map((_, step) => ({ tab: tab.id, step })) : [{ tab: tab.id, step: 0 }]));
 
-function Expand({ label, lines, className = 'guide-more' }: { label: string; lines: string[]; className?: string }) {
+const Arrow = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={d} />
+  </svg>
+);
+
+/* opens upward over the body, so nothing on the page moves */
+function More({ label, lines }: { label: string; lines: string[] }) {
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
   return (
-    <div className={className}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span>{label}</span>
-        <img src={`/assets/icons/chevron-${open ? 'up' : 'down'}.svg`} width={16} height={16} alt="" />
-      </button>
-      <AnimatePresence initial={false}>
+    <div className="guide-more">
+      <AnimatePresence>
         {open && (
-          <motion.div
-            className="guide-more-body"
-            initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={reduced ? { duration: 0.2 } : timing.spring}
-          >
+          <motion.div className="guide-more-body" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: timing.step }}>
             {lines.map((line) => (
               <p key={line}>{line}</p>
             ))}
           </motion.div>
         )}
       </AnimatePresence>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span>{label}</span>
+        <img src={`/assets/icons/chevron-${open ? 'down' : 'up'}.svg`} width={16} height={16} alt="" />
+      </button>
     </div>
-  );
-}
-
-function Words({ name, at, count, step }: { name: string; at: number; count: number; step: Step }) {
-  return (
-    <>
-      <p className="guide-eyebrow">
-        {name} · {at + 1} of {count}
-      </p>
-      <h2>{step.title}</h2>
-      <p className="guide-body">{step.body}</p>
-      {step.more && <Expand {...step.more} />}
-      {step.tip && (
-        <div className="guide-tip">
-          <img src="/assets/torty-face.png" width={48} height={48} alt="Torty" />
-          <p>{step.tip}</p>
-        </div>
-      )}
-    </>
-  );
-}
-
-function RulesPage() {
-  return (
-    <>
-      <h2>Tips</h2>
-      <ul className="guide-tips">
-        {tips.map((tip) => (
-          <li key={tip.line}>
-            <span>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d={tip.icon} />
-              </svg>
-            </span>
-            {tip.line}
-          </li>
-        ))}
-      </ul>
-      <h2>Rules</h2>
-      {rules.map((rule) => (
-        <Expand key={rule.line} label={rule.line} lines={[rule.more]} className="guide-more is-rule" />
-      ))}
-    </>
   );
 }
 
@@ -91,16 +51,13 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
   const page = pages[index];
   const tab = tabs.find((t) => t.id === page.tab)!;
   const step = tab.steps[page.step];
-  const Visual = step && visuals[step.visual];
+  const Scene = step ? scenes[step.scene] : () => null;
+  const count = Math.max(1, tab.steps.length);
   const last = index === pages.length - 1;
   const go = (to: number) => {
     if (to >= 0 && to < pages.length && to !== index) setAt({ index: to, dir: to > index ? 1 : -1 });
   };
   const goTab = (id: string) => go(pages.findIndex((p) => p.tab === id));
-
-  useEffect(() => {
-    ref.current?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-  }, [tab.id]);
 
   const arrows = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -114,7 +71,7 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
   const swipe = {
     onPointerDown: (e: PointerEvent) => {
       const skip = (e.target as Element).closest('input, [role="tablist"], [data-noswipe]');
-      start.current = skip ? undefined : { x: e.clientX, y: e.clientY, top: ref.current!.querySelector('.guide-scroll')?.scrollTop ?? 0 };
+      start.current = skip ? undefined : { x: e.clientX, y: e.clientY, top: ref.current!.querySelector('.guide-rules-page')?.scrollTop ?? 0 };
     },
     onPointerUp: (e: PointerEvent) => {
       const from = start.current;
@@ -126,7 +83,15 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
       else if (dy > 96 && dy > Math.abs(dx) && from.top <= 0) onClose();
     },
   };
-  const slide = reduced ? 0 : 40;
+  const slide = reduced ? 0 : 12;
+  const words = {
+    custom: dir,
+    variants: { in: (d: number) => ({ opacity: 0, x: d * slide }), on: { opacity: 1, x: 0 }, out: (d: number) => ({ opacity: 0, x: -d * slide }) },
+    initial: 'in',
+    animate: 'on',
+    exit: 'out',
+    transition: { duration: 0.24 },
+  };
 
   return (
     <motion.div
@@ -157,45 +122,59 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
           </button>
         ))}
       </div>
-      <div className="guide-progress" aria-hidden>
-        <motion.span initial={false} animate={{ width: `${((index + 1) / pages.length) * 100}%` }} transition={reduced ? instant : timing.spring} />
-      </div>
       <p className="sr-only" aria-live="polite">
-        {step ? `${tab.name}, step ${page.step + 1} of ${tab.steps.length}` : tab.name}
+        {step ? `${tab.name}, step ${page.step + 1} of ${tab.steps.length}: ${step.title}` : 'Rules and tips'}
       </p>
 
       <div className="guide-panel" role="tabpanel" aria-labelledby={`guide-tab-${tab.id}`}>
-        {Visual && (
-          <div className="guide-visual">
-            <AnimatePresence initial={false}>
-              <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: timing.step }}>
-                <Visual />
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        {step ? (
+          <>
+            <div className={`guide-stage is-${tab.id}`}>
+              <LayoutGroup>
+                <AnimatePresence initial={false}>
+                  <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>
+                    <Scene />
+                    <Drift chars={step.drift} />
+                    {step.torty && <Torty line={step.torty} />}
+                  </motion.div>
+                </AnimatePresence>
+              </LayoutGroup>
+            </div>
+            <div className="guide-text">
+              <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+                <motion.div key={index} {...words}>
+                  <p className="guide-eyebrow">
+                    {tab.name} · {page.step + 1} of {count}
+                  </p>
+                  <h2>{step.title}</h2>
+                  <p className="guide-body">{step.body}</p>
+                  {step.more && <More {...step.more} />}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </>
+        ) : (
+          <Rules />
         )}
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div
-            key={index}
-            className="guide-scroll"
-            custom={dir}
-            variants={{ in: (d: number) => ({ opacity: 0, x: d * slide }), on: { opacity: 1, x: 0 }, out: (d: number) => ({ opacity: 0, x: -d * slide }) }}
-            initial="in"
-            animate="on"
-            exit="out"
-            transition={{ duration: timing.step / 2 }}
-          >
-            {step ? <Words name={tab.name} at={page.step} count={tab.steps.length} step={step} /> : <RulesPage />}
-          </motion.div>
-        </AnimatePresence>
       </div>
 
       <footer className="guide-foot">
-        <button type="button" className="guide-back" disabled={!index} onClick={() => go(index - 1)}>
-          Back
+        <button type="button" className="guide-back" aria-label="Back" disabled={!index} onClick={() => go(index - 1)}>
+          <Arrow d="M19 12H5M11 6l-6 6 6 6" />
         </button>
-        <Pressable className="guide-next" onClick={() => (last ? onClose() : go(index + 1))}>
-          {last ? 'Got it' : 'Next'}
+        <div className="guide-dots" aria-hidden>
+          {Array.from({ length: count }, (_, i) => (
+            <i key={i} className={i === page.step ? 'is-on' : ''} />
+          ))}
+        </div>
+        <Pressable className="guide-next" aria-label={last ? 'Done' : 'Next'} onClick={() => (last ? onClose() : go(index + 1))}>
+          <svg className="guide-ring" viewBox="0 0 56 56" aria-hidden>
+            <circle cx="28" cy="28" r="26" />
+            <motion.circle cx="28" cy="28" r="26" initial={false} animate={{ pathLength: (page.step + 1) / count }} transition={reduced ? instant : timing.spring} />
+          </svg>
+          <span>
+            <Arrow d={last ? 'M5 12l5 5 9-10' : 'M5 12h14M13 6l6 6-6 6'} />
+          </span>
         </Pressable>
       </footer>
     </motion.div>
