@@ -109,11 +109,15 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['one', 'One line'],
         ['two', 'Two lines'],
       ]),
-      group('card-style', 'Card style', 'simple', [
+      group('card-style', 'Card style', 'status', [
+        ['status', 'Status line'],
+        ['pill', 'Pill'],
         ['simple', 'Simple'],
-        ['title', 'Title row'],
         ['first', 'Shoe first'],
-        ['current', 'Current'],
+      ]),
+      group('result-tab', 'Result tab', 'on', [
+        ['on', 'On'],
+        ['off', 'Off'],
       ]),
       group('limit-pos', 'Bar position', 'below', [
         ['below', 'Below cards'],

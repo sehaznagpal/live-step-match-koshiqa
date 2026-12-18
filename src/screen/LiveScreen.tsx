@@ -41,6 +41,7 @@ export function LiveScreen({
   shoeSteps,
   barText,
   cardStyle,
+  resultTab,
   sheetStyle,
   pointsStyle,
   spreadStyle,
@@ -53,6 +54,7 @@ export function LiveScreen({
   shoeSteps: ShoeSteps;
   barText: BarText;
   cardStyle: CardStyle;
+  resultTab: boolean;
   summary: SummaryStyle;
   reminder: Reminder;
   limit: LimitStyle;
@@ -221,7 +223,7 @@ export function LiveScreen({
                 if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
               }}
             >
-              <ShoesCard look={cardStyle} limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={(who) => open(who === 'You' ? 'shoe' : 'oppShoe')} />
+              <ShoesCard look={cardStyle} resultTab={resultTab} limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={(who) => open(who === 'You' ? 'shoe' : 'oppShoe')} />
             </div>
             <PointsOverview emptyHours={emptyHours} />
           </div>

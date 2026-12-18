@@ -1626,17 +1626,6 @@
   content: '';
 }
 
-.shoe-tile-chip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  border-radius: 99px;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
 .phone .limit {
   display: flex;
   margin-block: 8px;
@@ -2324,34 +2313,6 @@
   margin: 8px 0 12px;
 }
 
-.is-styled .card-title .shoe-tile-head {
-  height: 40px;
-  margin-bottom: 12px;
-}
-
-.is-styled .card-title .shoe-tile-shoe {
-  margin-left: auto;
-}
-
-.shoe-badge {
-  flex-shrink: 0;
-  height: 20px;
-  margin-left: 4px;
-  padding: 0 4px;
-  border-radius: 6px;
-  background: var(--side-strong);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 20px;
-  white-space: nowrap;
-  transition: background-color 0.6s;
-}
-
-.shoe-badge.is-off {
-  background: var(--text-muted);
-}
-
 .is-styled .card-first .shoe-tile-head {
   align-items: flex-end;
   height: 54px;
@@ -2389,6 +2350,165 @@
   --side: var(--you);
 }
 
+/* Simple and Shoe first: a real pill, tinted, never white */
+.is-styled .shoe-tag.is-pill,
+.is-styled .card-first .shoe-tag.is-pill {
+  height: 22px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--side) 16%, transparent);
+  line-height: 22px;
+}
+
+.is-styled .shoe-tag.is-pill:is(.is-locked, .is-missed, .is-used) {
+  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+}
+
+.phone .is-styled .shoe-tile-slot .button {
+  height: 36px;
+}
+
+/* Status line and Pill */
+.phone .shoe-tiles.is-styled.is-rows {
+  column-gap: 8px;
+}
+
+.phone .shoe-tiles.has-drawer {
+  padding-bottom: 28px;
+}
+
+.shoe-cell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.phone .shoe-tiles.is-styled .shoe-tile.is-row {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  height: 128px;
+}
+
+.row-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+}
+
+/* the art is mirrored so the toe points right and the flame trails left */
+.row-shoe {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 40px;
+}
+
+.row-shoe .shoe-icon {
+  position: absolute;
+  bottom: -7px;
+  left: -15.8px;
+  scale: -1 1;
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.row-line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.row-line i {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.row-line.is-ready {
+  color: var(--side-strong);
+}
+
+.row-line.is-ready i {
+  background: #1f9d55;
+}
+
+.row-line.is-live {
+  color: var(--side-strong);
+}
+
+.row-line.is-live i {
+  background: var(--side);
+  animation: tag-pulse 1.8s ease-in-out infinite;
+}
+
+.row-line.is-used {
+  color: var(--text-secondary);
+}
+
+.row-line.is-pill {
+  padding: 0 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--side) 16%, transparent);
+}
+
+.row-line.is-pill:is(.is-locked, .is-used, .is-missed) {
+  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+}
+
+.row-line.is-pill:is(.is-locked, .is-missed) {
+  color: var(--text-secondary);
+}
+
+.shoe-drawer {
+  position: absolute;
+  right: 8px;
+  bottom: -28px;
+  left: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 56px;
+  padding-bottom: 7px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.shoe-drawer svg {
+  align-self: flex-end;
+  margin-bottom: 1.5px;
+}
+
+.shoe-drawer.is-live {
+  background: var(--accent-flame);
+  color: #fff;
+}
+
+.shoe-drawer.is-used {
+  background: color-mix(in srgb, var(--side) 28%, var(--bg-card));
+  color: var(--text-primary);
+}
+
 .shoe-status {
   display: flex;
   align-items: center;
@@ -2406,7 +2526,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .phone .is-styled .shoe-tile-slot .shoe-state.is-live:disabled {
+  .phone .is-styled .shoe-tile-slot .shoe-state.is-live:disabled,
+  .row-line.is-live i {
     animation: none;
   }
 }
