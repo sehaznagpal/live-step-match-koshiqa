@@ -907,12 +907,6 @@
   margin-bottom: -6px;
 }
 
-.phone .hour-mark.is-on-axis {
-  paint-order: stroke;
-  stroke: var(--bg-card);
-  stroke-width: 3px;
-}
-
 .phone .day-chart .chart-left {
   color: var(--text-muted);
   font-size: 10px;

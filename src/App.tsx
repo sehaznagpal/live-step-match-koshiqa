@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { LimitStyle } from './components/shoe';
-import type { EmptyHours, HourSquares } from './components/analytics';
+import type { EmptyHours } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
 import type { BigJumpStyle } from './screen/BigJump';
@@ -66,8 +66,6 @@ export function App() {
                 myShoe={selection['my-shoe'] as MyShoe}
                 oppShoe={selection['opp-shoe'] as OppShoe}
                 emptyHours={selection['empty-hours'] as EmptyHours}
-                hourSquares={selection['hour-squares'] as HourSquares}
-                hourlyHeading={selection['hourly-heading'] === 'hour' ? 'Hour by Hour' : 'Hourly Pace'}
                 bigJump={selection['big-jump'] as BigJumpStyle}
                 jump={jump}
                 finish={finish}

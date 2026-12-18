@@ -4,7 +4,7 @@ import { bigJump as bigJumpMotion, collapse } from '../motion';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
 import { ShoeSheet, ShoesCard, slots, type LimitStyle, type ShoeSheetState, type Slot, type CardLayout } from '../components/shoe';
-import { PointsOverview, type EmptyHours, type HourSquares } from '../components/analytics';
+import { PointsOverview, type EmptyHours } from '../components/analytics';
 import { Collapsed } from './Collapsed';
 import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
 import { jumpPoints, oppSecondShoeBonus, oppShoeBonus, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, scored, split, liveBonus, oppLiveBonus, myLive, type MyShoe, type OppShoe } from './data';
@@ -26,8 +26,6 @@ const COLLAPSED_HEIGHT = 118;
 export function LiveScreen({
   oppShoe,
   emptyHours,
-  hourSquares,
-  hourlyHeading,
   bigJump,
   jump,
   myShoe,
@@ -57,8 +55,6 @@ export function LiveScreen({
   finish: number;
   oppShoe: OppShoe;
   emptyHours: EmptyHours;
-  hourSquares: HourSquares;
-  hourlyHeading: string;
   bigJump: BigJumpStyle;
 
   jump: { side: Side; n: number } | null;
@@ -219,7 +215,7 @@ export function LiveScreen({
             >
               <ShoesCard layout={cardLayout} theirLimit={{ style: limit, walked: Math.min(stepCap, data.opp.steps - oppBoost), used: oppShoe === 'both' ? 2 : oppShoe === 'used' ? 1 : 0, live: oppLive, capped: false }} limit={{ style: limit, walked, used, live: boosted, capped }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={(who) => open(who === 'You' ? 'shoe' : 'oppShoe')} />
             </div>
-            <PointsOverview emptyHours={emptyHours} squares={hourSquares} title={hourlyHeading} />
+            <PointsOverview emptyHours={emptyHours} />
           </div>
         </div>
 
