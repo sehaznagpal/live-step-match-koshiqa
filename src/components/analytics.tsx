@@ -87,7 +87,6 @@ const W = 361;
 const hourX = (hour: number) => (hour / 24) * W;
 const GAP_RATIO = 0.44;
 const SQUARE = W / (24 + 23 * GAP_RATIO);
-const SQUARE_STEP = SQUARE * (1 + GAP_RATIO);
 
 type Point = [hour: number, y: number];
 const yourSteps: Point[] = [
@@ -104,7 +103,21 @@ const line = (points: Point[]) =>
 const now = { x: hourX(16.43), y: 11.4 };
 const synced = { x: hourX(14.43), y: 29.5 };
 
-const BOARD = { height: 154, marks: 125, axis: 140 };
+/* one gap between the plot, the hour squares, the time labels and the pill */
+const BASE = 118;
+const GAP = 8;
+const board = (onAxis: boolean) => {
+  const marks = onAxis ? BASE - SQUARE / 2 : BASE + GAP;
+  const axis = marks + SQUARE + GAP;
+  return { marks, axis, height: axis + 13 };
+};
+
+/* "7h left" sits inside the shaded time to come, or just left of the Now line when that is too narrow */
+const PLOT_TOP = 4;
+const LEFT_PAD = 6;
+const LEFT_WIDTH = 36;
+
+export type HourSquares = 'separate' | 'axis';
 
 export type EmptyHours = 'dot' | 'dash';
 
@@ -113,7 +126,10 @@ const rowOf = (hour: number) => LATEST_ROW - hour;
 const tappable = (hour: number) => hour <= Math.floor(16.43) && rowOf(hour) < hours.length;
 const clock = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
-function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number) => void }) {
+function DayChart({ empty, squares, onHour }: { empty: EmptyHours; squares: HourSquares; onHour: (hour: number) => void }) {
+  const onAxis = squares === 'axis';
+  const BOARD = board(onAxis);
+  const fits = W - now.x >= LEFT_WIDTH + LEFT_PAD * 2;
   const [ref, seen] = useFillInView<HTMLDivElement>();
   const [faded, setFaded] = useState(false);
   const scroller = useContext(ScrollRootContext);
@@ -140,6 +156,7 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
   return (
     <div className="day-chart" ref={ref}>
       <svg viewBox={`0 0 ${W} ${BOARD.height}`} width="100%" preserveAspectRatio="xMidYMid meet" fill="none" role="group" aria-label="Steps through the day">
+        <rect className="time-left" x={now.x} y={PLOT_TOP} width={W - now.x} height={BASE - PLOT_TOP} />
         <path d={`M0 76.46H${now.x}M0 34.92H${now.x}`} stroke="var(--border-subtle)" strokeDasharray="3 4" />
         <path d={`M0 118H${W}`} stroke="var(--border-subtle)" strokeWidth="1.5" />
         <g strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -157,12 +174,12 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
         <path d={`M${now.x} 4V118`} stroke="var(--you)" strokeWidth="1.2" strokeDasharray="3 3" />
         {Array.from(strip, (kind, i) =>
           kind !== '?' && kind !== '_' ? (
-            <HourMark key={i} kind={kind} x={i * SQUARE_STEP} top={BOARD.marks} size={SQUARE} />
+            <HourMark key={i} kind={kind} x={hourX(i + 0.5) - SQUARE / 2} top={BOARD.marks} size={SQUARE} />
           ) : (
             <rect
               key={i}
-              className="hour-mark"
-              x={i * SQUARE_STEP + SQUARE / 2 - (dot ? 2.5 : 4)}
+              className={`hour-mark${onAxis ? ' is-on-axis' : ''}`}
+              x={hourX(i + 0.5) - (dot ? 2.5 : 4)}
               y={BOARD.marks + SQUARE / 2 - (dot ? 2.5 : 1.25)}
               width={dot ? 5 : 8}
               height={dot ? 5 : 2.5}
@@ -216,7 +233,9 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
         synced 2:26
       </span>
       <span className={`chart-label chart-now label-middle${tag}`} style={at(now.x, -7)}>Now</span>
-      <span className="chart-label label-middle label-centred chart-left" style={at((now.x + W) / 2, 61)}>7h left</span>
+      <span className={`chart-label chart-left${fits ? '' : ' label-end'}`} style={at(fits ? now.x + LEFT_PAD : now.x - LEFT_PAD, PLOT_TOP + LEFT_PAD)}>
+        7h left
+      </span>
     </div>
   );
 }
@@ -236,7 +255,7 @@ const unfold = (reduced: boolean) => {
 
 type Metric = 'Steps' | 'Spread';
 
-export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
+export function PointsOverview({ emptyHours, squares, title }: { emptyHours: EmptyHours; squares: HourSquares; title: string }) {
   const [metric, setMetric] = useState<Metric>('Steps');
   const [open, setOpen] = useState(false);
   const tint = latestHour('Steps').side;
@@ -273,10 +292,7 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
   return (
     <section className="points-overview">
       <div className="overview-header">
-        <div>
-          <h3>Hour by Hour</h3>
-          <p className="section-subtitle">How each hour played out</p>
-        </div>
+        <h3>{title}</h3>
         <SegmentedToggle<Metric>
           id="metric-pill"
           options={[
@@ -287,7 +303,7 @@ export function PointsOverview({ emptyHours }: { emptyHours: EmptyHours }) {
           onChange={setMetric}
         />
       </div>
-      <DayChart empty={emptyHours} onHour={pick} />
+      <DayChart empty={emptyHours} squares={squares} onHour={pick} />
       <div className={`hour-box ${tint ? `side-${tint}` : 'is-level'}`}>
       <HoursHeading {...latestHour(metric)} open={open} onToggle={() => setOpen(!open)} />
       <AnimatePresence initial={false}>

@@ -900,8 +900,23 @@
   border-radius: 50%;
 }
 
+.phone .time-left {
+  fill: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+
+/* the pill follows the time labels after the same gap as the rest of the chart */
+.phone .day-chart {
+  margin-bottom: -6px;
+}
+
+.phone .hour-mark.is-on-axis {
+  paint-order: stroke;
+  stroke: var(--bg-card);
+  stroke-width: 3px;
+}
+
 .phone .day-chart .chart-left {
-  color: #aeaeb2;
+  color: var(--text-muted);
   font-size: 10px;
 }
 

@@ -59,7 +59,7 @@ export const states: OptionGroup[] = [
   ]),
 ];
 
-export const sections: { title: string; groups: OptionGroup[] }[] = [
+export const sections: { title: string; titleFrom?: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
     groups: [
@@ -143,8 +143,18 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     ],
   },
   {
-    title: 'Hour by Hour',
+    title: 'Hourly Pace',
+    /* the section takes the name of the chosen heading */
+    titleFrom: 'hourly-heading',
     groups: [
+      group('hourly-heading', 'Heading', 'pace', [
+        ['pace', 'Hourly Pace'],
+        ['hour', 'Hour by Hour'],
+      ]),
+      group('hour-squares', 'Hour squares', 'separate', [
+        ['separate', 'Separate'],
+        ['axis', 'On axis'],
+      ]),
       group('empty-hours', 'Empty hours', 'dash', [
         ['dash', 'Dash'],
         ['dot', 'Dot'],

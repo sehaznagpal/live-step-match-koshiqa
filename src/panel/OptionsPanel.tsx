@@ -104,7 +104,7 @@ export function OptionsPanel({
           <h3 className="options-part">Design options</h3>
           {sections.map((section) => (
             <details key={section.title}>
-              <summary>{section.title}</summary>
+              <summary>{section.titleFrom ? section.groups.find((g) => g.id === section.titleFrom)?.options.find((o) => o.id === selection[section.titleFrom!])?.label : section.title}</summary>
               {section.groups.map((g) => (
                 <Fragment key={g.id}>{group(g)}</Fragment>
               ))}
