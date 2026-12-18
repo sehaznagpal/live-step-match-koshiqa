@@ -842,14 +842,22 @@
 .phone .sb-table .value-shoe {
   scale: 0.7;
   transform-origin: right center;
-  translate: -2px -50%;
 }
 
 .phone .sb-table .sb-title small {
   margin-top: 8px;
 }
 
-/* the shoe hangs beside the steps number, so a long name stops short of it too */
-.phone .sb-rows:has(.value-shoe) .sb-who {
-  padding-right: 36px;
+/* The shoe hangs 6px left of the steps number, out of the layout. The offsets allow for the empty space
+   in its artwork (8px at the right of a 28px box, and its middle sits 4.5px low) */
+.phone .sb-rows .value-shoe {
+  top: 50%;
+  right: calc(100% - 2px);
+  translate: 0 -18.5px;
+}
+
+.phone .sb-table .value-shoe {
+  top: 50%;
+  right: 100%;
+  translate: 0 -17px;
 }
