@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { bigJump as bigJumpMotion, collapse } from '../motion';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
-import { ShoeSheet, ShoesCard, slots, type BarText, type LimitStyle, type ShoeSheetState, type Slot, type CardStyle } from '../components/shoe';
+import { ShoeSheet, ShoesCard, slots, type LimitStyle, type ShoeSheetState, type Slot, type CardStyle } from '../components/shoe';
 import { PointsOverview, type EmptyHours, type HourSquares } from '../components/analytics';
 import { Collapsed } from './Collapsed';
 import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
@@ -37,13 +37,10 @@ export function LiveScreen({
   summary,
   reminder,
   limit,
-  limitBelow,
   capped,
   maxed,
   shoeSteps,
-  barText,
   cardStyle,
-  resultTab,
   sheetStyle,
   pointsStyle,
   spreadStyle,
@@ -54,13 +51,10 @@ export function LiveScreen({
   capped: boolean;
   maxed: number;
   shoeSteps: ShoeSteps;
-  barText: BarText;
   cardStyle: CardStyle;
-  resultTab: boolean;
   summary: SummaryStyle;
   reminder: Reminder;
   limit: LimitStyle;
-  limitBelow: boolean;
   highlight: LiveHighlight;
   badge: LiveBadge;
   myShoe: MyShoe;
@@ -227,7 +221,7 @@ export function LiveScreen({
                 if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
               }}
             >
-              <ShoesCard look={cardStyle} resultTab={resultTab} limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={(who) => open(who === 'You' ? 'shoe' : 'oppShoe')} />
+              <ShoesCard look={cardStyle} limit={{ style: limit, walked, used, live: boosted, capped }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={(who) => open(who === 'You' ? 'shoe' : 'oppShoe')} />
             </div>
             <PointsOverview emptyHours={emptyHours} squares={hourSquares} title={hourlyHeading} />
           </div>

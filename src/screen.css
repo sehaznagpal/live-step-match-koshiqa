@@ -244,7 +244,6 @@
   background: var(--bg-card);
 }
 
-
 .stat-side {
   display: flex;
   flex-direction: column;
@@ -417,8 +416,7 @@
   --fire-soft: color-mix(in srgb, var(--fire-core) 25%, var(--bg-card));
 }
 
-.phone .shoe-row-progress span,
-.phone .shoe-tile-progress span {
+.phone .shoe-row-progress span {
   background: var(--fire);
 }
 
@@ -1087,7 +1085,6 @@
   margin-left: -12px;
 }
 
-
 .summary-heading {
   color: var(--text-primary);
   font-family: var(--font-heading);
@@ -1096,10 +1093,6 @@
   line-height: 22px;
   text-align: left;
 }
-
-
-
-
 
 .hit {
   position: relative;
@@ -1185,12 +1178,8 @@
 }
 
 .sb .stat-label > span {
-  text-decoration: none;
-}
-
-.stat-info {
-  flex-shrink: 0;
-  color: var(--text-muted);
+  text-decoration: underline dotted var(--text-muted) 1px;
+  text-underline-offset: 2px;
 }
 
 .sb-player,
@@ -1228,8 +1217,11 @@
   border-top-color: var(--border-subtle);
 }
 
-:is(.sb-table, .sb-rows) .sb-head {
-  height: 44px;
+/* the heading shares the header row, on one baseline with the names or column labels */
+:is(.sb-table, .sb-rows) .sb-row.sb-head {
+  align-items: baseline;
+  height: auto;
+  padding-bottom: 8px;
 }
 
 :is(.sb-table, .sb-rows) .stat-side {
@@ -1255,35 +1247,38 @@
   justify-content: flex-start;
 }
 
-/* Centred: three equal columns, equal space between heading, rows and footer */
+/* Centred: the gap from the box edge to each number column equals the gap from it to the labels */
+.sb.sb-centred,
 .sb-centred .sb-body {
-  gap: 8px;
+  gap: 12px;
 }
 
 .sb-centred .sb-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  height: 32px;
+  grid-template-columns: 84px 112px 84px;
+  justify-content: space-evenly;
+  height: 28px;
+  margin-inline: -16px;
 }
 
 .sb-centred .stat-side {
   align-items: center;
 }
 
-/* a long label may spill a little into the outer columns, staying centred */
 .sb-centred .stat-label {
   justify-self: center;
-  width: max-content;
 }
 
-.sb-centred .sb-foot {
+.sb-centred .sb-row.sb-foot {
   position: relative;
+  height: auto;
+  padding-top: 13px;
 }
 
 .sb-foot::before {
   position: absolute;
-  top: -4.5px;
-  right: 0;
-  left: 0;
+  top: 0;
+  right: 16px;
+  left: 16px;
   height: 1px;
   background: var(--border-subtle);
   content: '';
@@ -1324,8 +1319,12 @@
   height: 56px;
 }
 
-.sb-rows .sb-head {
-  height: 44px;
+.sb-rows .sb-head .stat-label {
+  align-items: baseline;
+}
+
+.sb-rows .sb-head .stat-label img {
+  align-self: center;
 }
 
 .sb-rows .stat-label {
@@ -1347,6 +1346,29 @@
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 2px var(--side);
+}
+
+/* Used and Missed cards are plain grey */
+.phone .shoe-tiles.is-styled .shoe-tile:is(.is-used, .is-missed) {
+  background: var(--bg-sunken);
+}
+
+.phone .shoe-tile:is(.is-used, .is-missed) :is(.shoe-tile-title, .row-line) {
+  color: var(--text-secondary);
+}
+
+.phone .shoe-tile:is(.is-used, .is-missed) .button:disabled {
+  color: var(--text-secondary);
+}
+
+.shoe-when {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 /* section rhythm: 32 between sections, 12 inside */
@@ -1398,43 +1420,9 @@
   padding: 16px;
 }
 
-.shoe-tile-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-top: 8px;
-}
-
-.shoe-tile-shoe {
-  position: relative;
-  width: 44px;
-  height: 44px;
-}
-
-/* the art sits inside a larger box: offsets put its right edge on the padding and its sole on the title baseline */
-.shoe-tile-shoe .shoe-icon {
-  position: absolute;
-  bottom: -3px;
-}
-
-/* offsets put each state's visible art (shoe, or flame where there is one) on the button's right edge */
-.shoe-tile-shoe.is-off .shoe-icon {
-  right: -21.17px;
-}
-
-.shoe-tile-shoe.is-ready .shoe-icon {
-  right: -12.8px;
-}
-
-.shoe-tile-shoe.is-live .shoe-icon {
-  right: -11.9px;
-}
-
-
 .phone .shoe-tile-title {
   line-height: 1;
 }
-
 
 .shoe-tile-slot {
   display: flex;
@@ -1527,8 +1515,7 @@
   text-align: center;
 }
 
-.limit-value,
-.limit-name {
+.limit-value {
   color: var(--text-muted);
   font-size: 11px;
   line-height: 14px;
@@ -1540,14 +1527,8 @@
   font-weight: 700;
 }
 
-.limit-value.is-empty,
-.limit-name {
+.limit-value.is-empty {
   color: var(--text-disabled);
-}
-
-.limit-name {
-  font-size: 10px;
-  line-height: 12px;
 }
 
 @keyframes limit-pulse {
@@ -1661,7 +1642,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .phone .shoe-tile,
-  .phone .shoe-tile .shoe-icon {
+.phone .shoe-tile .shoe-icon {
     transition: none;
   }
 }
@@ -1788,11 +1769,6 @@
   border-left: 1.5px solid var(--side-strong);
 }
 
-.shoe-tagged .shoe-tile-body,
-.shoe-block .shoe-tile-body {
-  white-space: nowrap;
-}
-
 /* one block cut into pieces: card radius outside, a small one where pieces meet */
 .shoe-block {
   display: flex;
@@ -1889,8 +1865,7 @@
 }
 
 .shoe-seam.is-used i {
-  border-color: var(--text-secondary);
-  background: var(--text-secondary);
+  background: #8e8e93;
   color: #fff;
 }
 
@@ -1898,96 +1873,9 @@
   color: var(--text-disabled);
 }
 
-.shoe-tag b,
-.shoe-tag small {
-  font: inherit;
-}
-
-/* Tile: big number, small word, like the walked tile */
-.is-tile .shoe-tag-plus {
-  display: none;
-}
-
-.is-tile .shoe-tag {
-  top: 6px;
-  line-height: 22px;
-  letter-spacing: 0;
-}
-
-.is-tile .shoe-tag b {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.is-tile.is-long .shoe-tag b {
-  font-size: 20px;
-}
-
-.is-tile .shoe-tag small {
-  font-weight: 400;
-  opacity: 0.85;
-}
-
 .phone .is-tile .shoe-tile-title {
   font-size: 14px;
   font-weight: 500;
-}
-
-.shoe-tile-head {
-  position: relative;
-}
-
-.shoe-tag {
-  position: absolute;
-  z-index: 1;
-  top: -2px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--side-strong);
-  font-size: 12px;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.shoe-tag-plus {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--side);
-  color: #fff;
-  transition: background-color 0.6s;
-}
-
-.shoe-tag.is-locked,
-.shoe-tag.is-missed {
-  color: var(--text-muted);
-}
-
-.shoe-tag.is-locked .shoe-tag-plus,
-.shoe-tag.is-missed .shoe-tag-plus {
-  background: var(--text-disabled);
-}
-
-.shoe-tag.is-used {
-  color: var(--text-secondary);
-}
-
-.shoe-tag.is-used .shoe-tag-plus {
-  background: var(--text-secondary);
-}
-
-.shoe-tag.is-live .shoe-tag-plus {
-  animation: tag-pulse 1.8s ease-in-out infinite;
 }
 
 @keyframes tag-pulse {
@@ -2001,9 +1889,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shoe-tag.is-live .shoe-tag-plus {
-    animation: none;
-  }
 }
 
 .options-group.is-off {
@@ -2024,19 +1909,7 @@
   background: var(--border-subtle);
 }
 
-.is-tile .shoe-tag:is(.is-ready, .is-live) {
-  color: color-mix(in srgb, var(--side-strong) 88%, #000);
-}
-
-.is-tile .shoe-tag:is(.is-ready, .is-live, .is-used) small {
-  opacity: 1;
-}
-
-.is-tile .shoe-tag:is(.is-used, .is-missed) {
-  color: var(--text-secondary);
-}
-
-.phone .is-tile .shoe-tile:is(.is-used, .is-missed) :is(.shoe-tile-title, .shoe-tile-body) {
+.phone .is-tile .shoe-tile:is(.is-used, .is-missed) :is(.shoe-tile-title) {
   color: var(--text-secondary);
 }
 
@@ -2050,7 +1923,7 @@
   background: #f5f5f7;
 }
 
-.phone .is-tile .shoe-tile.tile-locked:not(.is-used, .is-missed) :is(.shoe-tag, .shoe-tile-title, .shoe-tile-body) {
+.phone .is-tile .shoe-tile.tile-locked:not(.is-used, .is-missed) :is(.shoe-tile-title) {
   color: var(--text-muted);
 }
 
@@ -2062,28 +1935,6 @@
   border: 1px solid var(--border-subtle);
   background: transparent;
   color: var(--text-disabled);
-}
-
-/* the pinned label: Both Shoes, One at a time and No bar */
-.shoe-tag.is-pill {
-  box-sizing: border-box;
-  top: -4px;
-  height: 24px;
-  gap: 3px;
-  padding: 0 6px 0 2px;
-  border-radius: 12px;
-  background: var(--bg-card);
-  font-size: 11px;
-  line-height: 24px;
-}
-
-.shoe-tag {
-  transition: color 0.6s;
-}
-
-.shoe-tag.is-pill .shoe-tag-plus {
-  width: 18px;
-  height: 18px;
 }
 
 /* Card style: Simple, Title row, Shoe first. Shorter cards, the button carries the state */
@@ -2100,73 +1951,8 @@
   padding: 16px;
 }
 
-.is-styled .shoe-tile-head {
-  align-items: center;
-  height: 44px;
-  padding: 0;
-}
-
 .is-styled .shoe-tile-slot {
   align-self: stretch;
-}
-
-.is-styled .card-simple .shoe-tile-shoe {
-  align-self: flex-end;
-}
-
-.is-styled .shoe-tag,
-.is-styled .shoe-tag.is-pill {
-  position: static;
-}
-
-/* the box is the shoe itself; the art (20 to 130 of 145 units) is set into it, flame rising above */
-.is-styled .shoe-tile-shoe {
-  flex-shrink: 0;
-  width: calc(var(--art) * 84 / 145);
-  height: calc(var(--art) * 68 / 145);
-  --edge: 104;
-}
-
-.is-styled .shoe-tile-shoe.is-ready {
-  width: calc(var(--art) * 98 / 145);
-  --edge: 118;
-}
-
-.is-styled .shoe-tile-shoe.is-live {
-  width: calc(var(--art) * 101 / 145);
-  --edge: 121;
-}
-
-.is-styled .shoe-tile-shoe .shoe-icon {
-  position: absolute;
-  right: calc(var(--art) * (var(--edge) - 145) / 145);
-  bottom: calc(var(--art) * -15 / 145);
-}
-
-.is-styled .card-simple .shoe-tile-title {
-  margin: 8px 0 12px;
-}
-
-.is-styled .card-first .shoe-tile-head {
-  align-items: flex-end;
-  height: 54px;
-}
-
-.is-styled .card-first .shoe-tag {
-  margin-bottom: 8px;
-}
-
-.is-styled .card-first .shoe-tag.is-pill {
-  padding: 0 4px 0 2px;
-}
-
-.is-styled .card-first .shoe-tag.is-pill .shoe-tag-plus {
-  width: 16px;
-  height: 16px;
-}
-
-.is-styled .card-first .shoe-tile-title {
-  margin: 4px 0 8px;
 }
 
 .shoe-state {
@@ -2184,30 +1970,13 @@
   --side: var(--you);
 }
 
-/* Simple and Shoe first: a real pill, tinted, never white */
-.is-styled .shoe-tag.is-pill,
-.is-styled .card-first .shoe-tag.is-pill {
-  height: 22px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--side) 16%, transparent);
-  line-height: 22px;
-}
-
-.is-styled .shoe-tag.is-pill:is(.is-locked, .is-missed, .is-used) {
-  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
-}
-
 .phone .is-styled .shoe-tile-slot .button {
   height: 36px;
 }
 
-/* Status line and Pill */
+/* Row and Stacked cards */
 .phone .shoe-tiles.is-styled.is-rows {
   column-gap: 8px;
-}
-
-.phone .shoe-tiles.has-drawer {
-  padding-bottom: 28px;
 }
 
 .shoe-cell {
@@ -2226,25 +1995,35 @@
   height: 128px;
 }
 
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.card-first {
+  gap: 8px;
+  height: 146px;
+}
+
+.card-first .shoe-tile-title {
+  line-height: 14px;
+}
+
 .row-top {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 44px;
+  gap: 8px;
+  height: 48px;
 }
 
 /* the art is mirrored so the toe points right and the flame trails left */
 .row-shoe {
   position: relative;
+  top: 3px;
   flex-shrink: 0;
-  width: 48px;
-  height: 40px;
+  width: 52px;
+  height: 36px;
 }
 
 .row-shoe .shoe-icon {
   position: absolute;
-  bottom: -7px;
-  left: -15.8px;
+  bottom: -8px;
+  left: -13.5px;
   scale: -1 1;
 }
 
@@ -2280,7 +2059,7 @@
 }
 
 .row-line.is-ready i {
-  background: #1f9d55;
+  background: var(--side);
 }
 
 .row-line.is-live {
@@ -2296,72 +2075,9 @@
   color: var(--text-secondary);
 }
 
-.row-line.is-pill {
-  padding: 0 6px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--side) 16%, transparent);
-}
-
-.row-line.is-pill:is(.is-locked, .is-used, .is-missed) {
-  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
-}
-
-.row-line.is-pill:is(.is-locked, .is-missed) {
-  color: var(--text-secondary);
-}
-
-.shoe-drawer {
-  position: absolute;
-  right: 8px;
-  bottom: -28px;
-  left: 8px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  height: 56px;
-  padding-bottom: 7px;
-  border-radius: 16px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 14px;
-  white-space: nowrap;
-}
-
-.shoe-drawer svg {
-  align-self: flex-end;
-  margin-bottom: 1.5px;
-}
-
-.shoe-drawer.is-live {
-  background: var(--accent-flame);
-  color: #fff;
-}
-
-.shoe-drawer.is-used {
-  background: color-mix(in srgb, var(--side) 28%, var(--bg-card));
-  color: var(--text-primary);
-}
-
-.shoe-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 32px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.shoe-status.is-live {
-  color: var(--opp-strong);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .phone .is-styled .shoe-tile-slot .shoe-state.is-live:disabled,
-  .row-line.is-live i {
+.row-line.is-live i {
     animation: none;
   }
 }

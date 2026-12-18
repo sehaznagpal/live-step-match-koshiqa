@@ -99,28 +99,13 @@ export const sections: { title: string; titleFrom?: string; groups: OptionGroup[
     title: '2× Shoes',
     groups: [
       group('limit', 'Steps bar', 'both', [
-        ['both', 'Both Shoes'],
-        ['one', 'One at a time'],
-        ['none', 'No bar'],
+        ['both', 'Bar'],
         ['tile', 'Tile'],
+        ['none', 'Off'],
       ], '(your steps + steps from Shoes)'),
-      group('bar-text', 'Bar text', 'one', [
-        ['one', 'One line'],
-        ['two', 'Two lines'],
-      ]),
       group('card-style', 'Card style', 'status', [
-        ['status', 'Status line'],
-        ['pill', 'Pill'],
-        ['simple', 'Simple'],
-        ['first', 'Shoe first'],
-      ]),
-      group('result-tab', 'Result tab', 'on', [
-        ['on', 'On'],
-        ['off', 'Off'],
-      ]),
-      group('limit-pos', 'Bar position', 'below', [
-        ['below', 'Below cards'],
-        ['above', 'Above cards'],
+        ['status', 'Row'],
+        ['first', 'Stacked'],
       ]),
       group('ready-shoe', 'Ready flame', 'dim', [
         ['dim', 'Dim'],

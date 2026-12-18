@@ -1,4 +1,4 @@
-import { useState, type ReactNode, useEffect, type CSSProperties } from 'react';
+import { useState, type ReactNode, useEffect } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue , useReducedMotion } from 'framer-motion';
 import { sheet, toggle } from '../motion';
 import { CountUp, FadeUp } from './animated';
@@ -415,27 +415,7 @@ const yourTiles: Record<'Ready' | 'Live', Tile[]> = {
 /* Joined: the steps this Shoe adds to the sum */
 const shoeSteps = (tile: Tile) => Number((tile.used ? tile.body : (tile.card?.line ?? '')).match(/\+([\d,]+) steps/)?.[1].replace(/,/g, '') ?? 0);
 
-/* "pill" is the label pinned to a card; "numbers" lets it count the Shoe's steps instead of always reading 2× */
-function ShoeTag({ tile, side, pill, numbers }: { tile: Tile; side: Side; pill?: boolean; numbers?: boolean }) {
-  const state = tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready';
-  const steps = shoeSteps(tile);
-  return (
-    <span className={`shoe-tag is-${state} ${side === 'You' ? 'side-you' : 'side-opp'}${pill ? ' is-pill' : ''}`} data-count={numbers || undefined}>
-      <span className="shoe-tag-plus" aria-hidden>
-        <svg viewBox="0 0 10 10" width="10" height="10">
-          <path d="M5 1.5v7M1.5 5h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      </span>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span key={numbers ? state : 'label'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-          <b>{!numbers || state === 'ready' || state === 'locked' ? '2×' : state === 'live' ? <CountUp value={steps} fromZero /> : count(steps)}</b> <small>steps</small>
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
-
-export type CardStyle = 'status' | 'pill' | 'simple' | 'first';
+export type CardStyle = 'status' | 'first';
 
 /* minutes left on a live Shoe, ticking down */
 function LiveLeft({ from }: { from: number }) {
@@ -447,76 +427,6 @@ function LiveLeft({ from }: { from: number }) {
   return <>{left}m left</>;
 }
 
-/* the button (or, on Saksham's tab, plain text) says what the detail line used to */
-function CardState({ tile, onActivate, side }: { tile: Tile; onActivate: () => void; side: Side }) {
-  const locked = tile.owner === 'Locked' && tile.action !== 'Missed';
-  const label = tile.live ? (
-    <LiveLeft from={Number(tile.card?.line.match(/(\d+)m left/)?.[1] ?? 24)} />
-  ) : tile.used ? (
-    (tile.card?.sub ?? 'Used')
-  ) : tile.action === 'Missed' ? (
-    'Missed'
-  ) : locked ? (
-    <>
-      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
-        <rect x="2" y="5" width="8" height="5.5" rx="1.2" fill="currentColor" />
-        <path d="M4 5V3.8a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-      </svg>
-      After Shoe 1
-    </>
-  ) : (
-    'Unused'
-  );
-  const live = tile.live ? ' is-live' : '';
-  if (side === 'Opponent') return <p className={`shoe-status${live}`}>{label}</p>;
-  if (tile.action === 'Activate') return <Button kind="Pill primary" label="Activate" onClick={onActivate} />;
-  return (
-    <button type="button" className={`button button-pill-ghost shoe-state${live}`} disabled>
-      {label}
-    </button>
-  );
-}
-
-/* Simple and Shoe first: the same pieces, arranged two ways */
-function StyledTile({ tile, onActivate, side, joined, pill, look }: { tile: Tile; onActivate: () => void; side: Side; joined?: boolean; pill: boolean; look: 'simple' | 'first' }) {
-  const kind = tile.used ? 'locked' : tile.live ? 'live' : tile.owner.toLowerCase();
-  const off = tile.owner === 'Locked' || tile.used;
-  /* Shoe first is 20% bigger; less where a step count or the seam "+" needs the room */
-  const size = look === 'first' ? (joined ? 80 : 89) : 74;
-  const shoe = (
-    <span className={`shoe-tile-shoe is-${off ? 'off' : tile.live ? 'live' : 'ready'}`} style={{ '--art': `${size}px` } as CSSProperties}>
-      <ShoeIcon owner={tile.used ? 'Locked' : tile.owner} size={size} flame={tile.live ? 'live' : tile.used ? 'off' : 'ready'} />
-    </span>
-  );
-  const tag = <ShoeTag tile={tile} side={side} pill={pill} numbers={joined} />;
-  return (
-    <div
-      data-shoe={tile.owner === 'You' ? `mine-${tile.title.slice(-1)}` : undefined}
-      className={`shoe-tile is-styled card-${look} tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}${tile.action === 'Missed' ? ' is-missed' : ''}`}
-    >
-      <div className="shoe-tile-head">
-        {look === 'simple' && (
-          <>
-            {tag}
-            {shoe}
-          </>
-        )}
-        {look === 'first' && (
-          <>
-            {shoe}
-            {tag}
-          </>
-        )}
-      </div>
-      <p className="shoe-tile-title">{tile.title}</p>
-      <div className="shoe-tile-slot">
-        <CardState tile={tile} onActivate={onActivate} side={side} />
-      </div>
-      {tile.live && <ShoeEdge />}
-    </div>
-  );
-}
-
 const lock = (
   <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden>
     <rect x="2" y="5" width="8" height="5.5" rx="1.2" fill="currentColor" />
@@ -524,108 +434,91 @@ const lock = (
   </svg>
 );
 
-/* Status line and Pill: shoe beside the title, a line (or pill) under it, the button below */
-function RowTile({ tile, onActivate, side, pill, tab }: { tile: Tile; onActivate: () => void; side: Side; pill: boolean; tab: boolean }) {
-  const reduced = useReducedMotion();
-  const state = tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready';
+const stateOf = (tile: Tile) => (tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready');
+
+/* Row and Stacked. Each part says one thing: the line what the Shoe does or gave, the button the action or when */
+function ShoeCard({ tile, onActivate, side, look, slot }: { tile: Tile; onActivate: () => void; side: Side; look: CardStyle; slot: boolean }) {
+  const state = stateOf(tile);
   const kind = tile.used ? 'locked' : tile.live ? 'live' : tile.owner.toLowerCase();
-  const steps = shoeSteps(tile);
-  const soFar = (
-    <span>
-      +<CountUp value={steps} fromZero /> so far
+  const left = <LiveLeft from={Number(tile.card?.line.match(/(\d+)m left/)?.[1] ?? 24)} />;
+  const usedAt = tile.card?.sub ?? 'Used';
+  const shoe = (
+    <span className="row-shoe">
+      <ShoeIcon owner={tile.used ? 'Locked' : tile.owner} size={76} flame={state === 'live' ? 'live' : state === 'ready' ? 'ready' : 'off'} />
     </span>
   );
-  const tabbed = tab && (state === 'live' || state === 'used');
+  /* a finished Shoe's steps land here */
+  const line = (
+    <p className={`row-line is-${state}`} data-count={state === 'live' || state === 'used' || undefined}>
+      {state === 'locked' ? lock : (state === 'ready' || state === 'live') && <i />}
+      <span>
+        {state === 'ready' ? (
+          '2× steps'
+        ) : state === 'locked' ? (
+          'After Shoe 1'
+        ) : state === 'live' ? (
+          <>
+            +<CountUp value={shoeSteps(tile)} fromZero /> so far
+          </>
+        ) : state === 'used' ? (
+          `+${count(shoeSteps(tile))} steps`
+        ) : (
+          '0 steps'
+        )}
+      </span>
+    </p>
+  );
+  const title = <p className="shoe-tile-title">{tile.title}</p>;
   return (
     <div className={`shoe-cell ${side === 'You' ? 'side-you' : 'side-opp'}`} data-shoe={tile.owner === 'You' ? `mine-${tile.title.slice(-1)}` : undefined}>
       <div
-        className={`shoe-tile is-styled is-row tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}${tile.action === 'Missed' ? ' is-missed' : ''}`}
+        className={`shoe-tile is-styled is-row card-${look} tile-${kind}${tile.live && tile.owner === 'Opponent' ? ' tile-their-live' : ''}${tile.used ? ' is-used' : ''}${tile.action === 'Missed' ? ' is-missed' : ''}`}
       >
         <div className="row-top">
-          <span className="row-shoe">
-            <ShoeIcon owner={tile.used ? 'Locked' : tile.owner} size={74} flame={state === 'live' ? 'live' : state === 'ready' ? 'ready' : 'off'} />
-          </span>
-          <div className="row-text">
-            <p className="shoe-tile-title">{tile.title}</p>
-            {/* the finished Shoe's steps land here, or on the tab when it is on */}
-            <p className={`row-line is-${state}${pill ? ' is-pill' : ''}`} data-count={(!tab && (state === 'live' || state === 'used')) || undefined}>
-              {state === 'locked' ? lock : (state === 'ready' || state === 'live') && !(pill && state === 'ready') && <i />}
-              <span>
-                {state === 'ready' ? (
-                  '2× steps'
-                ) : state === 'locked' ? (
-                  'After Shoe 1'
-                ) : state === 'live' ? (
-                  <>
-                    Live, <LiveLeft from={Number(tile.card?.line.match(/(\d+)m left/)?.[1] ?? 24)} />
-                  </>
-                ) : state === 'used' ? (
-                  (tile.card?.sub ?? 'Used')
-                ) : (
-                  'Steps maxed out'
-                )}
-              </span>
-            </p>
-          </div>
-        </div>
-        {side === 'You' &&
-          (state === 'ready' ? (
-            <div className="shoe-tile-slot">
-              <Button kind="Pill primary" label="Activate" onClick={onActivate} />
+          {shoe}
+          {look === 'status' ? (
+            <div className="row-text">
+              {title}
+              {line}
             </div>
           ) : (
-            <div className="shoe-tile-slot">
+            line
+          )}
+        </div>
+        {look === 'first' && title}
+        {side === 'You' ? (
+          <div className="shoe-tile-slot">
+            {state === 'ready' ? (
+              <Button kind="Pill primary" label="Activate" onClick={onActivate} />
+            ) : (
               <button type="button" className={`button button-pill-ghost shoe-state${state === 'live' ? ' is-live' : ''}`} disabled>
-                {state === 'live' ? soFar : state === 'used' ? 'Used' : state === 'locked' ? 'Locked' : 'Missed'}
+                {state === 'live' ? left : state === 'used' ? usedAt : state === 'locked' ? 'Locked' : 'Missed'}
               </button>
-            </div>
-          ))}
+            )}
+          </div>
+        ) : (
+          /* Saksham's Shoes have no button; the time still shows, as plain text */
+          slot && <p className="shoe-when">{state === 'live' ? left : state === 'used' ? usedAt : null}</p>
+        )}
         {tile.live && <ShoeEdge />}
       </div>
-      <AnimatePresence initial={false}>
-        {tabbed && (
-          <motion.div
-            key={state}
-            className={`shoe-drawer is-${state}`}
-            data-count
-            initial={reduced ? false : { y: -28 }}
-            animate={{ y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-            transition={{ duration: reduced ? 0 : 0.35, ease: 'easeOut' }}
-          >
-            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden>
-              {state === 'live' ? (
-                <path d="M7 .5 2.5 7H6l-1 4.5L9.5 5H6z" fill="currentColor" />
-              ) : (
-                <path d="m2 6.5 2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              )}
-            </svg>
-            {state === 'live' ? soFar : <span>+{count(steps)} steps added</span>}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
 
-export type LimitStyle = 'both' | 'one' | 'none' | 'tile';
+export type LimitStyle = 'both' | 'none' | 'tile';
 
-export type BarText = 'one' | 'two';
-
-type Limit = { style: LimitStyle; text: BarText; walked: number; used: number; live: boolean; capped: boolean; below: boolean };
+type Limit = { style: LimitStyle; walked: number; used: number; live: boolean; capped: boolean };
 
 const count = (n: number) => n.toLocaleString('en-US');
 
 const bonuses = [shoeBonus, secondShoeBonus];
 
-function LimitBar({ style, text, walked, used, live, capped }: Limit) {
+function LimitBar({ walked, used, live, capped }: Limit) {
   const reduced = useReducedMotion();
   const transition = { duration: reduced ? 0 : countUp.duration, ease: countUp.ease };
-  const shoes = style === 'one' && used === 0 ? [0] : [0, 1];
   const state = (i: number) => (i < used ? 'used' : live && i === used ? 'live' : 'unused');
-  const two = text === 'two';
-  const steps = `${count(walked)} / ${count(stepCap)}`;
-  const mine = capped ? `${count(stepCap)} steps, maxed` : two ? steps : `${steps} steps`;
+  const mine = capped ? `${count(stepCap)} steps, maxed` : `${count(walked)} / ${count(stepCap)} steps`;
   const spoken = `${mine}. ${[0, 1].map((i) => `Shoe ${i + 1} ${state(i) === 'used' ? `+${count(bonuses[i])}` : state(i) === 'live' ? 'live' : 'not used'}`).join(', ')}.`;
   return (
     <div className="limit" role="img" aria-label={spoken}>
@@ -635,32 +528,19 @@ function LimitBar({ style, text, walked, used, live, capped }: Limit) {
             <motion.span className="limit-fill is-you" initial={false} animate={{ width: `${Math.min(1, walked / stepCap) * 100}%` }} transition={transition} />
           </span>
           <span className="limit-value">{mine}</span>
-          {two && <span className="limit-name">Your steps</span>}
         </div>
       </div>
-      <AnimatePresence initial={false}>
-        {shoes.map((i) => (
-          <motion.div
-            key={i}
-            className={`limit-seg is-${state(i)}`}
-            initial={{ flexGrow: 0, opacity: 0 }}
-            animate={{ flexGrow: 1, opacity: 1 }}
-            exit={{ flexGrow: 0, opacity: 0 }}
-            transition={transition}
-          >
+      {[0, 1].map((i) => (
+          <div key={i} className={`limit-seg is-${state(i)}`}>
             <span className="limit-plus">+</span>
             <div className="limit-col">
               <span className="limit-zone is-bonus">
                 <motion.span className="limit-fill" initial={false} animate={{ width: state(i) === 'used' ? '100%' : '0%' }} transition={transition} />
               </span>
-              <span className={`limit-value${state(i) === 'used' ? ' is-bonus' : two && state(i) === 'unused' ? ' is-empty' : ''}`}>
-                {state(i) === 'used' ? `+${count(bonuses[i])}` : two ? (state(i) === 'live' ? 'Live' : '0') : `Shoe ${i + 1}`}
-              </span>
-              {two && <span className="limit-name">Shoe {i + 1}</span>}
+              <span className={`limit-value${state(i) === 'used' ? ' is-bonus' : ''}`}>Shoe {i + 1}</span>
             </div>
-          </motion.div>
+          </div>
         ))}
-      </AnimatePresence>
     </div>
   );
 }
@@ -685,13 +565,6 @@ function WalkedTile({ walked, capped }: Limit) {
     </div>
   );
 }
-
-const hint = (style: LimitStyle, walked: number) => {
-  if (walked < 10000) return 'Best before a walk';
-  const left = count(stepCap - walked);
-  if (style === 'none') return `${left} steps left to use`;
-  return walked < 13500 ? `Use before ${count(stepCap)} steps` : `Only ${left} steps left`;
-};
 
 /* one "+" on each seam between the walked tile and a card */
 function Seams({ tiles }: { tiles: Tile[] }) {
@@ -719,9 +592,7 @@ export function ShoesCard({
   onHelp,
   limit,
   look,
-  resultTab,
 }: {
-  resultTab: boolean;
   look: CardStyle;
   limit?: Limit;
   onHelp: (side: Side) => void;
@@ -733,26 +604,16 @@ export function ShoesCard({
 }) {
   const [side, setSide] = useState<Side>('You');
   const style = limit?.style;
-  /* No bar and Tile: the cards carry the Shoe steps themselves */
-  const tagged = style === 'none' || style === 'tile';
   const block = side === 'You' && style === 'tile' ? limit : undefined;
-  const shownTiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
-  const tiles =
-    tagged && side === 'You' ? shownTiles.map((tile) => (tile.action === 'Activate' ? { ...tile, card: { line: hint(style, limit!.walked) } } : tile)) : shownTiles;
-  const bar = limit && !tagged && side === 'You' && <LimitBar {...limit} />;
-  /* a four-digit number gets a touch smaller, in both cards so they still match */
-  const long = tiles.some((tile) => (tile.used || tile.live) && shoeSteps(tile) >= 1000) ? ' is-long' : '';
-  const row = look === 'status' || look === 'pill';
+  const tiles = side === 'You' ? (mine ?? yourTiles[shoeState]) : theirs;
+  const bar = limit && style === 'both' && side === 'You' && <LimitBar {...limit} />;
+  /* Saksham's cards keep a line for the time only when one of them has a time to show */
+  const slot = tiles.some((tile) => tile.used || tile.live);
   const cards = (
-    <div className={`shoe-tiles is-styled${row ? ' is-rows' : ''}${row && resultTab ? ' has-drawer' : ''}`}>
-      {tiles.map((tile) => {
-        const props = { tile, onActivate, side, joined: tagged, pill: style !== 'tile' };
-        return look === 'status' || look === 'pill' ? (
-          <RowTile key={`${side}-${tile.title}`} tile={tile} onActivate={onActivate} side={side} pill={look === 'pill'} tab={resultTab} />
-        ) : (
-          <StyledTile key={`${side}-${tile.title}-${look}`} look={look} {...props} />
-        );
-      })}
+    <div className="shoe-tiles is-styled is-rows">
+      {tiles.map((tile) => (
+        <ShoeCard key={`${side}-${tile.title}-${look}`} tile={tile} onActivate={onActivate} side={side} look={look} slot={slot} />
+      ))}
     </div>
   );
   return (
@@ -782,21 +643,20 @@ export function ShoesCard({
           onChange={setSide}
         />
       </div>
-      {!limit?.below && bar}
       {block ? (
-        <div className={`shoe-block is-tile side-you${long}`}>
+        <div className="shoe-block is-tile side-you">
           <WalkedTile {...block} />
           <div className="shoe-block-cards">
             {cards}
             <Seams tiles={tiles} />
           </div>
         </div>
-      ) : tagged ? (
-        <div className={`shoe-tagged${style === 'tile' ? ` is-tile ${side === 'You' ? 'side-you' : 'side-opp'}${long}` : ''}`}>{cards}</div>
+      ) : style === 'tile' ? (
+        <div className={`shoe-tagged is-tile ${side === 'You' ? 'side-you' : 'side-opp'}`}>{cards}</div>
       ) : (
         cards
       )}
-      {limit?.below && bar}
+      {bar}
       <div className="shoe-help">
         <Button kind="Text" label="How 2× Shoes work" onClick={() => onHelp(side)} />
       </div>

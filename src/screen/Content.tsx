@@ -68,10 +68,6 @@ function Label({ kind, onOpen, text = names[kind] }: { kind: Kind; onOpen: Open;
     <Press className="stat-label hit" aria-label={`How ${names[kind]} points are worked out`} onClick={() => onOpen(kind)}>
       <img src={`/assets/${kind}.svg`} width={16} height={16} alt="" />
       <span>{text}</span>
-      <svg className="stat-info" viewBox="0 0 14 14" width="14" height="14" aria-hidden>
-        <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1.2" />
-        <path d="M7 6.3v3.9M7 3.9v.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
     </Press>
   );
 }
@@ -92,13 +88,15 @@ function SyncText({ side }: { side: 'you' | 'opp' }) {
   );
 }
 
+const Heading = () => <h3 className="summary-heading">Scoreboard</h3>;
+
 const labelText = (props: Props, kind: Kind) => (kind === 'steps' && props.shoeSteps !== 'icon' ? 'Total steps' : undefined);
 
 function Table({ props, onPop }: { props: Props; onPop: Pop }) {
   return (
     <div className="sb-body">
       <div className="sb-row sb-head">
-        <span />
+        <Heading />
         {sides.map((side) => (
           <span key={side} className={`sb-player side-${side}`}>
             <b>{who[side]}</b>
@@ -145,7 +143,7 @@ function Rows({ props, onPop }: { props: Props; onPop: Pop }) {
   return (
     <div className="sb-body">
       <div className="sb-row sb-head">
-        <span />
+        <Heading />
         {kinds.map((kind) => (
           <Label key={kind} kind={kind} onOpen={props.onOpen} text={labelText(props, kind)} />
         ))}
@@ -180,7 +178,8 @@ export function MatchSummary(props: Props) {
   return (
     <Enter order={2}>
       <div className={`summary sb sb-${props.variant}`} role="group" aria-label="Scoreboard">
-        <h3 className="summary-heading">Scoreboard</h3>
+        {/* Table and Players as rows carry the heading in their header row */}
+        {props.variant === 'centred' && <Heading />}
         <Layout key={props.variant} props={props} onPop={toggle} />
       </div>
       <AnimatePresence>{pop && info && <ShoePop key={pop.side} side={pop.side} anchor={pop.anchor} shoe={info} onClose={() => setPop(undefined)} />}</AnimatePresence>

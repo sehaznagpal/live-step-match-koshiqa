@@ -41,9 +41,6 @@ export function OptionsPanel({
   const group = (g: OptionGroup) => (
     <Group
       group={g}
-      off={
-        ((g.id === 'limit-pos' || g.id === 'bar-text') && (selection.limit === 'none' || selection.limit === 'tile'))
-      }
       value={selection[g.id]}
       onPick={(id) => {
         onChange(settle({ ...selection, [g.id]: id }, g.id));
