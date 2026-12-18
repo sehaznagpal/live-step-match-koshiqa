@@ -4,15 +4,14 @@ import { guide as timing, instant } from '../motion';
 import { Pressable, StatusBar } from '../components/atoms';
 import { useTrap } from '../chat/Dock';
 import { tabs } from './content';
-import { LiveLook } from './kit';
+import { Faq, LiveLook } from './kit';
 import type { Style } from '../chat/useChat';
-import type { SummaryStyle } from '../screen/Content';
+import type { LiveHighlight } from '../screen/LiveHighlight';
 import { scenes } from './scenes';
-import { Rules } from './scenes/Rules';
 import type { GuideAt } from './context';
 
-/* every step in order, the rules page last */
-const pages = tabs.flatMap((tab) => (tab.steps.length ? tab.steps.map((_, step) => ({ tab: tab.id, step })) : [{ tab: tab.id, step: 0 }]));
+/* every step in order */
+const pages = tabs.flatMap((tab) => tab.steps.map((_, step) => ({ tab: tab.id, step })));
 
 const Arrow = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -20,41 +19,18 @@ const Arrow = ({ d }: { d: string }) => (
   </svg>
 );
 
-/* opens upward over the body, so nothing on the page moves */
-function More({ label, lines }: { label: string; lines: string[] }) {
-  const [open, setOpen] = useState(false);
-  const reduced = useReducedMotion();
-  return (
-    <div className="guide-more">
-      <AnimatePresence>
-        {open && (
-          <motion.div className="guide-more-body" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: timing.step }}>
-            {lines.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span>{label}</span>
-        <img src={`/assets/icons/chevron-${open ? 'down' : 'up'}.svg`} width={16} height={16} alt="" />
-      </button>
-    </div>
-  );
-}
-
-export function Guide({ from, summary, chatStyle, onClose }: { from: GuideAt; summary: SummaryStyle; chatStyle: Style; onClose: () => void }) {
+export function Guide({ from, chatStyle, highlight, onClose }: { from: GuideAt; chatStyle: Style; highlight: LiveHighlight; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [{ index, dir }, setAt] = useState(() => ({ index: Math.max(0, pages.findIndex((p) => p.tab === from.tab && p.step === from.step)), dir: 1 }));
-  const start = useRef<{ x: number; y: number; top: number }>(undefined);
+  const start = useRef<{ x: number; y: number }>(undefined);
   useTrap(ref, onClose);
 
   const page = pages[index];
   const tab = tabs.find((t) => t.id === page.tab)!;
   const step = tab.steps[page.step];
-  const Scene = step ? scenes[step.scene] : () => null;
-  const count = Math.max(1, tab.steps.length);
+  const Scene = scenes[step.scene];
+  const count = tab.steps.length;
   const last = index === pages.length - 1;
   const go = (to: number) => {
     if (to >= 0 && to < pages.length && to !== index) setAt({ index: to, dir: to > index ? 1 : -1 });
@@ -73,7 +49,7 @@ export function Guide({ from, summary, chatStyle, onClose }: { from: GuideAt; su
   const swipe = {
     onPointerDown: (e: PointerEvent) => {
       const skip = (e.target as Element).closest('input, [role="tablist"], [data-noswipe]');
-      start.current = skip ? undefined : { x: e.clientX, y: e.clientY, top: ref.current!.querySelector('.guide-rules-page')?.scrollTop ?? 0 };
+      start.current = skip ? undefined : { x: e.clientX, y: e.clientY };
     },
     onPointerUp: (e: PointerEvent) => {
       const from = start.current;
@@ -82,7 +58,7 @@ export function Guide({ from, summary, chatStyle, onClose }: { from: GuideAt; su
       const dx = e.clientX - from.x;
       const dy = e.clientY - from.y;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
-      else if (dy > 96 && dy > Math.abs(dx) && from.top <= 0) onClose();
+      else if (dy > 96 && dy > Math.abs(dx)) onClose();
     },
   };
   const slide = reduced ? 0 : 12;
@@ -125,39 +101,30 @@ export function Guide({ from, summary, chatStyle, onClose }: { from: GuideAt; su
         ))}
       </div>
       <p className="sr-only" aria-live="polite">
-        {step ? `${tab.name}, step ${page.step + 1} of ${tab.steps.length}: ${step.title}` : 'Rules and tips'}
+        {`${tab.name}, step ${page.step + 1} of ${count}: ${step.title}`}
       </p>
 
       <div className="guide-panel" role="tabpanel" aria-labelledby={`guide-tab-${tab.id}`}>
-        {step ? (
-          <>
-            <div className={`guide-stage is-${tab.id}`}>
-              <LayoutGroup>
-                <AnimatePresence initial={false}>
-                  <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: timing.enter }} exit={{ opacity: 0, transition: timing.exit }}>
-                    <LiveLook.Provider value={{ summary, chatStyle }}>
-                      <Scene />
-                    </LiveLook.Provider>
-                  </motion.div>
-                </AnimatePresence>
-              </LayoutGroup>
-            </div>
-            <div className="guide-text">
-              <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-                <motion.div key={index} {...words}>
-                  <p className="guide-eyebrow">
-                    {tab.name} · {page.step + 1} of {count}
-                  </p>
-                  <h2>{step.title}</h2>
-                  <p className="guide-body">{step.body}</p>
-                  {step.more && <More {...step.more} />}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </>
-        ) : (
-          <Rules />
-        )}
+        <div className={`guide-stage is-${tab.id}`}>
+          <LayoutGroup>
+            <AnimatePresence initial={false}>
+              <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: timing.enter }} exit={{ opacity: 0, transition: timing.exit }}>
+                <LiveLook.Provider value={{ chatStyle, highlight }}>
+                  <Scene />
+                </LiveLook.Provider>
+              </motion.div>
+            </AnimatePresence>
+          </LayoutGroup>
+        </div>
+        <div className="guide-text">
+          <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+            <motion.div key={index} {...words}>
+              <h2>{step.title}</h2>
+              <p className="guide-body">{step.body}</p>
+              {step.faq && <Faq {...step.faq} float />}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
 
       <footer className="guide-foot">

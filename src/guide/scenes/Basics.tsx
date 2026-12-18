@@ -1,49 +1,61 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect } from 'react';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { guide as timing } from '../../motion';
-import { LeadCircle } from '../../screen/LeadCircle';
 import { Player } from '../../screen/Hero';
 import type { Chat } from '../../chat/useChat';
-import { Caption, Face, Icon, Pop, useBeats } from '../kit';
+import { Face, Icon, Pop, Scene, useBeats } from '../kit';
 
-const R = 136;
-/* clockwise from the foot of the ring: up the left side, down the right */
-const half = (from: number, to: number) => `M160 ${from} A${R} ${R} 0 0 1 160 ${to}`;
+const ticks = Array.from({ length: 12 }, (_, i) => i);
 
 export function Opponents() {
   const reduced = !!useReducedMotion();
-  const at = useBeats([900, 2400]);
+  const at = useBeats([900, 2600, 900]);
+  /* one value drives the hands and both halves of the arc */
+  const day = useMotionValue(reduced ? 1 : 0);
   const run = at >= 1;
-  const sweep = { duration: reduced ? 0 : 1.6, ease: 'linear' as const };
-  const draw = (i: number) => ({
-    initial: { pathLength: reduced ? 1 : 0, opacity: reduced ? 1 : 0 },
-    animate: run ? { pathLength: 1, opacity: 1 } : undefined,
-    transition: { duration: sweep.duration / 2, delay: reduced ? 0 : (i * sweep.duration) / 2, ease: 'linear' as const, opacity: { duration: 0.01, delay: reduced ? 0 : (i * sweep.duration) / 2 } },
-  });
+  useEffect(() => {
+    if (reduced || !run) return;
+    const play = animate(day, 1, { duration: 2, delay: 0.4, ease: 'easeInOut' });
+    return () => play.stop();
+  }, [run]);
+  const hour = useTransform(day, (p) => p * 720);
+  const minute = useTransform(day, (p) => p * 1440);
+  const first = useTransform(day, (p) => Math.min(1, p * 2));
+  const second = useTransform(day, (p) => Math.max(0, p * 2 - 1));
+  const shown = useTransform(second, (p) => (p > 0 ? 1 : 0));
+  const begun = useTransform(first, (p) => (p > 0 ? 1 : 0));
   return (
-    <div className="g-mid">
-      <Caption at={at} beats={['Two walkers', '12 AM to 11:59 PM']} />
-      <div className="g-dial">
-        <svg viewBox="0 0 320 320" width="320" height="320" fill="none" strokeWidth="16" strokeLinecap="round" aria-hidden>
-          <circle cx="160" cy="160" r={R} stroke="var(--bg-card)" />
-          <motion.path d={half(160 + R, 160 - R)} stroke="var(--you)" {...draw(0)} />
-          <motion.path d={half(160 - R, 160 + R)} stroke="var(--opp)" {...draw(1)} />
-        </svg>
-        <div className="g-duo">
-          {(['you', 'opp'] as const).map((side, i) => (
-            <Pop key={side} className={`g-player side-${side}`} delay={i * timing.stagger} from={{ opacity: 0, x: i ? 40 : -40 }}>
-              <Face side={side} size={80} />
-              <b>{side === 'you' ? 'You' : 'Saksham'}</b>
-            </Pop>
-          ))}
-        </div>
-        {/* the clock hand only crosses the ring, never the two inside it */}
-        <motion.span className="g-hand-sweep" initial={{ rotate: reduced ? 540 : 180 }} animate={{ rotate: run ? 540 : 180 }} transition={sweep}>
-          <i />
-        </motion.span>
-        <span className="g-chip is-start">12:00 AM</span>
-        <span className="g-chip is-end">11:59 PM</span>
+    <Scene beats={['Day starts', 'Both walk', 'Day ends']} at={at}>
+      <svg className="g-clock" viewBox="0 0 200 200" width="192" height="192" fill="none" strokeLinecap="round" aria-hidden>
+        <circle cx="100" cy="100" r="96" fill="var(--bg-card)" stroke="var(--border-subtle)" />
+        <motion.path d="M100 8a92 92 0 0 1 0 184" stroke="var(--you)" strokeWidth="8" style={{ pathLength: first, opacity: begun }} />
+        <motion.path d="M100 192a92 92 0 0 1 0-184" stroke="var(--opp)" strokeWidth="8" style={{ pathLength: second, opacity: shown }} />
+        {ticks.map((i) => (
+          <line key={i} x1="100" y1="20" x2="100" y2={i % 3 ? 26 : 34} stroke="var(--text-primary)" strokeWidth={i % 3 ? 1.5 : 3} transform={`rotate(${i * 30} 100 100)`} />
+        ))}
+        <motion.g style={{ rotate: hour, originX: '100px', originY: '100px' }}>
+          <line x1="100" y1="100" x2="100" y2="58" stroke="var(--text-primary)" strokeWidth="5" />
+          <circle cx="100" cy="100" r="96" />
+        </motion.g>
+        <motion.g style={{ rotate: minute, originX: '100px', originY: '100px' }}>
+          <line x1="100" y1="100" x2="100" y2="40" stroke="var(--text-primary)" strokeWidth="2.5" />
+          <circle cx="100" cy="100" r="96" />
+        </motion.g>
+        <circle cx="100" cy="100" r="5" fill="var(--text-primary)" />
+      </svg>
+      <div className="g-duo">
+        {(['you', 'opp'] as const).map((side, i) => (
+          <div key={side} className={`g-player side-${side}${run ? '' : ' is-waiting'}`} style={{ transitionDelay: `${i * timing.stagger}s` }}>
+            <Face side={side} size={56} />
+            <b>{side === 'you' ? 'You' : 'Saksham'}</b>
+          </div>
+        ))}
       </div>
-    </div>
+      <div className="g-ends">
+        <span>Starts 12:00 AM</span>
+        <span className={at >= 2 ? '' : 'is-waiting'}>Ends 11:59 PM</span>
+      </div>
+    </Scene>
   );
 }
 
@@ -51,64 +63,70 @@ export function Opponents() {
 const quiet = { arrival: undefined, delivery: undefined, play: () => {} } as unknown as Chat;
 
 export function Winner() {
-  const at = useBeats([1400, 900]);
+  const at = useBeats([900, 900, 800]);
   return (
-    <div className="g-fill">
-      <Caption at={at} beats={['Points count up', 'Taller is ahead', 'By this much']} />
+    <Scene beats={['Steps become points', 'Podiums grow', 'Gap shows']} at={at}>
       <div className="g-podiums">
         <div className="stage">
-          <Player side="You" points={794} height={168} leader chat={quiet} badge="corner" onOpen={() => {}} />
-          <Player side="Opponent" points={647} height={136} leader={false} chat={quiet} badge="corner" onOpen={() => {}} />
+          <Player side="You" points={794} height={at >= 1 ? 168 : 72} leader chat={quiet} badge="corner" onOpen={() => {}} />
+          <Player side="Opponent" points={647} height={at >= 1 ? 136 : 72} leader={false} chat={quiet} badge="corner" onOpen={() => {}} />
         </div>
       </div>
-      {at >= 1 && (
-        <Pop className="g-winning" from={{ opacity: 0, scale: 0.8 }}>
-          Winning
-        </Pop>
-      )}
-      {at >= 2 && (
-        <Pop className="g-lead" from={{ opacity: 0, scale: 0.8 }}>
-          <LeadCircle leader="You" gap={147} onPrize={() => {}} />
-        </Pop>
-      )}
-    </div>
+      <div className={`g-gap${at >= 2 ? '' : ' is-waiting'}`}>
+        <i />
+        <span>+147 ahead</span>
+      </div>
+    </Scene>
   );
 }
 
 const ways = [
-  { name: 'Community', icon: 'people' as const, chips: ['At your level', 'Once a week', 'Booster Card'] },
-  { name: 'Friendly', icon: 'link' as const, chips: ['Invite anyone', 'Once a day', 'Bragging rights'] },
+  { name: 'Community', icon: 'people' as const, matched: 'At your level', often: 'Once a week' },
+  { name: 'Friendly', icon: 'link' as const, matched: 'Invite a friend', often: 'Once a day' },
 ];
 
 export function Ways() {
-  const at = useBeats([900, 900, 800]);
+  const at = useBeats([900, 900, 1000]);
   return (
-    <div className="g-mid">
-      <Caption at={at} beats={['Community', 'Friendly', 'The reward']} />
+    <Scene beats={['Community', 'Friendly', 'Prizes']} at={at}>
       <div className="g-ways">
         {ways.map((way, i) => (
-          <div key={way.name}>
-            {at >= i && (
-              <Pop className={`g-way is-${i}`}>
-                <span className="g-circle">
-                  <Icon d={way.icon} size={28} />
-                </span>
-                <b>{way.name}</b>
-                {way.chips.map((chip) => (
-                  <span key={chip} className="g-fact">
-                    {chip}
-                  </span>
-                ))}
-              </Pop>
-            )}
-            {i === 0 && at >= 2 && (
-              <Pop className="g-booster" from={{ opacity: 0, y: -48 }}>
-                <img src="/assets/booster-card.png" alt="Booster Card" />
-              </Pop>
-            )}
+          <div key={way.name} className={`g-way${at >= i ? '' : ' is-waiting'}`}>
+            <span className="g-circle">
+              <Icon d={way.icon} />
+            </span>
+            <b>{way.name}</b>
+            <p>
+              <Icon d="target" size={16} />
+              <span>
+                <small>Matched</small>
+                {way.matched}
+              </span>
+            </p>
+            <p>
+              <Icon d="calendar" size={16} />
+              <span>
+                <small>How often</small>
+                {way.often}
+              </span>
+            </p>
+            <p>
+              <Icon d="gift" size={16} />
+              <span>
+                <small>Prize</small>
+              </span>
+            </p>
+            {/* the two prizes arrive together, mirrored */}
+            <div className="g-slot">
+              {at >= 2 && (
+                <Pop className={i ? 'g-badge' : 'g-booster'} from={{ opacity: 0, x: i ? 80 : -80 }}>
+                  {i ? 'Bragging rights' : <img src="/assets/booster-card.png" alt="Booster Card" />}
+                </Pop>
+              )}
+            </div>
           </div>
         ))}
       </div>
-    </div>
+    </Scene>
   );
 }
