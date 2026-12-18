@@ -242,8 +242,9 @@ function ShoeSheetInfo({ side }: { side: Side }) {
           <div>
             <p className="strip-double">
               <span>1,000</span>
-              <motion.span initial={reduced ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1, duration: 0.25 }}>
-                → <strong>2,000</strong>
+              <motion.span initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.25 }}>
+                <i>↓</i>
+                <strong>2,000</strong>
               </motion.span>
             </p>
           </div>

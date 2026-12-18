@@ -108,9 +108,9 @@ const BASE = 118;
 const GAP = 8;
 const BOARD = { marks: BASE + GAP, axis: BASE + GAP + SQUARE + GAP, height: BASE + GAP + SQUARE + GAP + 13 };
 
-/* "7h left" sits inside the shaded time to come, or just left of the Now line when that is too narrow */
+/* "7h left" sits in the middle of the time to come, or just left of the Now line when that is too narrow */
 const PLOT_TOP = 4;
-const LEFT_PAD = 6;
+const LEFT_PAD = 8;
 const LEFT_WIDTH = 36;
 
 export type EmptyHours = 'dot' | 'dash';
@@ -148,7 +148,6 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
   return (
     <div className="day-chart" ref={ref}>
       <svg viewBox={`0 0 ${W} ${BOARD.height}`} width="100%" preserveAspectRatio="xMidYMid meet" fill="none" role="group" aria-label="Steps through the day">
-        <rect className="time-left" x={now.x} y={PLOT_TOP} width={W - now.x} height={BASE - PLOT_TOP} />
         <path d={`M0 76.46H${now.x}M0 34.92H${now.x}`} stroke="var(--border-subtle)" strokeDasharray="3 4" />
         <path d={`M0 118H${W}`} stroke="var(--border-subtle)" strokeWidth="1.5" />
         <g strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -225,7 +224,7 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
         synced 2:26
       </span>
       <span className={`chart-label chart-now label-middle${tag}`} style={at(now.x, -7)}>Now</span>
-      <span className={`chart-label chart-left${fits ? '' : ' label-end'}`} style={at(fits ? now.x + LEFT_PAD : now.x - LEFT_PAD, PLOT_TOP + LEFT_PAD)}>
+      <span className={`chart-label chart-left ${fits ? 'label-middle' : 'label-end'}`} style={at(fits ? (now.x + W) / 2 : now.x - LEFT_PAD, (PLOT_TOP + BASE) / 2)}>
         7h left
       </span>
     </div>

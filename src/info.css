@@ -71,9 +71,15 @@
 
 .info-sync {
   display: flex;
+  align-self: flex-start;
   align-items: center;
   gap: 6px;
-  color: var(--text-secondary);
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #fff4d6;
+  color: #8a5a00;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -851,15 +857,23 @@
   display: flex;
 }
 
-.strip-double {
+.strip-double,
+.strip-double > span:last-child {
   display: flex;
-  align-items: baseline;
-  gap: 3px;
+  flex-direction: column;
+  align-items: center;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
+.strip-double i {
+  font-size: 13px;
+  font-style: normal;
+  line-height: 14px;
+}
+
 .strip-double strong {
+  line-height: 22px;
   color: var(--side-strong);
   font-family: var(--font-heading);
   font-size: 19px;
@@ -1045,6 +1059,7 @@
 .new-sheet .sheet-small,
 .sum-progress small {
   text-align: left;
+  text-wrap: wrap;
 }
 
 .new-sheet .facts {
