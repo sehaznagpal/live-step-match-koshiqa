@@ -591,6 +591,7 @@
 }
 
 .phone .heading-pill .glyph {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
   transition: rotate 0.35s;
@@ -604,112 +605,64 @@
   white-space: nowrap;
 }
 
-.phone .hour-box .heading-pills {
-  width: 100%;
-}
-
-.phone .hour-box.is-card {
-  position: relative;
-  isolation: isolate;
-}
-
-.phone .hour-box.is-card .heading-pill {
-  background: none;
-  transition: color 0.35s 0.15s;
-}
-
-.phone .hour-box.is-card .heading-pill img {
-  transition: box-shadow 0.35s 0.15s;
-}
-
-.phone .hour-box.is-card.is-open .heading-pill {
-  color: var(--text-primary);
-  transition-delay: 0s;
-}
-
-.phone .hour-box.is-card.is-open .heading-pill img {
-  box-shadow: 0 0 0 2px var(--border-subtle);
-  transition-delay: 0s;
-}
-
-/* closed it is the pill's tint; open it is the card. The bottom edge follows the list */
-.hour-shell {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: calc(50% - var(--pill) / 2);
-  bottom: 0;
-  left: calc(50% - var(--pill) / 2);
-  border: 1px solid transparent;
-  border-radius: 22px;
-  background: var(--side-soft);
-  transition:
-    left 0.25s 0.25s,
-    right 0.25s 0.25s,
-    top 0.25s 0.25s,
-    background-color 0.35s 0.15s,
-    border-color 0.35s 0.15s;
-}
-
-.hour-shell.is-level {
+/* one grey box: the header row stays put, the list drops out of its bottom edge */
+.phone .hour-box {
+  overflow: hidden;
+  border-radius: 18px;
   background: var(--bg-sunken);
+  color: var(--side-strong);
 }
 
-.is-open > .hour-shell {
-  top: -10px;
-  right: 0;
-  left: 0;
-  border-color: var(--border-subtle);
-  background: var(--bg-card);
-  transition-delay: 0s;
+.phone .hour-box.is-level {
+  color: var(--text-primary);
+}
+
+.phone .hour-box .heading-pills {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.phone .hour-box .heading-pill {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  gap: 8px;
+}
+
+.phone .hour-box .heading-pill img {
+  margin: 0;
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.phone .hour-box .heading-pill img + img {
+  margin-left: -12px;
+}
+
+.phone .hour-box .heading-pill > span:not(.glyph) {
+  flex: 1;
+  text-align: left;
+}
+
+.hour-box .hourly {
+  margin: 0 12px;
+}
+
+.hour-box .hourly-inner {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.hour-box .hourly-columns,
+.hour-box .hour-row {
+  padding: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .phone .heading-pill .glyph,
-  .hour-shell,
-  .is-open > .hour-shell {
-    transition:
-      background-color 0.35s,
-      border-color 0.35s;
-  }
-}
-
-.hour-box.is-card .hourly-inner {
-  padding: 10px 12px 14px;
-}
-
-.hour-box.is-panel .hourly-inner {
-  position: relative;
-  margin-top: 8px;
-  padding: 14px 12px;
-  border-radius: 18px;
-  background: var(--bg-sunken);
-}
-
-.hour-box.is-panel .hourly {
-  position: relative;
-}
-
-.hour-box.is-panel .hourly::before {
-  position: absolute;
-  top: 1px;
-  left: calc(50% - 8px);
-  border: 8px solid transparent;
-  border-top: 0;
-  border-bottom-color: var(--bg-sunken);
-  content: '';
-}
-
-.phone .hour-box.is-panel .hour-row.is-flash {
-  animation-name: row-flash-panel;
-}
-
-@keyframes row-flash-panel {
-  0%,
-  77% {
-    background: var(--bg-card);
-  }
-  100% {
-    background: transparent;
+  .phone .heading-pill .glyph {
+    transition: none;
   }
 }

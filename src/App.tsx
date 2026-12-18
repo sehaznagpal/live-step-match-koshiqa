@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { BarText, LimitStyle } from './components/shoe';
-import type { EmptyHours, HourList } from './components/analytics';
+import type { EmptyHours } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
 import type { BigJumpStyle } from './screen/BigJump';
@@ -73,7 +73,6 @@ export function App() {
                 maxed={maxed}
                 shoeSteps={selection['shoe-steps'] as ShoeSteps}
                 barText={selection['bar-text'] as BarText}
-                hourList={selection['hour-list'] as HourList}
                 summary={selection.summary as SummaryStyle}
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}

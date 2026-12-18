@@ -136,10 +136,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hour by Hour',
     groups: [
-      group('hour-list', 'Hourly list', 'card', [
-        ['card', 'Card'],
-        ['panel', 'Panel'],
-      ]),
       group('empty-hours', 'Empty hours', 'dash', [
         ['dash', 'Dash'],
         ['dot', 'Dot'],

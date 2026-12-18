@@ -839,7 +839,7 @@
 @keyframes row-flash {
   0%,
   77% {
-    background: var(--bg-sunken);
+    background: var(--bg-card);
   }
   100% {
     background: transparent;
@@ -1114,11 +1114,6 @@
 
 
 
-
-.phone .heading-pill.is-level {
-  background: var(--bg-sunken);
-  color: var(--text-primary);
-}
 
 .phone .heading-pill img + img {
   margin-left: -12px;
