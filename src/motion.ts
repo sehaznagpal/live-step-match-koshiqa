@@ -183,7 +183,9 @@ export const shoeFinish = { pop: 1.4, fly: 1.75, land: 2.35, done: 2.5, fade: 0.
 export const chat = {
   dock: { type: 'spring' as const, stiffness: 380, damping: 36 },
   pulse: { duration: 0.32 },
-  speak: { me: 3, opp: 4, leave: 0.5, shrink: 0.3 },
+  speak: { hold: 4, leave: 0.5, shrink: 0.3 },
+  envelope: { fly: 0.7, bounce: 0.2, unfold: 0.3, mine: 3 },
+  drop: { line: 0.2, fall: 0.45, swing: 0.8, up: 0.3 },
   grow: { type: 'spring' as const, duration: 0.36, bounce: 0.3 },
   textIn: 0.08,
   nod: 0.3,

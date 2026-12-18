@@ -15,3 +15,11 @@ export function spot(e: MouseEvent<HTMLElement>): [HTMLElement, Spot] {
   const y = e.detail ? (e.clientY - screen.top) / k : (r.top + r.height / 2 - screen.top) / k;
   return [source, { x, y, size, left: (r.left - screen.left) / k, top: (r.top - screen.top) / k }];
 }
+
+/* the middle of what was tapped: where a message of mine sets off from */
+export function origin(el: HTMLElement) {
+  const screen = el.closest('.screen')!.getBoundingClientRect();
+  const k = screen.width / WIDTH;
+  const r = el.getBoundingClientRect();
+  return { x: (r.left - screen.left + r.width / 2) / k, y: (r.top - screen.top + r.height / 2) / k };
+}

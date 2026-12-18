@@ -146,10 +146,18 @@
   white-space: nowrap;
 }
 
+.chat-speech,
+.chat-sizer {
+  height: 36px;
+  border: 2px solid var(--text-on-color);
+  border-radius: 20px;
+}
+
+/* solid in the sender's strong shade, so it stands off the grey */
 .chat-speech {
   overflow: visible;
-  background: var(--side-soft);
-  color: var(--side-strong);
+  background: var(--side-strong);
+  color: var(--text-on-color);
   pointer-events: auto;
 }
 
@@ -181,12 +189,71 @@
 
 .chat-tail {
   position: absolute;
+  bottom: -2px;
+  left: -8px;
+  overflow: visible;
+}
+
+.chat-tail .fill {
+  fill: var(--side-strong);
+}
+
+.chat-tail .edge {
+  fill: none;
+  stroke: var(--text-on-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chat-hang {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.chat-pendulum {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.chat-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  background: var(--side-mid);
+  transform-origin: top;
+}
+
+.chat-weight {
+  position: absolute;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 0;
+}
+
+.chat-weight .chat-speech,
+.chat-weight .chat-sizer {
   bottom: 0;
-  left: -6px;
-  width: 12px;
-  height: 8px;
-  background: var(--side-soft);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.chat-letter {
+  position: absolute;
+  top: -10px;
+  left: -14px;
+  width: 28px;
+  height: 20px;
+}
+
+.chat-letter svg {
+  overflow: visible;
+  fill: var(--side-strong);
+  stroke: var(--text-on-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .chat-dots {
@@ -198,7 +265,7 @@
   width: 4px;
   height: 4px;
   border-radius: 4px;
-  background: var(--side-strong);
+  background: var(--text-on-color);
 }
 
 .chat-effects {
@@ -579,4 +646,21 @@
   position: absolute;
   z-index: 1;
   pointer-events: none;
+}
+
+.options-noted {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.options-noted p {
+  margin: 0;
+}
+
+.options-chips.is-noted {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }

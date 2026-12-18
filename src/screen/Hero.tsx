@@ -73,9 +73,9 @@ function Player({
 }) {
   const reduced = useReducedMotion();
 
-  const arrival = chat.arrival?.side === side ? chat.arrival : undefined;
+  const arrival = chat.arrival?.over === side ? chat.arrival : undefined;
   /* a bubble sits over the name while it's there */
-  const covered = !!arrival && arrival.phase !== 'leave' && (!arrival.emoji || arrival.phase === 'typing');
+  const covered = !!arrival && arrival.phase !== 'leave' && arrival.phase !== 'travel' && (!arrival.emoji || arrival.phase === 'typing');
 
   const [delay] = useState(leader ? live.bar.leader : live.bar.other);
   const you = side === 'You';

@@ -10,9 +10,9 @@ import type { Chat } from './useChat';
 /* the avatar nods as it speaks and turns over for an emoji; his carries the envelope */
 export function HeroAvatar({ side, chat, crowded, children }: { side: Side; chat: Chat; crowded: boolean; children: ReactNode }) {
   const reduced = useReducedMotion();
-  const mine = chat.arrival?.side === side ? chat.arrival : undefined;
+  const mine = chat.arrival?.over === side ? chat.arrival : undefined;
   const flip = mine?.phase === 'flip' ? mine : undefined;
-  const speaking = mine?.phase === 'speak' && !mine.emoji;
+  const speaking = mine?.style === 'speak' && mine.phase === 'speak' && !mine.emoji;
   /* the back face keeps its emoji while it turns away */
   const [back, setBack] = useState(flip);
   if (flip && back?.id !== flip.id) setBack(flip);
@@ -32,7 +32,7 @@ export function HeroAvatar({ side, chat, crowded, children }: { side: Side; chat
         {back && (
           <motion.button
             type="button"
-            className={`chat-back ${sideClass(side)}${reduced ? '' : ' is-turned'}`}
+            className={`chat-back ${sideClass(back.side)}${reduced ? '' : ' is-turned'}`}
             aria-label={`Play ${emojis[back.text]}`}
             disabled={!flip}
             initial={false}

@@ -5,7 +5,7 @@ import { Pressable } from '../components/atoms';
 import { emojis, fullSet, isEmoji, suggested, type MatchMood } from './data';
 import { clock, type Chat, type Who } from './useChat';
 import { Emoji } from './Emoji';
-import { spot } from './spot';
+import { origin, spot } from './spot';
 
 export type Target = { id: number; n: number };
 
@@ -185,7 +185,7 @@ function Chips({ chat, mood, lift }: { chat: Chat; mood: MatchMood; lift: { curr
       {list.map((text) => (
         <Pressable key={text} className="chat-chip" disabled={chat.cooling} onClick={(e) => {
           lift.current = e.currentTarget.firstElementChild!.getBoundingClientRect();
-          chat.send(text);
+          chat.send(text, origin(e.currentTarget));
         }}>
           <span>{text}</span>
         </Pressable>
@@ -259,7 +259,7 @@ export function Dock({ chat, mood, target, onClose }: { chat: Chat; mood: MatchM
         <Chips chat={chat} mood={mood} lift={lift} />
         <div className="chat-emojis" role="group" aria-label="Emoji">
           {Object.entries(emojis).map(([emoji, name]) => (
-            <Pressable key={emoji} className="chat-emoji" aria-label={name} onClick={() => chat.send(emoji)}>
+            <Pressable key={emoji} className="chat-emoji" aria-label={name} onClick={(e) => chat.send(emoji, origin(e.currentTarget))}>
               <Emoji char={emoji} size={28} />
             </Pressable>
           ))}

@@ -22,7 +22,7 @@ import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
 import { Dock } from '../chat/Dock';
 import { Speech } from '../chat/Speech';
-import { useChat, type Ends } from '../chat/useChat';
+import { useChat, type Style } from '../chat/useChat';
 import { moodOf } from '../chat/data';
 
 const HERO_HEIGHT = 470;
@@ -30,7 +30,7 @@ const COLLAPSED_HEIGHT = 118;
 
 export function LiveScreen({
   demo,
-  ends,
+  chatStyle,
   oppShoe,
   emptyHours,
   bigJump,
@@ -50,7 +50,7 @@ export function LiveScreen({
   sheetStyle,
 }: {
   demo: boolean;
-  ends: Ends;
+  chatStyle: Style;
   sheetStyle: 'new' | 'current';
   capped: boolean;
   maxed: number;
@@ -144,6 +144,7 @@ export function LiveScreen({
     held: (sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate,
     demo,
     synced,
+    style: chatStyle,
   });
   const openChat = () => {
     scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -375,7 +376,7 @@ export function LiveScreen({
         )}
 
         <AnimatePresence>{chatOpen && <Dock key="dock" chat={chat} mood={mood} target={target} onClose={close} />}</AnimatePresence>
-        <Speech chat={chat} screen={screen} collapsed={collapsed} docked={chatOpen} ends={ends} onOpen={openAt} />
+        <Speech chat={chat} screen={screen} collapsed={collapsed} docked={chatOpen} onOpen={openAt} />
 
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 

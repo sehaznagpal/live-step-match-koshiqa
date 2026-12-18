@@ -10,7 +10,7 @@ export type OptionGroup = {
   label: string;
   hint?: string;
   recommended: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; note?: string }[];
 };
 
 export const colours: OptionGroup = {
@@ -59,10 +59,16 @@ export const states: OptionGroup[] = [
   ]),
 ];
 
-export const chatEnds = group('chat-ends', 'Incoming bubble ends by', 'fly', [
-  ['fly', 'Flying into chat'],
-  ['shrink', 'Shrinking into avatar'],
-]);
+export const chatStyle: OptionGroup = {
+  id: 'chat-style',
+  label: 'Message style',
+  recommended: 'speak',
+  options: [
+    { id: 'speak', label: 'Speak', note: 'Bubble grows from the speaker’s head' },
+    { id: 'envelope', label: 'Envelope', note: 'Messages travel between players' },
+    { id: 'dropin', label: 'Drop-in', note: 'Messages drop in from above and swing' },
+  ],
+};
 
 export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
@@ -167,7 +173,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
 export const activation = ['shoe-button', 'takeover', 'takeover-from'];
 export const previewed = ['live-hero', 'live-badge', 'big-jump', 'shoe-steps', ...activation, 'sheets'];
 
-const groups = [...states, chatEnds, ...sections.flatMap((section) => section.groups)];
+const groups = [...states, chatStyle, ...sections.flatMap((section) => section.groups)];
 
 export type Selection = Record<string, string>;
 
