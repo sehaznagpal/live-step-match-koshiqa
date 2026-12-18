@@ -99,11 +99,6 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['table', 'Table'],
         ['centred', 'Centred'],
       ]),
-      group('shoe-steps', 'Shoe steps', 'both', [
-        ['both', 'Icon + label'],
-        ['icon', 'Icon only'],
-        ['total', 'Label only'],
-      ]),
     ],
   },
   {
@@ -171,7 +166,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
 
 /* picking one of these shows it straight away */
 export const activation = ['shoe-button', 'takeover', 'takeover-from'];
-export const previewed = ['live-hero', 'live-badge', 'big-jump', 'shoe-steps', ...activation, 'sheets'];
+export const previewed = ['live-hero', 'live-badge', 'big-jump', ...activation, 'sheets'];
 
 const groups = [...states, chatStyle, ...sections.flatMap((section) => section.groups)];
 
@@ -197,8 +192,6 @@ export const settle = (selection: Selection, changed?: string): Selection => {
     next['opp-shoe'] !== 'live'
   )
     next['my-shoe'] = 'live';
-  /* the line under my steps only shows once a Shoe of mine has been used */
-  if (changed === 'shoe-steps' && !['used', 'both'].includes(next['my-shoe'])) next['my-shoe'] = 'used';
   if (changed && activation.includes(changed)) next['my-shoe'] = 'ready';
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
     if (changed === 'shoe-button') next.takeover = 'surge';

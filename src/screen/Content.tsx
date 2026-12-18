@@ -26,8 +26,6 @@ function Enter({ order, children, className }: { order: number; children: ReactN
 
 type Open = (kind: InfoSheetKind) => void;
 
-export type ShoeSteps = 'both' | 'icon' | 'total';
-
 export type SummaryStyle = 'table' | 'centred' | 'rows';
 
 type Kind = 'steps' | 'spread';
@@ -35,14 +33,14 @@ const names: Record<Kind, string> = { steps: 'Steps', spread: 'Spread score' };
 const fmt = (n: number) => n.toLocaleString('en-US');
 const max: Record<Kind, number> = { steps: stepCap, spread: spreadMax };
 
-type Props = { data: Snapshot; onOpen: Open; variant: SummaryStyle; shoeSteps: ShoeSteps; shoes: { you?: ShoeInfo; opp?: ShoeInfo } };
+type Props = { data: Snapshot; onOpen: Open; variant: SummaryStyle; shoes: { you?: ShoeInfo; opp?: ShoeInfo } };
 
 type Who = 'you' | 'opp';
 type Pop = (side: Who, anchor: HTMLElement) => void;
 
 const total = (props: Props, side: 'you' | 'opp', kind: Kind) => props.data[side][kind];
 
-/* the value, with a line under it kept free in every row for what a Shoe added */
+/* the value, with a small Shoe hung beside its steps once a Shoe has added to them */
 function Value({ kind, side, props, onPop }: { kind: Kind; side: Who; props: Props; onPop: Pop }) {
   const shoe = kind === 'steps' ? props.shoes[side] : undefined;
   const value = total(props, side, kind);
@@ -50,17 +48,18 @@ function Value({ kind, side, props, onPop }: { kind: Kind; side: Who; props: Pro
     <span className={`side-${side} stat-side`}>
       <Press
         className="value hit"
-        aria-label={`${side === 'you' ? 'Your' : "Saksham's"} ${names[kind]}: ${fmt(value)} of ${fmt(max[kind])}${shoe ? `, ${fmt(shoe.bonus)} from a 2× Shoe` : ''}`}
+        aria-label={`${side === 'you' ? 'Your' : "Saksham's"} ${names[kind]}: ${fmt(value)} of ${fmt(max[kind])}${shoe ? '. Includes 2× Shoe boost' : ''}`}
         onClick={(event) => (shoe ? onPop(side, event.currentTarget) : props.onOpen(side === 'you' ? kind : kind === 'steps' ? 'oppSteps' : 'oppSpread'))}
       >
         <span className="value-number">
           <CountUp value={value} />
+          {shoe && (
+            <span className="value-shoe" role="img" aria-label="Includes 2× Shoe boost">
+              <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={20} />
+            </span>
+          )}
         </span>
       </Press>
-      <span className="value-shoe" aria-hidden>
-        {shoe && props.shoeSteps !== 'total' && <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={16} />}
-        {shoe && props.shoeSteps !== 'icon' && <span>+{fmt(shoe.bonus)}{props.shoeSteps === 'total' ? ' steps' : ''}</span>}
-      </span>
     </span>
   );
 }
@@ -80,19 +79,11 @@ const who = { you: 'You', opp: 'Saksham' };
 
 const Title = () => <h3 className="sb-title">Scoreboard</h3>;
 
-/* a name over its sync pill */
-const Player = ({ side }: { side: Who }) => (
-  <span className={`sb-player side-${side}`}>
-    <b>{who[side]}</b>
-    <SyncPill side={side} />
-  </span>
-);
-
-/* "● Live" and "● 2h ago", the same neutral pill in every layout */
-function SyncPill({ side }: { side: Who }) {
+/* "● Live" and "● 2h ago": a neutral pill, or bare text in the Table's own row */
+function SyncPill({ side, plain }: { side: Who; plain?: boolean }) {
   const guide = useContext(GuideContext);
   return (
-    <button type="button" className={`guide-sync-link sync-pill${side === 'you' ? ' is-live' : ''}`} onClick={() => guide('live')}>
+    <button type="button" className={`guide-sync-link sync-pill${side === 'you' ? ' is-live' : ''}${plain ? ' is-plain' : ''}`} onClick={() => guide('live')}>
       <i aria-hidden />
       <span aria-hidden>{side === 'you' ? 'Live' : '2h ago'}</span>
       <span className="sr-only">{side === 'you' ? 'You, live' : 'Saksham, synced 2h ago'}. How syncing works</span>
@@ -113,7 +104,10 @@ function Rows({ props, onPop }: Layout) {
       </div>
       {sides.map((side) => (
         <div key={side} className="sb-row sb-line">
-          <Player side={side} />
+          <span className={`sb-who side-${side}`}>
+            <b>{who[side]}</b>
+            <SyncPill side={side} />
+          </span>
           {kinds.map((kind) => (
             <Value key={kind} kind={kind} side={side} props={props} onPop={onPop} />
           ))}
@@ -129,7 +123,9 @@ function Table({ props, onPop }: Layout) {
       <div className="sb-row sb-head">
         <Title />
         {sides.map((side) => (
-          <Player key={side} side={side} />
+          <b key={side} className={`side-${side}`}>
+            {who[side]}
+          </b>
         ))}
       </div>
       {kinds.map((kind) => (
@@ -140,6 +136,12 @@ function Table({ props, onPop }: Layout) {
           ))}
         </div>
       ))}
+      <div className="sb-row sb-line">
+        <span className="stat-label">Last synced</span>
+        {sides.map((side) => (
+          <SyncPill key={side} side={side} plain />
+        ))}
+      </div>
     </>
   );
 }
@@ -148,11 +150,6 @@ function Centred({ props, onPop }: Layout) {
   return (
     <>
       <Title />
-      <div className="sb-row sb-head">
-        {sides.map((side) => (
-          <Player key={side} side={side} />
-        ))}
-      </div>
       {kinds.map((kind) => (
         <div key={kind} className="sb-row sb-line">
           <Value kind={kind} side="you" props={props} onPop={onPop} />
@@ -160,6 +157,11 @@ function Centred({ props, onPop }: Layout) {
           <Value kind={kind} side="opp" props={props} onPop={onPop} />
         </div>
       ))}
+      <div className="sb-row sb-foot">
+        {sides.map((side) => (
+          <SyncPill key={side} side={side} />
+        ))}
+      </div>
     </>
   );
 }

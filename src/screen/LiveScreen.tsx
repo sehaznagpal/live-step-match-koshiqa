@@ -6,7 +6,7 @@ import { SwipeHint } from '../components/molecules';
 import { ShoeSheet, ShoesCard, slots, type LimitStyle, type ShoeSheetState, type Slot, type CardLayout } from '../components/shoe';
 import { PointsOverview, type EmptyHours } from '../components/analytics';
 import { Collapsed } from './Collapsed';
-import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
+import { MatchSummary, type SummaryStyle } from './Content';
 import { jumpPoints, oppSecondShoeBonus, oppShoeBonus, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, scored, split, liveBonus, oppLiveBonus, myLive, type MyShoe, type OppShoe } from './data';
 import { activation } from '../panel/options';
 import { Hero } from './Hero';
@@ -48,7 +48,6 @@ export function LiveScreen({
   cardLayout,
   capped,
   maxed,
-  shoeSteps,
   sheetStyle,
 }: {
   demo: boolean;
@@ -56,7 +55,6 @@ export function LiveScreen({
   sheetStyle: 'new' | 'current';
   capped: boolean;
   maxed: number;
-  shoeSteps: ShoeSteps;
   cardLayout: CardLayout;
   summary: SummaryStyle;
   reminder: Reminder;
@@ -244,7 +242,7 @@ export function LiveScreen({
     const el = scroller.current;
     if (!el) return;
     if (['live-hero', 'live-badge'].includes(id)) el.scrollTo({ top: 0, behavior: 'smooth' });
-    const section = ['summary', 'shoe-steps'].includes(id) ? '.sb-section' : ['limit', 'card-layout', 'ready-shoe'].includes(id) ? '.shoes-card' : id === 'empty-hours' ? '.points-overview' : null;
+    const section = id === 'summary' ? '.sb-section' : ['limit', 'card-layout', 'ready-shoe'].includes(id) ? '.shoes-card' : id === 'empty-hours' ? '.points-overview' : null;
     const target = section && el.querySelector<HTMLElement>(section);
     if (target) el.scrollTo({ top: target.offsetTop - 132, behavior: 'smooth' });
   }, [preview]);
@@ -265,7 +263,6 @@ export function LiveScreen({
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
               data={board}
-              shoeSteps={shoeSteps}
               shoes={{
                 you: boosted || second ? { live: boosted, count: used, bonus: myBonus } : undefined,
                 opp:

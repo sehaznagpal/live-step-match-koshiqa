@@ -1143,7 +1143,7 @@
 .summary.sb.sb-centred {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 0 12px;
+  gap: 0 16px;
 }
 
 .sb-centred .sb-row {
@@ -1154,42 +1154,45 @@
 .sb-centred .sb-title {
   grid-column: 1 / -1;
   justify-self: center;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .sb-head {
+  height: 24px;
   margin-bottom: 12px;
 }
 
-.sb-rows .sb-head {
-  height: 24px;
-}
-
-.sb-table .sb-head,
-.sb-centred .sb-head {
-  height: 48px;
+.sb-line {
+  align-content: center;
 }
 
 .sb-rows .sb-line {
-  align-content: center;
-  height: 56px;
-}
-
-/* the room under a value is where a Shoe's line goes */
-.sb-table .sb-line {
-  align-content: start;
-  padding-top: 8px;
   height: 48px;
 }
 
+.sb-table .sb-line {
+  height: 40px;
+}
+
 .sb-centred .sb-line {
-  align-content: center;
   height: 32px;
 }
 
-/* room for a Shoe's line under the steps, kept whether or not one has been used */
 .sb-centred .sb-line + .sb-line {
+  margin-top: 8px;
+}
+
+.sb-foot {
+  height: 20px;
   margin-top: 16px;
+}
+
+.sb-foot .sync-pill {
+  justify-self: center;
+}
+
+.sb-foot .sync-pill:last-child {
+  grid-column: 3;
 }
 
 /* dividers are drawn over the row, so they add nothing to its height */
@@ -1216,13 +1219,16 @@
 
 .sb-table .sb-line .stat-label {
   justify-self: start;
+  height: 20px;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .sb-centred .stat-label {
   justify-self: center;
 }
 
-.sb .stat-label > span {
+.sb button.stat-label > span {
   text-decoration: underline dotted var(--text-muted) 1px;
   text-underline-offset: 2px;
 }
@@ -1248,73 +1254,51 @@
   white-space: nowrap;
 }
 
-.stat-side {
-  position: relative;
-}
-
-/* hangs under its value, so it never changes a row */
+/* hung outside the number, so it never moves it */
 .value-shoe {
   position: absolute;
-  top: 24px;
-  right: 0;
+  top: 2px;
+  right: calc(100% + 8px);
   display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 16px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  line-height: 16px;
-  white-space: nowrap;
 }
 
 .sb-centred .value-shoe {
   right: auto;
-  left: 50%;
-  translate: -50% 0;
-}
-
-.sb-player {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
+  left: calc(100% + 8px);
 }
 
 .sb b {
   color: var(--side-strong);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 16px;
   white-space: nowrap;
 }
 
-.sb-rows b {
-  font-size: 16px;
+.sb-table .sb-head b {
+  justify-self: end;
 }
 
-.sb-table .sb-player {
-  align-items: flex-end;
-}
-
-.sb-centred .sb-player {
+.sb-who {
+  display: flex;
   align-items: center;
+  gap: 8px;
 }
 
-.sb-centred .sb-player:last-child {
-  grid-column: 3;
+.sb-who b {
+  font-size: 16px;
+  line-height: 20px;
 }
 
+/* aligned by its text, so it can share a row's baseline */
 .sync-pill {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 4px;
-  height: 24px;
-  padding: 0 8px;
+  height: 20px;
+  padding: 2px 8px;
   border-radius: 99px;
   background: var(--bg-sunken);
-  color: var(--text-secondary);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
@@ -1325,7 +1309,18 @@
   font-size: 12px;
 }
 
+.sync-pill.is-plain {
+  justify-self: end;
+  padding: 2px 0;
+  background: none;
+}
+
+.sync-pill.guide-sync-link.is-plain {
+  color: var(--text-muted);
+}
+
 .sync-pill i {
+  align-self: center;
   width: 6px;
   height: 6px;
   border-radius: 50%;

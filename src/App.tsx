@@ -8,7 +8,7 @@ import type { Style } from './chat/useChat';
 import type { BigJumpStyle } from './screen/BigJump';
 import type { MyShoe, OppShoe } from './screen/data';
 import { LiveScreen } from './screen/LiveScreen';
-import type { ShoeSteps, SummaryStyle } from './screen/Content';
+import type { SummaryStyle } from './screen/Content';
 import type { Reminder } from './screen/Alert';
 import { chatStyle, colours, fromUrl, startingStates, toUrl } from './panel/options';
 import { OptionsPanel } from './panel/OptionsPanel';
@@ -76,7 +76,6 @@ export function App() {
                 finish={finish}
                 capped={selection['my-steps'] === 'cap'}
                 maxed={maxed}
-                shoeSteps={selection['shoe-steps'] as ShoeSteps}
                 cardLayout={selection['card-layout'] as 'corner' | 'row'}
                 summary={selection.summary as SummaryStyle}
                 reminder={selection.reminder as Reminder}

@@ -188,7 +188,7 @@ function HourTaps() {
 function Scoreboard() {
   return (
     <div className="guide-mid guide-board">
-      <MatchSummary data={snapshot} onOpen={() => {}} variant="rows" shoeSteps="both" shoes={{}} />
+      <MatchSummary data={snapshot} onOpen={() => {}} variant="rows" shoes={{}} />
     </div>
   );
 }
