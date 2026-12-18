@@ -76,8 +76,12 @@ export function Player({
 
   const guide = useContext(GuideContext);
   const arrival = chat.arrival?.over === side ? chat.arrival : undefined;
-  /* a bubble sits over the name while it's there */
-  const covered = !!arrival && arrival.phase !== 'leave' && arrival.phase !== 'travel' && (!arrival.emoji || arrival.phase === 'typing');
+  /* a bubble or the island pill sits over the name while it's there; an envelope opens on the ring */
+  const covered =
+    !!arrival &&
+    (arrival.phase === 'typing' ||
+      (arrival.style === 'speak' && arrival.phase !== 'leave' && !arrival.emoji) ||
+      (arrival.style === 'dropin' && !arrival.read && (arrival.phase === 'speak' || arrival.phase === 'travel')));
 
   const [delay] = useState(leader ? live.bar.leader : live.bar.other);
   const you = side === 'You';

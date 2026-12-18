@@ -16,7 +16,8 @@ function Group({ group, value, onPick, off }: { group: OptionGroup; value: strin
             <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>
               {group.id === colours.id && <span className="swatch" data-pair={id} />}
               {label}
-              {group.recommended === id && <span className="options-dot" role="img" aria-label="Default" title="Default" />}
+              {/* a described choice shows only what is selected */}
+              {group.recommended === id && !note && <span className="options-dot" role="img" aria-label="Default" title="Default" />}
             </Pressable>
           );
           return note ? (

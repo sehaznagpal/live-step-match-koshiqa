@@ -66,7 +66,7 @@ export const chatStyle: OptionGroup = {
   options: [
     { id: 'speak', label: 'Speak', note: 'Bubble grows from the speaker’s head' },
     { id: 'envelope', label: 'Envelope', note: 'Messages travel between players' },
-    { id: 'dropin', label: 'Drop-in', note: 'Messages drop in from above and swing' },
+    { id: 'dropin', label: 'Island drop', note: 'Delivered from the top, like a notification' },
   ],
 };
 

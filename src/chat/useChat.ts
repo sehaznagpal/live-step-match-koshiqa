@@ -10,7 +10,7 @@ export type Style = 'speak' | 'envelope' | 'dropin';
 export type Phase = 'typing' | 'travel' | 'speak' | 'flip' | 'fold' | 'leave';
 export type Point = { x: number; y: number };
 /* `typing` is seconds of dots first; `read` is Saksham opening what I sent; `origin` is where mine sets off */
-type Line = { from: Who; text: string; id: number; typing?: number; read?: boolean; origin?: Point };
+type Line = { from: Who; text: string; id: number; typing?: number; read?: boolean; origin?: Point; away?: boolean };
 /* `side` sent it, `over` is whose avatar it plays on */
 export type Arrival = Line & { side: Side; over: Side; emoji: boolean; phase: Phase; style: Style };
 export type Spot = { x: number; y: number; left: number; top: number; size: number };
@@ -33,32 +33,39 @@ const buzz = () => {
 const other = (side: Side): Side => (side === 'You' ? 'Opponent' : 'You');
 
 /* where a line starts once any dots are done */
-const opening_ = (style: Style, emoji: boolean): Phase => (style === 'envelope' ? 'travel' : emoji ? 'flip' : 'speak');
+const opening_ = (style: Style, line: Line): Phase => {
+  const emoji = isEmoji(line.text);
+  if (style === 'envelope') return 'travel';
+  if (style === 'dropin') return emoji && !(line.from === 'me' && line.away) ? 'travel' : 'speak';
+  return emoji ? 'flip' : 'speak';
+};
 
 function place(line: Line, style: Style, phase: Phase): Arrival {
   const side = sideOf[line.from];
-  const over = style === 'envelope' && phase !== 'typing' ? other(side) : side;
+  const over = style !== 'speak' && phase !== 'typing' ? other(side) : side;
   return { ...line, side, over, emoji: isEmoji(line.text), phase, style };
 }
 
 /* what follows each phase; nothing means it is over */
-function next({ phase, style, emoji, from, read }: Arrival): Phase | undefined {
-  if (phase === 'typing') return opening_(style, emoji);
-  if (phase === 'travel') return from === 'me' && !read ? 'leave' : emoji ? 'flip' : 'speak';
+function next(now: Arrival): Phase | undefined {
+  const { phase, style, emoji, from, read, away } = now;
+  if (phase === 'typing') return opening_(style, now);
+  if (phase === 'travel') return style === 'envelope' && from === 'me' && !read && away ? 'leave' : emoji ? 'flip' : 'speak';
   if (phase === 'speak') return style === 'envelope' ? 'fold' : 'leave';
   if (phase === 'leave') return undefined;
   return 'leave';
 }
 
-function seconds({ phase, style, emoji, from, typing }: Arrival, reduced: boolean) {
+function seconds({ phase, style, emoji, from, typing, away }: Arrival, reduced: boolean) {
   const { envelope, drop, speak, flip } = timing;
+  const landing = reduced ? 0 : drop.appear + drop.widen + drop.glide + drop.squash;
   if (phase === 'typing') return typing!;
-  if (phase === 'travel') return reduced ? 0 : envelope.fly + envelope.bounce;
+  if (phase === 'travel') return reduced ? 0 : style === 'envelope' ? envelope.fly + envelope.settle : landing;
   if (phase === 'flip') return flip.turn + flip.loop;
-  if (phase === 'fold') return reduced ? 0 : envelope.unfold;
-  if (phase === 'leave') return style === 'dropin' && !emoji ? drop.up : style === 'speak' && !emoji ? speak.leave : flip.turn;
-  if (style === 'envelope') return envelope.unfold + (from === 'me' ? envelope.mine : speak.hold);
-  if (style === 'dropin') return drop.line + drop.fall + drop.swing + speak.hold;
+  if (phase === 'fold') return reduced ? 0 : envelope.close;
+  if (phase === 'leave') return style === 'envelope' ? envelope.arc : style === 'dropin' ? drop.chat : emoji ? flip.turn : speak.leave;
+  if (style === 'envelope') return (reduced ? 0 : envelope.grow + envelope.flap + envelope.card) + envelope.hold;
+  if (style === 'dropin') return landing + (from === 'me' && away ? drop.offline : drop.hold);
   return speak.hold;
 }
 
@@ -92,11 +99,14 @@ function useArrivals(style: Style, muted: boolean, held: boolean, arrive: (line:
     const timer = setTimeout(() => {
       const line = queue[0];
       setQueue((all) => all.slice(1));
-      if (line.read) open.current();
+      /* only an envelope has something to open; the others just turn the badge into the tick */
+      if (line.read && style !== 'envelope') {
+        open.current();
+        if (style === 'dropin') return;
+      }
       /* with no dots first, it lands as it starts */
       const id = line.from === 'opp' && !line.typing ? land.current(line) : line.id;
-      const emoji = isEmoji(line.text);
-      const phase = line.typing ? 'typing' : line.read ? (emoji ? 'flip' : 'speak') : opening_(style, emoji);
+      const phase = line.typing ? 'typing' : line.read ? (isEmoji(line.text) ? 'flip' : 'speak') : opening_(style, line);
       setCurrent(place({ ...line, id }, style, phase));
     }, timing.gap * 1000);
     return () => clearTimeout(timer);
@@ -108,6 +118,8 @@ function useArrivals(style: Style, muted: boolean, held: boolean, arrive: (line:
       const phase = next(current);
       if (!phase) return setCurrent(undefined);
       const id = current.phase === 'typing' ? land.current(current) : current.id;
+      /* he has seen it once it has played: the badge turns into the tick */
+      if (phase === 'leave' && current.from === 'me' && !current.away && current.style !== 'speak') open.current();
       setCurrent(place({ ...current, id }, current.style, phase));
     }, seconds(current, reduced) * 1000);
     return () => clearTimeout(timer);
@@ -115,6 +127,8 @@ function useArrivals(style: Style, muted: boolean, held: boolean, arrive: (line:
 
   return {
     arrival: held ? undefined : current,
+    /* a delivery of mine is using the badge's place on his ring */
+    docking: !held && !!current && current.style !== 'speak' && current.phase !== 'typing' && current.over === 'Opponent' && !(current.style === 'envelope' && current.phase === 'leave') && !(current.from === 'me' && current.phase === 'leave' && !current.away),
     /* something of mine is still in the air */
     flying: [...queue, ...(current?.phase === 'travel' ? [current] : [])].some((l) => l.from === 'me' && !l.read),
     say: (line: Line) => {
@@ -183,8 +197,8 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
 
   /* his message reaches me */
   const arrive = ({ text }: { text: string }) => {
-    /* with envelopes he opens mine as a step of its own, before this */
-    if (now.current.style !== 'envelope' || now.current.muted) opens();
+    /* with deliveries he opens mine as a step of its own, before this */
+    if (now.current.style === 'speak' || now.current.muted) opens();
     const id = add('opp', text);
     setSaid(isEmoji(text) ? `Saksham sent ${text} ${emojis[text]}` : `Saksham: ${text}`);
     if (!now.current.muted) buzz();
@@ -206,7 +220,7 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
     pending.current = setTimeout(
       () => {
         pending.current = undefined;
-        if (now.current.style === 'envelope' && now.current.waiting) read(id, mine);
+        if (now.current.style !== 'speak' && now.current.waiting) read(id, mine);
         /* words and a single emoji in turn, so both arrivals get seen */
         receive(replyTo(now.current.mood, (replies.current += 1) % 2 === 0), dots);
       },
@@ -220,7 +234,7 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
     const id = add('me', text);
     if (!now.current.muted) buzz();
     if (reply) answer(id, text);
-    say.current({ id, from: 'me', text, origin });
+    say.current({ id, from: 'me', text, origin, away: !synced });
     if (emoji || !reply) return id;
     setUsed((all) => ({ ...all, [text]: Date.now() }));
     setCooling(id);
@@ -231,7 +245,10 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
   useEffect(() => {
     if (synced === handledSync.current) return;
     handledSync.current = synced;
-    opens();
+    /* with envelopes he opens the one waiting on his ring */
+    const last = [...messages].reverse().find((m) => m.from === 'me' && !m.seenAt);
+    if (style === 'envelope' && !muted && last) read(last.id, last.text);
+    else opens();
   }, [synced]);
 
   const later = useRef({ receive, send, read });
@@ -244,7 +261,7 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
     const timers = [
       at(0, () => later.current.receive('Not over yet', timing.typing.max)),
       at(1, () => (mine = later.current.send('Coming for you', undefined, false)!)),
-      at(2, () => now.current.style === 'envelope' && later.current.read(mine, 'Coming for you')),
+      at(2, () => now.current.style !== 'speak' && later.current.read(mine, 'Coming for you')),
       at(3, () => later.current.receive('🎉', 0)),
     ];
     return () => timers.forEach(clearTimeout);
@@ -260,7 +277,8 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
     firstUnread: unseen[0]?.id,
     arrival: stage.arrival,
     /* what the envelope on his avatar says */
-    delivery: waiting ? (style === 'envelope' && stage.flying ? undefined : ('waiting' as const)) : tick ? ('seen' as const) : undefined,
+    delivery: stage.docking || (style !== 'speak' && stage.flying) ? undefined : waiting ? ('waiting' as const) : tick ? ('seen' as const) : undefined,
+    style,
     big,
     play: (emoji: string, from: Who, source: HTMLElement, spot: Spot) => setBig({ n: (taps.current += 1), emoji, side: sideOf[from], source, ...spot }),
     endBig: () => setBig(undefined),

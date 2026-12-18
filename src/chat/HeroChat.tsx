@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
 import { sideClass, type Side } from '../components/atoms';
 import { Emoji } from './Emoji';
+import { Flap } from './Delivery';
 import { emojis } from './data';
 import { spot } from './spot';
 import type { Chat } from './useChat';
@@ -17,6 +18,7 @@ export function HeroAvatar({ side, chat, crowded, children }: { side: Side; chat
   const [back, setBack] = useState(flip);
   if (flip && back?.id !== flip.id) setBack(flip);
   const turn = { duration: timing.flip.turn };
+  const slot = chat.style !== 'speak';
   const delivery = side === 'Opponent' ? chat.delivery : undefined;
   return (
     <>
@@ -49,17 +51,23 @@ export function HeroAvatar({ side, chat, crowded, children }: { side: Side; chat
         {delivery && (
           <motion.span
             key={delivery}
-            className={`chat-receipt${crowded ? ' is-left' : ''}`}
+            className={`chat-receipt${slot ? ` is-slot is-${delivery}` : crowded ? ' is-left' : ''}`}
             role="img"
             aria-label={delivery === 'seen' ? 'Seen by Saksham' : 'Saksham has not opened the app yet'}
-            initial={{ opacity: 0, scale: reduced ? 1 : 0 }}
+            initial={{ opacity: 0, scale: reduced || slot ? 1 : 0 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={reduced || delivery === 'seen' ? { opacity: 0 } : { scale: [1, 1.2, 0], transition: { duration: 0.3 } }}
-            transition={reduced ? { duration: 0.2 } : timing.grow}
+            exit={reduced || slot || delivery === 'seen' ? { opacity: 0 } : { scale: [1, 1.2, 0], transition: { duration: 0.3 } }}
+            transition={reduced || slot ? { duration: 0.2 } : timing.grow}
           >
+            {slot && delivery === 'waiting' ? (
+              <span className="chat-docked side-you">
+                <Flap open={false} />
+              </span>
+            ) : (
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               {delivery === 'seen' ? <path d="M5 12l5 5 9-10" /> : <path d="M3 6h18v12H3zM3 7l9 7 9-7" />}
             </svg>
+            )}
           </motion.span>
         )}
       </AnimatePresence>

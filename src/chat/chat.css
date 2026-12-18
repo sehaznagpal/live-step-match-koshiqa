@@ -205,55 +205,125 @@
   stroke-linejoin: round;
 }
 
-.chat-hang {
+.chat-letter {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 0;
   height: 0;
 }
 
-.chat-pendulum {
+.chat-letter-body,
+.chat-island,
+.chat-docked {
+  border: 2px solid var(--text-on-color);
+  background: var(--side-strong);
+  color: var(--text-on-color);
+  pointer-events: auto;
+}
+
+.chat-letter-body {
+  position: absolute;
+  padding: 0;
+}
+
+.chat-letter-body:disabled,
+.chat-island:disabled {
+  pointer-events: none;
+}
+
+.chat-island {
   position: absolute;
   top: 0;
   left: 0;
-  transform-origin: 0 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
 }
 
-.chat-line {
+.chat-flap {
   position: absolute;
   top: 0;
   left: 0;
-  width: 1px;
-  background: var(--side-mid);
-  transform-origin: top;
-}
-
-.chat-weight {
-  position: absolute;
-  left: 0;
-  display: flex;
-  justify-content: center;
-  width: 0;
-}
-
-.chat-weight .chat-speech,
-.chat-weight .chat-sizer {
-  bottom: 0;
-}
-
-.chat-letter {
-  position: absolute;
-  top: -10px;
-  left: -14px;
-  width: 28px;
-  height: 20px;
-}
-
-.chat-letter svg {
+  width: 100%;
+  height: 60%;
   overflow: visible;
   fill: var(--side-strong);
   stroke: var(--text-on-color);
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linejoin: round;
+  transform-origin: 50% 0;
+}
+
+/* avatar, then one line of text */
+.chat-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chat-card img:first-child {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.chat-measure {
+  position: absolute;
+  visibility: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chat-measure i {
+  display: block;
+  width: 24px;
+}
+
+.chat-ripple {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid var(--side-mid);
+  border-radius: 50%;
+}
+
+/* the badge slot on the ring: the lower corner facing the middle of the hero */
+.chat-receipt.is-slot {
+  top: calc(85.4% - 10px);
+  right: auto;
+  bottom: auto;
+  left: calc(14.6% - 10px);
+}
+
+.chat-receipt.is-slot.is-waiting {
+  background: none;
+}
+
+.chat-docked {
+  position: relative;
+  width: 20px;
+  height: 16px;
+  border-radius: 4px;
+  animation: chat-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes chat-breathe {
+  50% {
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-docked {
+    animation: none;
+  }
 }
 
 .chat-dots {
