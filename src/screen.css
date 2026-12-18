@@ -1322,9 +1322,9 @@
 
 /* Players as rows */
 .sb-rows .sb-row {
-  /* fixed number columns against the page margin; the names get the rest */
-  grid-template-columns: minmax(0, 1fr) 80px 100px;
-  column-gap: 24px;
+  /* two equal number columns as one group at the page margin; the names get the rest */
+  grid-template-columns: minmax(0, 1fr) 82px 82px;
+  column-gap: 6px;
   height: 56px;
 }
 
@@ -1332,18 +1332,12 @@
   align-items: baseline;
 }
 
-.sb-rows .sb-head .stat-label img {
-  align-self: center;
-  /* onto the middle of the text, not of its line box */
-  translate: 0 -2px;
-}
-
 .sb.sb-rows .stat-side {
-  align-items: flex-end;
+  align-items: center;
 }
 
 .sb-rows .stat-label {
-  justify-content: flex-end;
+  justify-content: center;
   color: var(--text-muted);
   font-size: 13px;
 }
@@ -2107,15 +2101,6 @@
   color: var(--text-muted);
 }
 
-/* Spread score reads as one centred column under its header */
-.sb.sb-rows .sb-row:not(.sb-head) > :nth-child(3) {
-  align-items: center;
-}
-
-.sb.sb-rows .sb-row > :nth-child(3) {
-  justify-content: center;
-}
-
 /* Corner pill: shoe top left, pill top right, then the title and the button down the left edge */
 .phone .shoe-tiles.is-styled .shoe-tile.is-row.layout-corner {
   gap: 0;
@@ -2167,10 +2152,10 @@
   margin-top: 6px;
 }
 
-/* Used: solid grey with an orange result. Flame orange always means steps from a Shoe, whoever's it is */
+/* Used: solid grey with the result in its player's colour */
 .phone .shoe-tiles.is-styled .shoe-tile.is-row .row-line.is-used {
-  background: color-mix(in srgb, var(--accent-flame) 14%, var(--bg-card));
-  color: color-mix(in srgb, var(--accent-flame) 62%, #000);
+  background: color-mix(in srgb, var(--side) 14%, var(--bg-card));
+  color: var(--side-strong);
   font-weight: 600;
 }
 
