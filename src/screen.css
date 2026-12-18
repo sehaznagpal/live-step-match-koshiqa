@@ -1236,13 +1236,13 @@
 
 /* Centred: compact, with the side columns out near the edges */
 .summary.sb.sb-centred {
-  grid-template-columns: 112px minmax(0, 1fr) 112px;
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
   column-gap: 0;
   padding: 12px;
 }
 
 .sb-centred .sb-title {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .sb-centred .sb-line {
@@ -1254,7 +1254,30 @@
 }
 
 .sb-centred .sb-foot {
-  margin-top: 12px;
+  margin-top: 8px;
+}
+
+/* Players as rows: compact */
+.summary.sb.sb-rows {
+  padding: 12px 16px;
+}
+
+.sb-rows .sb-head {
+  margin-bottom: 8px;
+}
+
+.sb.sb-rows .sb-line {
+  height: 44px;
+}
+
+/* Table is on the page, so it keeps the sections' title-to-content gap */
+.sb-table .sb-head {
+  margin-bottom: 16px;
+}
+
+/* the same 40px above, from the handle, as between the other sections */
+.content .summary.sb {
+  margin-top: 24px;
 }
 
 /* dividers are drawn over the row, so they add nothing to its height */
@@ -1319,7 +1342,7 @@
 /* hung outside the number, so it never moves it */
 .value-shoe {
   position: absolute;
-  top: 2px;
+  top: 0;
   right: calc(100% + 8px);
   display: flex;
 }

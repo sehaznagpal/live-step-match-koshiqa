@@ -55,7 +55,7 @@ function Value({ kind, side, props, onPop }: { kind: Kind; side: Who; props: Pro
           <CountUp value={value} />
           {shoe && (
             <span className="value-shoe" role="img" aria-label="Includes 2× Shoe boost">
-              <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={20} />
+              <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={24} />
             </span>
           )}
         </span>
