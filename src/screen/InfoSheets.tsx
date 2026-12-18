@@ -5,7 +5,8 @@ import { CountUp } from '../components/animated';
 import { Glyph, ShoeIcon, sideClass, type Side } from '../components/atoms';
 import { stepCap, spreadMax, pointsMax, type Numbers } from './data';
 
-export type InfoSheetKind = 'steps' | 'points' | 'spread' | 'opp';
+export type InfoSheetKind = 'steps' | 'points' | 'spread' | 'opp' | 'oppSteps' | 'oppSpread' | 'shoe' | 'oppShoe';
+type OldKind = 'steps' | 'points' | 'spread' | 'opp';
 
 const Still = createContext(false);
 
@@ -140,7 +141,7 @@ function StepsBody({ you, bonus }: { you: Numbers; bonus: number }) {
           Keeps the match fair, not an endurance test.
         </Rule>
         <Rule tone="flame" icon={<ShoeIcon size={23} />} title="2× Shoe doubles a 30-min slot">
-          Only steps under the 15,000 cap get doubled.
+          2× Boosted steps go beyond the 15,000 cap.
         </Rule>
         <Rule icon={<Icon name="spread" />} title="Spread Score never stops">
           Steps past the cap still build it.
@@ -292,22 +293,22 @@ function PointsBody({ side, numbers, open, onToggle }: { side: Side; numbers: Nu
   );
 }
 
-const titles: Record<InfoSheetKind, string> = {
+const titles: Record<OldKind, string> = {
   steps: 'Your steps',
   points: 'Your Match Points',
   spread: 'Spread Score',
   opp: "Saksham's Match Points",
 };
 
-const subtitles: Record<Exclude<InfoSheetKind, 'opp'>, string> = {
+const subtitles: Record<Exclude<OldKind, 'opp'>, string> = {
   steps: 'How your counted steps add up',
   points: 'Step Points + Spread Points. The most you can score is 1,000.',
   spread: 'Rewards moving across the day, not all at once',
 };
 
-export function InfoSheet({ kind, you, opp, youBonus, onClose }: { youBonus: number; kind: InfoSheetKind; you: Numbers; opp: Numbers; onClose: () => void }) {
+/* the sheet itself: how it opens, drags and closes. Shared by the old and new designs */
+export function SheetShell({ label, className = '', onClose, children }: { label: string; className?: string; onClose: () => void; children: ReactNode }) {
   const still = useReducedMotion() ?? false;
-  const [open, setOpen] = useState(false);
   const spring = still ? instant : info.spring;
   const fade = still ? instant : info.scrim;
   return (
@@ -322,10 +323,10 @@ export function InfoSheet({ kind, you, opp, youBonus, onClose }: { youBonus: num
           transition={fade}
         />
         <motion.div
-          className={`info-sheet${open ? ' info-sheet-expanded' : ''}`}
+          className={`info-sheet${className}`}
           role="dialog"
           aria-modal
-          aria-label={titles[kind]}
+          aria-label={label}
           initial={{ y: still ? 0 : '100%' }}
           animate={{ y: 0 }}
           exit={{ y: still ? 0 : '100%' }}
@@ -338,39 +339,49 @@ export function InfoSheet({ kind, you, opp, youBonus, onClose }: { youBonus: num
           }}
         >
           <span className="info-handle" />
-          <Block order={0} className="info-header">
-            <div className="info-title">
-              <h2>{titles[kind]}</h2>
-              {kind === 'opp' ? (
-                <p className="info-sync">
-                  <Glyph icon="Refresh" />
-                  Based on Saksham's last sync, 2h ago
-                </p>
-              ) : (
-                <p>{subtitles[kind]}</p>
-              )}
-            </div>
-            <Press className="icon-button icon-button-close" aria-label="Close" onClick={onClose}>
-              <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
-            </Press>
-          </Block>
-          {kind === 'steps' && <StepsBody you={you} bonus={youBonus} />}
-          {kind === 'spread' && <SpreadBody you={you} />}
-          {(kind === 'points' || kind === 'opp') && (
-            <PointsBody
-              side={kind === 'opp' ? 'Opponent' : 'You'}
-              numbers={kind === 'opp' ? opp : you}
-              open={open}
-              onToggle={() => setOpen((was) => !was)}
-            />
-          )}
-          <Block order={4}>
-            <Press className="info-done" onClick={onClose}>
-              Got it
-            </Press>
-          </Block>
+          {children}
         </motion.div>
       </motion.div>
     </Still.Provider>
+  );
+}
+
+export function InfoSheet({ kind: asked, you, opp, youBonus, onClose }: { youBonus: number; kind: InfoSheetKind; you: Numbers; opp: Numbers; onClose: () => void }) {
+  const kind = asked as OldKind;
+  const [open, setOpen] = useState(false);
+  return (
+    <SheetShell label={titles[kind]} className={open ? ' info-sheet-expanded' : ''} onClose={onClose}>
+      <Block order={0} className="info-header">
+        <div className="info-title">
+          <h2>{titles[kind]}</h2>
+          {kind === 'opp' ? (
+            <p className="info-sync">
+              <Glyph icon="Refresh" />
+              Based on Saksham's last sync, 2h ago
+            </p>
+          ) : (
+            <p>{subtitles[kind]}</p>
+          )}
+        </div>
+        <Press className="icon-button icon-button-close" aria-label="Close" onClick={onClose}>
+          <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
+        </Press>
+      </Block>
+      {kind === 'steps' && <StepsBody you={you} bonus={youBonus} />}
+      {kind === 'spread' && <SpreadBody you={you} />}
+      {(kind === 'points' || kind === 'opp') && (
+        <PointsBody
+          side={kind === 'opp' ? 'Opponent' : 'You'}
+          numbers={kind === 'opp' ? opp : you}
+          open={open}
+          onToggle={() => setOpen((was) => !was)}
+        />
+      )}
+      <Block order={4}>
+        <Press className="info-done" onClick={onClose}>
+          Got it
+        </Press>
+      </Block>
+    </SheetShell>
   );
 }

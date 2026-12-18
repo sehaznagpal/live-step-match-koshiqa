@@ -686,7 +686,7 @@ export function ShoesCard({
 }: {
   look: CardStyle;
   limit?: Limit;
-  onHelp: () => void;
+  onHelp: (side: Side) => void;
   theirsLive: boolean;
   mine?: Tile[];
   shoeState: 'Ready' | 'Live';
@@ -755,7 +755,7 @@ export function ShoesCard({
       )}
       {limit?.below && bar}
       <div className="shoe-help">
-        <Button kind="Text" label="How 2× Shoes work" onClick={onHelp} />
+        <Button kind="Text" label="How 2× Shoes work" onClick={() => onHelp(side)} />
       </div>
     </section>
   );

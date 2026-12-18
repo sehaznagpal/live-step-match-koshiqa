@@ -19,17 +19,44 @@ export const secondShoeBonus = 1800;
 export const oppShoeBonus = 1500;
 export const oppSecondShoeBonus = 1300;
 
-const you: Numbers = { points: 794, steps: 11400, spread: 70, stepPoints: 532, spreadPoints: 262 };
+/* steps counted hour by hour from 6 AM; every total and Spread Score comes from these */
+export const youHours = [400, 1000, 1000, 1000, 1000, 1100, 1600, 2100, 1100, 1500, 1040];
+export const oppHours = [1050, 1100, 1300, 1200, 1500, 1700, 1000, 1800];
+export const firstHour = 6;
+
+export const oppLiveBonus = 640;
+export const liveBonus = 1240;
+
+const you: Numbers = { points: 794, steps: 12840, spread: 52, stepPoints: 599, spreadPoints: 195 };
 
 export const snapshot: Snapshot = {
   you,
-  opp: { points: 647, steps: 9520, spread: 54, stepPoints: 444, spreadPoints: 203 },
+  opp: { points: 647, steps: 10650, spread: 40, stepPoints: 497, spreadPoints: 150 },
 };
 
 export const jumpPoints = { You: 75, Opponent: 50 };
 
+/* points split by the rules. "steps" is Total steps; "boosted" of them came from 2× Shoes */
+export const split = ({ steps, spread }: Numbers, boosted: number) => {
+  const normal = Math.min(stepCap, steps - boosted);
+  const toPoints = (n: number) => Math.round((n * pointsMax.steps) / stepCap);
+  const normalPoints = toPoints(normal);
+  const boostPoints = toPoints(normal + boosted) - normalPoints;
+  const spreadPoints = Math.round((spread * pointsMax.spread) / spreadMax);
+  return { normal, boosted, total: normal + boosted, normalPoints, boostPoints, spreadPoints, points: normalPoints + boostPoints + spreadPoints };
+};
+
+export type Split = ReturnType<typeof split>;
+
+/* the screen's numbers, kept in step with the split */
+export const scored = (numbers: Numbers, boosted: number): Numbers => {
+  const s = split(numbers, boosted);
+  return { ...numbers, steps: s.total, points: s.points, stepPoints: s.normalPoints + s.boostPoints, spreadPoints: s.spreadPoints };
+};
+
+/* newly synced points arrive as the steps that earn them */
 export const withBonus = ({ you, opp }: Snapshot, bonus: { You: number; Opponent: number }): Snapshot => {
-  const add = (n: Numbers, more: number) => ({ ...n, points: n.points + more, stepPoints: n.stepPoints + more });
+  const add = (n: Numbers, more: number) => ({ ...n, steps: n.steps + Math.round((more * stepCap) / pointsMax.steps) });
   return { you: add(you, bonus.You), opp: add(opp, bonus.Opponent) };
 };
 

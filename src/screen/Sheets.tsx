@@ -33,12 +33,19 @@ function Sheet({ label, title, onClose, children }: { label: string; title: stri
   );
 }
 
-export function RewardSheet({ onClose }: { onClose: () => void }) {
+export function RewardSheet({ plain, onClose }: { plain: boolean; onClose: () => void }) {
   return (
     <Sheet label="Booster Card" title="Booster Card" onClose={onClose}>
       <img className="reward-art" src="/assets/booster-card.png" width={249} height={240} alt="Booster Card" />
       <p className="reward-text">You're playing for a Booster Card.</p>
-      <RewardRows />
+      {plain ? (
+        <div className="reward-plain">
+          <p>Win this match and your best day this week counts double.</p>
+          <span>1 Community match a week</span>
+        </div>
+      ) : (
+        <RewardRows />
+      )}
     </Sheet>
   );
 }

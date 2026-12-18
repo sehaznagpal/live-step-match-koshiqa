@@ -47,7 +47,7 @@ function Value({ kind, side, props, onPop }: { kind: Kind; side: 'you' | 'opp'; 
       <Press
         className="value hit"
         aria-label={`${side === 'you' ? 'Your' : "Saksham's"} ${names[kind]}: ${fmt(value)} of ${fmt(max[kind])}`}
-        onClick={(event) => (shoe ? onPop!(side, event.currentTarget) : props.onOpen(side === 'you' ? kind : 'opp'))}
+        onClick={(event) => (shoe ? onPop!(side, event.currentTarget) : props.onOpen(side === 'you' ? kind : kind === 'steps' ? 'oppSteps' : 'oppSpread'))}
       >
         <span className="value-number">
           <CountUp value={value} />
@@ -161,7 +161,7 @@ function PlayerRing({ side, props }: { side: 'you' | 'opp'; props: Props }) {
               key={kind}
               className={`ring-${kind}`}
               aria-label={`${who[side]} ${names[kind]}: ${fmt(value)} of ${fmt(max[kind])}`}
-              onClick={() => props.onOpen(side === 'you' ? kind : 'opp')}
+              onClick={() => props.onOpen(side === 'you' ? kind : kind === 'steps' ? 'oppSteps' : 'oppSpread')}
             >
               {kind === 'steps' ? short(value) : value}
             </Press>
@@ -214,7 +214,7 @@ function StatRing({ kind, props }: { kind: Kind; props: Props }) {
             key={side}
             className={`ring-pill hit side-${side}`}
             aria-label={`${who[side]} ${names[kind]}: ${fmt(total(props, side, kind))} of ${fmt(max[kind])}`}
-            onClick={() => props.onOpen(side === 'you' ? kind : 'opp')}
+            onClick={() => props.onOpen(side === 'you' ? kind : kind === 'steps' ? 'oppSteps' : 'oppSpread')}
           >
             {fmt(total(props, side, kind))}
           </Press>
@@ -232,7 +232,7 @@ function ClassicRing({ side, props }: { side: 'you' | 'opp'; props: Props }) {
       <Press
         className="classic-dial"
         aria-label={`${who[side]} steps: ${percent}% of 15,000`}
-        onClick={() => props.onOpen(side === 'you' ? 'steps' : 'opp')}
+        onClick={() => props.onOpen(side === 'you' ? 'steps' : 'oppSteps')}
       >
         <svg viewBox="0 0 120 120" aria-hidden>
           <Arc r={54} width={10} value={share(props, side, 'steps')} color={`var(--${side})`} shown={shown} />

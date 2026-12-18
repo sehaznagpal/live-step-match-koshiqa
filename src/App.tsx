@@ -77,6 +77,9 @@ export function App() {
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}
                 cardStyle={selection['card-style'] as CardStyle}
+                sheetStyle={selection.sheets as 'new' | 'current'}
+                pointsStyle={selection['points-sheet'] as 'bar' | 'vs'}
+                spreadStyle={selection['spread-sheet'] as 'day' | 'hour'}
                 limitBelow={selection['limit-pos'] === 'below'}
               />
             </div>

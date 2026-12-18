@@ -149,6 +149,23 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
     ],
   },
   {
+    title: 'Info sheets',
+    groups: [
+      group('sheets', 'Sheets', 'new', [
+        ['new', 'New'],
+        ['current', 'Current'],
+      ]),
+      group('points-sheet', 'Step Match Points', 'bar', [
+        ['bar', 'Stacked bar'],
+        ['vs', 'You vs Saksham'],
+      ]),
+      group('spread-sheet', 'Spread Score', 'day', [
+        ['day', 'Your day'],
+        ['hour', 'Example hour'],
+      ]),
+    ],
+  },
+  {
     title: 'Colours',
     groups: [
       colours,

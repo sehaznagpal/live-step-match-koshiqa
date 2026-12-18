@@ -7,13 +7,14 @@ import { ShoeSheet, ShoesCard, slots, type BarText, type LimitStyle, type ShoeSh
 import { PointsOverview, type EmptyHours } from '../components/analytics';
 import { Collapsed } from './Collapsed';
 import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
-import { jumpPoints, oppSecondShoeBonus, oppShoeBonus, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, myLive, type MyShoe, type OppShoe } from './data';
+import { jumpPoints, oppSecondShoeBonus, oppShoeBonus, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, scored, split, liveBonus, oppLiveBonus, myLive, type MyShoe, type OppShoe } from './data';
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 import { ShoeAlert, type Reminder } from './Alert';
 import { ShoeFinish } from './ShoeFinish';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
+import { NewSheet, type PointsStyle, type SpreadStyle } from './NewSheets';
 import { Takeover } from './Takeover';
 import { RewardSheet } from './Sheets';
 import { CapReached } from './CapReached';
@@ -40,7 +41,13 @@ export function LiveScreen({
   shoeSteps,
   barText,
   cardStyle,
+  sheetStyle,
+  pointsStyle,
+  spreadStyle,
 }: {
+  sheetStyle: 'new' | 'current';
+  pointsStyle: PointsStyle;
+  spreadStyle: SpreadStyle;
   capped: boolean;
   maxed: number;
   shoeSteps: ShoeSteps;
@@ -104,8 +111,11 @@ export function LiveScreen({
   const [celebrate, setCelebrate] = useState<{ side: Side; n: number }>();
   const data = withBonus(snapshot, bonus);
   const myBonus = (used > 0 ? shoeBonus : 0) + (spent ? secondShoeBonus : 0);
-  const walked = capped ? stepCap : data.you.steps - myBonus;
-  const board = capped ? { ...data, you: { ...data.you, steps: walked + myBonus } } : data;
+  /* steps a 2× Shoe added, counting one that is still running */
+  const myBoost = myBonus + (boosted ? liveBonus : 0);
+  const oppBoost = oppShoe === 'live' ? oppLiveBonus : oppShoe === 'used' ? oppShoeBonus : oppShoe === 'both' ? oppShoeBonus + oppSecondShoeBonus : 0;
+  const walked = capped ? stepCap : data.you.steps - myBoost;
+  const board = { you: scored({ ...data.you, steps: walked + myBoost }, myBoost), opp: scored(data.opp, oppBoost) };
   const shoeOpen = sheet === 'open' || sheet === 'pick';
   const theirs = oppShoes[oppShoe];
   const oppLive = oppShoe === 'live';
@@ -170,7 +180,10 @@ export function LiveScreen({
     setPickedFromSheet(fromSheet);
     setSheet('pick');
   };
-  const infoKind = sheet === 'steps' || sheet === 'points' || sheet === 'spread' || sheet === 'opp' ? sheet : null;
+  const infoKind = sheet !== 'closed' && sheet !== 'open' && sheet !== 'pick' && sheet !== 'reward' ? sheet : null;
+  /* the old sheets have no Saksham or 2× Shoe pages of their own */
+  const open = (kind: InfoSheetKind) =>
+    setSheet(sheetStyle !== 'current' ? kind : kind === 'oppSteps' || kind === 'oppSpread' ? 'opp' : kind === 'shoe' || kind === 'oppShoe' ? 'steps' : kind);
   const close = () => setSheet('closed');
   const openPrize = () => setSheet('reward');
   const shoeState = boosted ? 'Live' : 'Ready';
@@ -183,7 +196,7 @@ export function LiveScreen({
     <ScrollRootContext.Provider value={scroller}>
       <div className="screen">
         <div className="scroller" ref={scroller}>
-          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={data} onOpen={(side) => setSheet(side === 'You' ? 'points' : 'opp')} />
+          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
@@ -194,9 +207,9 @@ export function LiveScreen({
                 opp:
                   oppShoe === 'unused'
                     ? undefined
-                    : { live: oppLive, count: oppShoe === 'both' ? 2 : 1, bonus: oppShoeBonus + (oppShoe === 'both' ? oppSecondShoeBonus : 0) },
+                    : { live: oppLive, count: oppShoe === 'both' ? 2 : 1, bonus: oppBoost },
               }}
-              onOpen={setSheet}
+              onOpen={open}
               variant={summary}
             />
           </div>
@@ -208,7 +221,7 @@ export function LiveScreen({
                 if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
               }}
             >
-              <ShoesCard look={cardStyle} limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
+              <ShoesCard look={cardStyle} limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={(who) => open(who === 'You' ? 'shoe' : 'oppShoe')} />
             </div>
             <PointsOverview emptyHours={emptyHours} />
           </div>
@@ -231,7 +244,7 @@ export function LiveScreen({
           style={{ opacity: progress, y: reduced ? 0 : y, pointerEvents: collapsed ? 'auto' : 'none' }}
           inert={!collapsed}
         >
-          <Collapsed youLive={boosted} oppLive={oppLive} data={data} shown={collapsed} onClick={scrollToTop} />
+          <Collapsed youLive={boosted} oppLive={oppLive} data={board} shown={collapsed} onClick={scrollToTop} />
         </motion.div>
 
         <div className="nav-fade" aria-hidden />
@@ -250,7 +263,7 @@ export function LiveScreen({
               shoesLeft={shoesLeft}
               theirs={theirs.tiles}
               onTab={setSide}
-              onHelp={() => setSheet('steps')}
+              onHelp={() => open(side === 'You' ? 'shoe' : 'oppShoe')}
               onClose={close}
               onUse={() => openSlotPicker(true)}
               onCancel={() => setSheet(pickedFromSheet ? 'open' : 'closed')}
@@ -261,8 +274,27 @@ export function LiveScreen({
               }}
             />
           )}
-          {infoKind && <InfoSheet key={infoKind} kind={infoKind} youBonus={myBonus} you={board.you} opp={board.opp} onClose={close} />}
-          {sheet === 'reward' && <RewardSheet key="reward" onClose={close} />}
+          {infoKind &&
+            (sheetStyle === 'current' ? (
+              <InfoSheet key={infoKind} kind={infoKind} youBonus={myBonus} you={board.you} opp={board.opp} onClose={close} />
+            ) : (
+              <NewSheet
+                key={infoKind}
+                kind={infoKind}
+                pointsStyle={pointsStyle}
+                spreadStyle={spreadStyle}
+                you={split({ ...data.you, steps: walked + myBoost }, myBoost)}
+                opp={split(data.opp, oppBoost)}
+                spread={{ you: data.you.spread, opp: data.opp.spread }}
+                shoes={{
+                  you: [0, 1].map((i) => (i < used ? [shoeBonus, secondShoeBonus][i] : i === used && boosted ? liveBonus : 0)),
+                  opp: oppShoe === 'live' ? [oppLiveBonus, 0] : [oppShoe === 'unused' ? 0 : oppShoeBonus, oppShoe === 'both' ? oppSecondShoeBonus : 0],
+                }}
+                live={{ you: boosted ? used : -1, opp: oppLive ? 0 : -1 }}
+                onClose={close}
+              />
+            ))}
+          {sheet === 'reward' && <RewardSheet key="reward" plain={sheetStyle !== 'current'} onClose={close} />}
         </AnimatePresence>
 
         <AnimatePresence>

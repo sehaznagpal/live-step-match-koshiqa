@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { chart, disclose, toggle } from '../motion';
 import { Pressable, ScrollRootContext, useFillInView } from './atoms';
 import { HoursHeading, HourMark } from './breakdown';
+import { oppHours, youHours } from '../screen/data';
 
 export function SegmentedToggle<T extends string>({
   options,
@@ -51,19 +52,18 @@ function HourRow({ state, hour, you, opp, diff, flash }: { state: HourState; hou
   );
 }
 
+const commas = (n: number) => n.toLocaleString('en-US');
+
+/* newest hour first: the one still to come, the unsynced ones, then the hours both players have */
 const hours: [HourState, string, string, string][] = [
   ['Not played', '–', '–', '–'],
-  ['Not synced', '1,032', '–', '–'],
-  ['Not synced', '1,900', '–', '–'],
-  ['Not synced', '1,500', '–', '–'],
-  ['Won', '2,100', '1,800', '+300'],
-  ['Won', '1,600', '1,000', '+600'],
-  ['Lost', '1,100', '1,300', '−200'],
-  ['Lost', '500', '1,200', '−700'],
-  ['Lost', '600', '900', '−300'],
-  ['Lost', '900', '1,100', '−200'],
-  ['Lost', '800', '950', '−150'],
-  ['Lost', '250', '350', '−100'],
+  ...youHours
+    .map((you, i): [HourState, string, string, string] => {
+      if (i >= oppHours.length) return ['Not synced', commas(you), '–', '–'];
+      const diff = you - oppHours[i];
+      return [diff >= 0 ? 'Won' : 'Lost', commas(you), commas(oppHours[i]), `${diff >= 0 ? '+' : '−'}${commas(Math.abs(diff))}`];
+    })
+    .reverse(),
 ];
 
 const num = (value: string) => Number(value.replace(/,/g, ''));
@@ -91,12 +91,12 @@ const SQUARE_STEP = SQUARE * (1 + GAP_RATIO);
 
 type Point = [hour: number, y: number];
 const yourSteps: Point[] = [
-  [0, 118], [6, 118], [7, 114.7], [8, 104.7], [9, 97.2], [10, 92.2], [11, 88.1],
-  [12, 79], [13, 65.7], [14, 48.2], [15, 35.8], [16, 20], [16.43, 11.4],
+  [0, 118], [6, 118], [7, 114.7], [8, 106.4], [9, 98.1], [10, 89.8], [11, 81.4],
+  [12, 72.3], [13, 59], [14, 41.6], [15, 32.4], [16, 20], [16.43, 11.4],
 ];
 const theirSteps: Point[] = [
-  [0, 118], [6, 118], [7, 113.8], [8, 102.2], [9, 93.1], [10, 85.6], [11, 75.6],
-  [12, 64.8], [13, 56.5], [14, 41.6], [14.43, 29.5],
+  [0, 118], [6, 118], [7, 109.3], [8, 100.1], [9, 89.3], [10, 79.4], [11, 66.9],
+  [12, 52.8], [13, 44.5], [14, 29.5], [14.43, 29.5],
 ];
 const line = (points: Point[]) =>
   points.map(([hour, y], i) => `${i ? 'L' : 'M'}${hourX(hour).toFixed(1)} ${y}`).join('');
