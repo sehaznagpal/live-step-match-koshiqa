@@ -3,7 +3,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
 import { Pressable } from '../components/atoms';
 import { emojis, fullSet, isEmoji, suggested, type MatchMood } from './data';
-import { clock, type Chat, type Message } from './useChat';
+import { clock, type Chat, type Who } from './useChat';
+import { Emoji } from './Emoji';
 
 export type Target = { id: number; n: number };
 
@@ -35,15 +36,37 @@ function useTrap(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   }, []);
 }
 
-/* emoji in a row from one person share a line */
-type Item = { id: number; from: Message['from']; at: number; text: string; emoji: boolean };
-const grouped = (messages: Message[]) =>
-  messages.reduce<Item[]>((all, m) => {
-    const last = all[all.length - 1];
-    if (last?.emoji && isEmoji(m.text) && last.from === m.from && m.at - last.at < 30) last.text += m.text;
-    else all.push({ id: m.id, from: m.from, at: m.at, text: m.text, emoji: isEmoji(m.text) });
-    return all;
+/* rests until it scrolls into view, plays once; a tap plays it again, large too */
+function ThreadEmoji({ char, from, chat }: { char: string; from: Who; chat: Chat }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [play, setPlay] = useState(0);
+  useEffect(() => {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setPlay(1);
+        seen.disconnect();
+      },
+      { threshold: 0.8 },
+    );
+    seen.observe(ref.current!);
+    return () => seen.disconnect();
   }, []);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="chat-emoji-line"
+      aria-label={`${emojis[char]}. Play large`}
+      onClick={() => {
+        setPlay((n) => n + 1);
+        chat.play(char, from);
+      }}
+    >
+      <Emoji char={char} size={56} play={play} />
+    </button>
+  );
+}
 
 function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target; tall: boolean; onExpand: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -51,6 +74,8 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
   const [newFrom] = useState(chat.firstUnread);
   const [scrolled, setScrolled] = useState(false);
   const [hit, setHit] = useState<number>();
+  /* only what arrives from now on settles in */
+  const [start] = useState(chat.messages[chat.messages.length - 1].id);
 
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight });
@@ -66,7 +91,7 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
     return () => clearTimeout(timer);
   }, [target]);
 
-  const items = grouped(chat.messages);
+  const items = chat.messages;
   const mine = [...chat.messages].reverse().find((m) => m.from === 'me');
   const under = [...items].reverse().find((i) => i.from === 'me')?.id;
   const status = mine?.seenAt ? `Seen ${clock(mine.seenAt)}` : 'Saksham will see this when they open the app';
@@ -90,9 +115,9 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
           <Fragment key={m.id}>
             {stamped && <p className="chat-time">{clock(m.at)}</p>}
             {m.id === newFrom && <p className="chat-new side-opp">New</p>}
-            <div data-id={m.id} className={`chat-row ${m.from === 'me' ? 'side-you' : 'side-opp'}${hit === m.id ? ' is-hit' : ''}`}>
+            <div data-id={m.id} className={`chat-row ${m.from === 'me' ? 'side-you' : 'side-opp'}${hit === m.id ? ' is-hit' : ''}${m.id > start ? ' is-new' : ''}`}>
               {m.from === 'opp' && <span className="chat-face">{first && <img src="/assets/avatar-opp.jpg" width={24} height={24} alt="Saksham" />}</span>}
-              <p className={m.emoji ? 'chat-emoji-line' : 'chat-pill'}>{m.text}</p>
+              {isEmoji(m.text) ? <ThreadEmoji char={m.text} from={m.from} chat={chat} /> : <p className="chat-pill">{m.text}</p>}
             </div>
             {m.id === under && <p className="chat-status">{status}</p>}
           </Fragment>
@@ -203,7 +228,7 @@ export function Dock({ chat, mood, target, onClose }: { chat: Chat; mood: MatchM
         <div className="chat-emojis" role="group" aria-label="Emoji">
           {Object.entries(emojis).map(([emoji, name]) => (
             <Pressable key={emoji} className="chat-emoji" aria-label={name} onClick={() => chat.send(emoji)}>
-              {emoji}
+              <Emoji char={emoji} size={28} />
             </Pressable>
           ))}
         </div>

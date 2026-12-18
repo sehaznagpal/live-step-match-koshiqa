@@ -10,7 +10,7 @@ export type OptionGroup = {
   label: string;
   hint?: string;
   recommended: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; note?: string }[];
 };
 
 export const colours: OptionGroup = {
@@ -58,6 +58,24 @@ export const states: OptionGroup[] = [
     ['late', 'At 10k steps'],
   ]),
 ];
+
+const chatGroup = (id: string, label: string, options: [string, string, string][]): OptionGroup => ({
+  id,
+  label,
+  recommended: options[0][0],
+  options: options.map(([optionId, name, note]) => ({ id: optionId, label: name, note })),
+});
+
+export const chatText = chatGroup('chat-text', 'Text arrives as', [
+  ['sweep', 'Broadcast sweep', 'Slides across the arena to the other player'],
+  ['drift', 'Drift and linger', 'Floats in, bobs, then leaves a dot'],
+  ['edge', 'Edge cue', 'A colour sweep on the sender’s side, then a slide-in'],
+]);
+
+export const chatEmoji = chatGroup('chat-emoji', 'Emoji arrives as', [
+  ['flip', 'Avatar flip', 'The avatar flips to show the emoji'],
+  ['drift', 'Drift and linger', 'Same as Drift for text'],
+]);
 
 export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
@@ -162,7 +180,7 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
 export const activation = ['shoe-button', 'takeover', 'takeover-from'];
 export const previewed = ['live-hero', 'live-badge', 'big-jump', 'shoe-steps', ...activation, 'sheets'];
 
-const groups = [...states, ...sections.flatMap((section) => section.groups)];
+const groups = [...states, chatText, chatEmoji, ...sections.flatMap((section) => section.groups)];
 
 export type Selection = Record<string, string>;
 

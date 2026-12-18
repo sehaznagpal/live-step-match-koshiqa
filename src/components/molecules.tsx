@@ -45,7 +45,7 @@ export function SwipeHint({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function TopBar({ onGift }: { onGift: () => void }) {
+export function TopBar({ onGift, onHelp }: { onGift: () => void; onHelp: () => void }) {
   return (
     <header className="top-bar">
       <div className="top-bar-left">
@@ -54,7 +54,7 @@ export function TopBar({ onGift }: { onGift: () => void }) {
       </div>
       <div className="top-bar-actions">
         <IconButton icon="Gift" onClick={onGift} />
-        <IconButton icon="Help" />
+        <IconButton icon="Help" onClick={onHelp} />
       </div>
     </header>
   );

@@ -13,7 +13,7 @@ export const phrases: Record<MatchMood | 'unsynced' | 'always', string[]> = {
   always: ['Nice pace!', 'Good game', 'Water break 💧', 'Respect 🙌'],
 };
 
-export const emojis: Record<string, string> = { '👏': 'clapping', '🔥': 'fire', '😂': 'laughing', '👀': 'eyes', '💪': 'flexed arm', '👟': 'shoe', '🐢': 'turtle' };
+export const emojis: Record<string, string> = { '👏': 'clapping', '😂': 'laughing', '👀': 'eyes', '💪': 'flexed arm', '🎉': 'party popper', '😮': 'surprised', '🙌': 'raised hands' };
 export const isEmoji = (text: string) => text in emojis;
 
 export const nearCapSteps = 13500;
@@ -34,6 +34,5 @@ const theirs: Record<MatchMood, keyof typeof phrases> = { leading: 'behind', beh
 
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
-/* a phrase for a phrase, a small burst for an emoji */
-export const replyTo = (mood: MatchMood, emoji: boolean): string[] =>
-  emoji ? Array<string>(3).fill(pick(['👏', '😂', '👀', '💪'])) : [pick([...phrases[theirs[mood]], ...phrases.always])];
+/* a fitting phrase, or one emoji */
+export const replyTo = (mood: MatchMood, emoji: boolean): string => pick(emoji ? Object.keys(emojis) : [...phrases[theirs[mood]], ...phrases.always]);

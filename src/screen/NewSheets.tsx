@@ -371,6 +371,7 @@ export function NewSheet({
           )}
           <Rules />
         </div>
+        {about === 'points' && <p className="chat-credit">Animated emoji: Google Noto, CC BY 4.0</p>}
         <Press className="info-done" onClick={onClose}>
           Got it
         </Press>

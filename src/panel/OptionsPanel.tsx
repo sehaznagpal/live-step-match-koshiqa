@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
+import { chatEmoji, chatText, colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick, off }: { group: OptionGroup; value: string; onPick: (id: string) => void; off?: boolean }) {
   return (
@@ -10,14 +10,24 @@ function Group({ group, value, onPick, off }: { group: OptionGroup; value: strin
         {group.hint && <span className="options-hint"> {group.hint}</span>}
         {previewed.includes(group.id) && <span className="options-hint"> (previews when selected)</span>}
       </p>
-      <div className={`options-chips${group.id === colours.id || group.id === 'summary' ? ' is-grid' : ''}`}>
-        {group.options.map(({ id, label }) => (
-          <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>
-            {group.id === colours.id && <span className="swatch" data-pair={id} />}
-            {label}
-            {group.recommended === id && <span className="options-dot" role="img" aria-label="Default" title="Default" />}
-          </Pressable>
-        ))}
+      <div className={`options-chips${group.id === colours.id || group.id === 'summary' ? ' is-grid' : ''}${group.options[0].note ? ' is-noted' : ''}`}>
+        {group.options.map(({ id, label, note }) => {
+          const chip = (
+            <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>
+              {group.id === colours.id && <span className="swatch" data-pair={id} />}
+              {label}
+              {group.recommended === id && <span className="options-dot" role="img" aria-label="Default" title="Default" />}
+            </Pressable>
+          );
+          return note ? (
+            <div key={id} className="options-noted">
+              {chip}
+              <p className="options-hint">{note}</p>
+            </div>
+          ) : (
+            chip
+          );
+        })}
       </div>
     </div>
   );
@@ -105,6 +115,9 @@ export function OptionsPanel({
               ))}
             </div>
           </div>
+          <h3 className="options-part">Chat</h3>
+          {group(chatText)}
+          {group(chatEmoji)}
           <h3 className="options-part">Design options</h3>
           {sections.map((section) => (
             <details key={section.title}>

@@ -181,15 +181,17 @@ export const info = {
 export const shoeFinish = { pop: 1.4, fly: 1.75, land: 2.35, done: 2.5, fade: 0.3, still: 1.2 };
 
 export const chat = {
-  line: { type: 'spring' as const, stiffness: 420, damping: 36 },
   dock: { type: 'spring' as const, stiffness: 380, damping: 36 },
-  pop: { type: 'spring' as const, stiffness: 520, damping: 32 },
-  nameFade: 0.12,
-  textUp: 0.16,
-  ripple: { duration: 0.6, ease: 'easeOut' as const },
   pulse: { duration: 0.32 },
-  float: 1.4,
-  hold: 3,
+  /* sweep and edge cards */
+  slide: { type: 'spring' as const, duration: 0.42, bounce: 0.2 },
+  out: { duration: 0.36, ease: 'easeIn' as const },
+  hold: 4,
+  edge: { bar: 0.5 },
+  drift: { in: { type: 'spring' as const, duration: 0.6, bounce: 0.3 }, hold: 7, out: 0.3, bob: 2.4, dot: 30 },
+  flip: { turn: 0.4, loop: 2.5 },
+  big: 3,
+  confetti: 1.6,
   gap: 0.2,
   cooldown: 4,
   demo: 1.8,

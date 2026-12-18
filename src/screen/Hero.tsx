@@ -8,7 +8,7 @@ import { leaderOf, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle } from './LeadCircle';
 import { FlyingNumbers, type Jump } from './BigJump';
-import { NameLine, Ripple, type HeroChat } from '../chat/HeroLine';
+import { HeroAvatar, type HeroChat } from '../chat/HeroChat';
 
 const FOOT = 34;
 
@@ -71,8 +71,6 @@ function Player({
   hot?: LiveHighlight;
 }) {
   const reduced = useReducedMotion();
-  const said = talk.lines[side];
-  const ripple = side === 'Opponent' ? said?.id : undefined;
 
   const [delay] = useState(leader ? live.bar.leader : live.bar.other);
   const you = side === 'You';
@@ -91,10 +89,8 @@ function Player({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: live.meta.duration, delay: reduced ? 0 : delay + live.meta.after, ease: live.meta.ease }}
       >
-        <NameLine side={side} line={said} onOpen={talk.onOpen}>
-          <span className="name">{you ? 'You' : 'Saksham'}</span>
-          <SyncLabel status={status} label={label} />
-        </NameLine>
+        <span className="name">{you ? 'You' : 'Saksham'}</span>
+        <SyncLabel status={status} label={label} />
       </motion.div>
 
       <motion.div
@@ -113,9 +109,10 @@ function Player({
           opacity: { duration: live.avatar.opacity, delay: reduced ? 0 : delay + live.avatar.after },
         }}
       >
-        <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
+        <HeroAvatar side={side} talk={talk}>
+          <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
+        </HeroAvatar>
         {hot && <AvatarBadge kind={badge} />}
-        <Ripple id={ripple} />
       </motion.div>
 
       {jump && <FlyingNumbers key={jump.n} points={jump.points} from={height} />}
@@ -147,6 +144,7 @@ export function Hero({
   data,
   onOpen,
   onPrize,
+  onHelp,
   youHot,
   oppHot,
   badge,
@@ -161,6 +159,7 @@ export function Hero({
   oppHot?: LiveHighlight;
 
   onPrize: () => void;
+  onHelp: () => void;
   data: Snapshot;
   onOpen: (side: Side) => void;
 }) {
@@ -176,7 +175,7 @@ export function Hero({
         transition={live.heroFade}
       />
       <StatusBar />
-      <TopBar onGift={onPrize} />
+      <TopBar onGift={onPrize} onHelp={onHelp} />
 
       <div className="stage">
         <Marks base={view.base} scale={view.scale} />
