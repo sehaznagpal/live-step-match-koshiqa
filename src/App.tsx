@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
-import type { LimitStyle, CardStyle } from './components/shoe';
+import type { LimitStyle } from './components/shoe';
 import type { EmptyHours, HourSquares } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
@@ -77,7 +77,6 @@ export function App() {
                 summary={selection.summary as SummaryStyle}
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}
-                cardStyle={selection['card-style'] as CardStyle}
                 sheetStyle={selection.sheets as 'new' | 'current'}
                 pointsStyle={selection['points-sheet'] as 'bar' | 'vs'}
                 spreadStyle={selection['spread-sheet'] as 'day' | 'hour'}

@@ -96,7 +96,10 @@ function Table({ props, onPop }: { props: Props; onPop: Pop }) {
   return (
     <div className="sb-body">
       <div className="sb-row sb-head">
-        <Heading />
+        <span className="sb-title">
+          <Heading />
+          <small>Totals so far</small>
+        </span>
         {sides.map((side) => (
           <span key={side} className={`sb-player side-${side}`}>
             <b>{who[side]}</b>

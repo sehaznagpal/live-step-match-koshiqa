@@ -83,7 +83,7 @@ export const sections: { title: string; titleFrom?: string; groups: OptionGroup[
   {
     title: 'Scoreboard',
     groups: [
-      group('summary', 'Layout', 'table', [
+      group('summary', 'Layout', 'rows', [
         ['table', 'Table'],
         ['centred', 'Centred'],
         ['rows', 'Players as rows'],
@@ -103,10 +103,6 @@ export const sections: { title: string; titleFrom?: string; groups: OptionGroup[
         ['tile', 'Tile'],
         ['none', 'Off'],
       ], '(your steps + steps from Shoes)'),
-      group('card-style', 'Card style', 'status', [
-        ['status', 'Row'],
-        ['first', 'Stacked'],
-      ]),
       group('ready-shoe', 'Ready flame', 'dim', [
         ['dim', 'Dim'],
         ['full', 'Full'],

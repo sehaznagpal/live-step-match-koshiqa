@@ -1247,6 +1247,19 @@
   justify-content: flex-start;
 }
 
+.sb-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.sb-title small {
+  margin-top: -1px;
+}
+
+.sb.sb-centred {
+  padding-block: 12px;
+}
+
 /* Centred: the gap from the box edge to each number column equals the gap from it to the labels */
 .sb.sb-centred,
 .sb-centred .sb-body {
@@ -1315,7 +1328,9 @@
 
 /* Players as rows */
 .sb-rows .sb-row {
-  grid-template-columns: minmax(0, 1fr) 112px 136px;
+  grid-template-columns: 104px 100px 108px;
+  /* the same gap between the three blocks, and after the last one */
+  column-gap: calc((100% - 312px) / 3);
   height: 56px;
 }
 
@@ -1327,8 +1342,12 @@
   align-self: center;
 }
 
+.sb.sb-rows .stat-side {
+  align-items: center;
+}
+
 .sb-rows .stat-label {
-  justify-content: flex-end;
+  justify-content: center;
   color: var(--text-muted);
   font-size: 13px;
 }
@@ -1353,7 +1372,7 @@
   background: var(--bg-sunken);
 }
 
-.phone .shoe-tile:is(.is-used, .is-missed) :is(.shoe-tile-title, .row-line) {
+.phone .shoe-tile:is(.is-used, .is-missed) .shoe-tile-title {
   color: var(--text-secondary);
 }
 
@@ -1362,13 +1381,23 @@
 }
 
 .shoe-when {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  color: var(--text-secondary);
-  font-size: 12px;
+  height: 16px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
   white-space: nowrap;
+}
+
+/* Saksham's bar and tile are the same pieces in their colour */
+.shoes-card :is(.limit, .shoe-block).side-opp {
+  --you: var(--opp);
+  --you-strong: var(--opp-strong);
+  --you-soft: var(--opp-soft);
+}
+
+.shoes-card .limit.side-opp {
+  --fire-tip: var(--opp);
 }
 
 /* section rhythm: 32 between sections, 12 inside */
@@ -1782,10 +1811,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 40px;
+  height: 36px;
   padding: 0 16px;
   overflow: hidden;
-  border-radius: 18px 18px 6px 6px;
+  border-radius: 12px 12px 6px 6px;
   background: var(--you-soft);
   color: var(--text-secondary);
   font-size: 11px;
@@ -1819,22 +1848,22 @@
 }
 
 .phone .shoe-block .shoe-tile:first-child {
-  border-radius: 6px 6px 6px 18px;
+  border-radius: 6px 6px 6px 12px;
 }
 
 .phone .shoe-block .shoe-tile:last-child {
-  border-radius: 6px 6px 18px;
+  border-radius: 6px 6px 12px;
 }
 
 .phone .shoe-block .shoe-edge {
   border-radius: inherit;
 }
 
-/* 28px circles sitting 40% on the tile and 60% on the card */
+/* 28px circles centred on the 4px seam between the tile and each card */
 .shoe-seams {
   position: absolute;
   z-index: 2;
-  top: -13px;
+  top: -16px;
   right: 0;
   left: 0;
   display: grid;
@@ -1989,41 +2018,49 @@
   position: relative;
   z-index: 1;
   flex: 1;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
   min-width: 0;
-  height: 128px;
+  height: 137px;
+  /* 13px above a 64px row keeps the tallest flame 12px clear */
+  padding: 13px 16px 16px;
 }
 
-.phone .shoe-tiles.is-styled .shoe-tile.is-row.card-first {
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.is-theirs {
   gap: 8px;
-  height: 146px;
+  height: 113px;
+  padding-bottom: 12px;
 }
 
-.card-first .shoe-tile-title {
-  line-height: 14px;
+.phone .is-styled .is-row .shoe-tile-slot {
+  min-height: 0;
+  height: 32px;
+}
+
+.phone .is-styled .is-row .shoe-tile-slot .button {
+  height: 32px;
 }
 
 .row-top {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 4px;
+  height: 64px;
 }
 
 /* the art is mirrored so the toe points right and the flame trails left */
 .row-shoe {
   position: relative;
-  top: 3px;
   flex-shrink: 0;
-  width: 52px;
-  height: 36px;
+  width: 46px;
+  height: 64px;
 }
 
 .row-shoe .shoe-icon {
   position: absolute;
-  bottom: -8px;
-  left: -13.5px;
+  bottom: -5px;
+  left: -19.5px;
   scale: -1 1;
 }
 
@@ -2039,12 +2076,19 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 22px;
-  color: var(--text-muted);
-  font-size: 11px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--side) 14%, transparent);
+  color: var(--side-strong);
+  font-size: 10.5px;
   font-weight: 400;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+.row-line.is-blank {
+  visibility: hidden;
 }
 
 .row-line i {
@@ -2054,25 +2098,18 @@
   border-radius: 50%;
 }
 
-.row-line.is-ready {
-  color: var(--side-strong);
-}
-
-.row-line.is-ready i {
-  background: var(--side);
-}
-
-.row-line.is-live {
-  color: var(--side-strong);
-}
-
 .row-line.is-live i {
   background: var(--side);
   animation: tag-pulse 1.8s ease-in-out infinite;
 }
 
-.row-line.is-used {
+.row-line:is(.is-used, .is-locked, .is-missed) {
+  background: color-mix(in srgb, var(--text-muted) 14%, transparent);
   color: var(--text-secondary);
+}
+
+.row-line:is(.is-locked, .is-missed) {
+  color: var(--text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
