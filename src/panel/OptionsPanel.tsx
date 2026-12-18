@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { chatApp, chatMood, chatStyle, colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
+import { colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick, off }: { group: OptionGroup; value: string; onPick: (id: string) => void; off?: boolean }) {
   return (
@@ -31,9 +31,7 @@ export function OptionsPanel({
   onFinish,
   onMaxed,
   onPreview,
-  onChat,
 }: {
-  onChat: (kind: 'receive' | 'burst' | 'claps' | 'opens') => void;
   onPreview: (id: string) => void;
   onMaxed: () => void;
   onFinish: () => void;
@@ -106,50 +104,6 @@ export function OptionsPanel({
                 </Pressable>
               ))}
             </div>
-          </div>
-          <div className="options-group options-chat" role="group" aria-label="Chat">
-            <p className="options-label">
-              <b>Chat</b>
-            </p>
-            <p className="options-label">Style</p>
-            <div className="options-styles" role="group" aria-label="Style">
-              {chatStyle.options.map(({ id, label }) => (
-                <div key={id}>
-                  <Pressable className="options-chip" aria-pressed={selection['chat-style'] === id} onClick={() => onChange({ ...selection, 'chat-style': id })}>
-                    {label}
-                  </Pressable>
-                  <p className="options-hint">{id === 'line' ? 'The name line turns into the message' : 'A small bubble appears by the avatar'}</p>
-                </div>
-              ))}
-            </div>
-            <p className="options-label">Simulate</p>
-            <div className="options-chips">
-              {(
-                [
-                  ['receive', 'Saksham sends a message'],
-                  ['burst', 'Saksham sends 3 in a row'],
-                  ['claps', 'Saksham sends 👏 x5'],
-                  ['opens', 'Saksham opens the app'],
-                ] as const
-              ).map(([kind, label]) => (
-                <Pressable
-                  key={kind}
-                  className="options-chip is-action"
-                  onClick={() => {
-                    setOpen(false);
-                    onChat(kind);
-                  }}
-                >
-                  <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden>
-                    <path d="M2 1.2v7.6L9 5z" fill="currentColor" />
-                  </svg>
-                  {label}
-                </Pressable>
-              ))}
-            </div>
-            {group(chatApp)}
-            {group(chatMood)}
-            <p className="options-hint">Changes the suggested phrases</p>
           </div>
           <h3 className="options-part">Design options</h3>
           {sections.map((section) => (

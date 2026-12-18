@@ -59,26 +59,6 @@ export const states: OptionGroup[] = [
   ]),
 ];
 
-/* drawn as one "Chat" group under Preview states */
-export const chatStyle = group('chat-style', 'Style', 'line', [
-  ['line', 'A Name line speaks'],
-  ['beside', 'B Bubble beside avatar'],
-]);
-export const chatApp = group('chat-app', 'Saksham’s app', 'closed', [
-  ['open', 'Open'],
-  ['closed', 'Closed for 2h'],
-]);
-export const chatMood = group('chat-mood', 'Match mood', 'auto', [
-  ['auto', 'Auto'],
-  ['leading', 'Leading'],
-  ['behind', 'Behind'],
-  ['myShoe', 'My Shoe live'],
-  ['oppShoe', 'Opp Shoe live'],
-  ['nearCap', 'Near cap'],
-  ['final', 'Final hours'],
-  ['start', 'Start'],
-]);
-
 export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Hero',
@@ -180,16 +160,16 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
 
 /* picking one of these shows it straight away */
 export const activation = ['shoe-button', 'takeover', 'takeover-from'];
-export const previewed = ['live-hero', 'live-badge', 'big-jump', 'shoe-steps', ...activation, 'sheets', 'chat-mood'];
+export const previewed = ['live-hero', 'live-badge', 'big-jump', 'shoe-steps', ...activation, 'sheets'];
 
-const groups = [...states, chatStyle, chatApp, chatMood, ...sections.flatMap((section) => section.groups)];
+const groups = [...states, ...sections.flatMap((section) => section.groups)];
 
 export type Selection = Record<string, string>;
 
 const defaultsOf = (list: OptionGroup[]): Selection => Object.fromEntries(list.map((g) => [g.id, g.recommended]));
 
 /* what "Reset demo" restores; the reminder toast counts as a variant there */
-const demo = [...states.filter((g) => g.id !== 'reminder'), chatApp, chatMood];
+const demo = states.filter((g) => g.id !== 'reminder');
 
 export const variantDefaults = (selection: Selection): Selection => ({
   ...selection,

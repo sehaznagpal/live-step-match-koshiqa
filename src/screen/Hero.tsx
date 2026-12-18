@@ -8,7 +8,7 @@ import { leaderOf, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle } from './LeadCircle';
 import { FlyingNumbers, type Jump } from './BigJump';
-import { BesideBubble, NameLine, Ripple, type HeroChat } from '../chat/HeroLine';
+import { NameLine, Ripple, type HeroChat } from '../chat/HeroLine';
 
 const FOOT = 34;
 
@@ -91,7 +91,7 @@ function Player({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: live.meta.duration, delay: reduced ? 0 : delay + live.meta.after, ease: live.meta.ease }}
       >
-        <NameLine side={side} line={talk.style === 'line' ? said : undefined}>
+        <NameLine side={side} line={said} onOpen={talk.onOpen}>
           <span className="name">{you ? 'You' : 'Saksham'}</span>
           <SyncLabel status={status} label={label} />
         </NameLine>
@@ -116,7 +116,6 @@ function Player({
         <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
         {hot && <AvatarBadge kind={badge} />}
         <Ripple id={ripple} />
-        <BesideBubble side={side} line={talk.style === 'beside' ? said : undefined} />
       </motion.div>
 
       {jump && <FlyingNumbers key={jump.n} points={jump.points} from={height} />}

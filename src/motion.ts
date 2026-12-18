@@ -192,5 +192,7 @@ export const chat = {
   hold: 3,
   gap: 0.2,
   cooldown: 4,
-  demo: { receive: 1.8, send: 6, claps: 10 },
+  demo: 1.8,
+  reply: { min: 3, max: 6 },
+  highlight: 0.8,
 };

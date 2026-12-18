@@ -28,3 +28,12 @@ export const suggested = (mood: MatchMood, away: boolean) => {
 };
 
 export const fullSet = (mood: MatchMood, away: boolean) => [...phrases[mood], ...(away ? phrases.unsynced : []), ...phrases.always].slice(0, 12);
+
+/* Saksham sees the match from the other side */
+const theirs: Record<MatchMood, keyof typeof phrases> = { leading: 'behind', behind: 'leading', myShoe: 'oppShoe', oppShoe: 'myShoe', nearCap: 'always', final: 'final', start: 'start' };
+
+const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+/* a phrase for a phrase, a small burst for an emoji */
+export const replyTo = (mood: MatchMood, emoji: boolean): string[] =>
+  emoji ? Array<string>(3).fill(pick(['👏', '😂', '👀', '💪'])) : [pick([...phrases[theirs[mood]], ...phrases.always])];

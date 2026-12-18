@@ -1,26 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Side } from '../components/atoms';
 import { chat as timing } from '../motion';
-import { emojis, isEmoji } from './data';
+import { emojis, isEmoji, replyTo, type MatchMood } from './data';
 
-export type Style = 'line' | 'beside';
 export type Who = 'me' | 'opp';
 export type Message = { id: number; from: Who; text: string; at: number; seenAt?: number };
 export type Line = { id: number; text: string };
 export type Float = { id: number; from: Who; emoji: string; dx: number; delay: number };
-export type ChatAction = { kind: 'receive' | 'burst' | 'claps' | 'opens'; n: number } | null;
 
 export const clock = (m: number) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${m % 1440 >= 720 ? 'PM' : 'AM'}`;
 
 export const sideOf: Record<Who, Side> = { me: 'You', opp: 'Opponent' };
 
 const opening: Message[] = [
-  { id: 1, from: 'me', text: 'Good luck!', at: 850, seenAt: 862 },
-  { id: 2, from: 'opp', text: 'Watch this hour', at: 864 },
-  { id: 3, from: 'me', text: 'Keep it coming', at: 905 },
+  { id: 1, from: 'me', text: 'Good luck!', at: 862, seenAt: 866 },
+  { id: 2, from: 'opp', text: 'May the best win', at: 866 },
+  { id: 3, from: 'opp', text: 'Watch this hour', at: 868 },
 ];
-
-const replies = ['Not over yet', 'Just warming up', 'Coming for you'];
 
 const buzz = () => {
   if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(10);
@@ -55,25 +51,28 @@ function useSpeaker(hidden: boolean, held: boolean) {
   return { line: held ? undefined : line, say: (next: Line) => !hidden && setQueue((all) => [...all, next]) };
 }
 
-export function useChat({ muted, open, appOpen, collapsed, held, action, demo, synced, onOpened }: { muted: boolean; open: boolean; appOpen: boolean; collapsed: boolean; held: boolean; action: ChatAction; demo: boolean; synced: number; onOpened: () => void }) {
+export function useChat({ mood, open, collapsed, held, demo, synced }: { mood: MatchMood; open: boolean; collapsed: boolean; held: boolean; demo: boolean; synced: number }) {
   const [messages, setMessages] = useState(opening);
-  const [unread, setUnread] = useState(1);
+  const [muted, setMuted] = useState(false);
+  /* the last message I've had on screen */
+  const [read, setRead] = useState(2);
   const [floats, setFloats] = useState<Float[]>([]);
   const [cooling, setCooling] = useState(0);
   const [said, setSaid] = useState('');
   const [used, setUsed] = useState<Record<string, number>>({});
   const ids = useRef(10);
-  const minutes = useRef(962);
+  const minutes = useRef(870);
   const hidden = collapsed || muted;
   const me = useSpeaker(hidden, held);
   const opp = useSpeaker(hidden, held);
   /* timers call these later, so they read the latest of everything */
-  const now = useRef({ open, muted, appOpen, collapsed, me, opp });
-  now.current = { open, muted, appOpen, collapsed, me, opp };
+  const now = useRef({ mood, muted, collapsed, me, opp });
+  now.current = { mood, muted, collapsed, me, opp };
 
+  const newest = messages[messages.length - 1].id;
   useEffect(() => {
-    if (open) setUnread(0);
-  }, [open]);
+    if (open) setRead(newest);
+  }, [open, newest]);
 
   useEffect(() => {
     if (!cooling) return;
@@ -83,9 +82,10 @@ export function useChat({ muted, open, appOpen, collapsed, held, action, demo, s
 
   const stamp = () => (minutes.current += 1);
 
-  const add = (from: Who, text: string, seenAt?: number) => {
+  const add = (from: Who, text: string) => {
     const id = (ids.current += 1);
-    setMessages((all) => [...all, { id, from, text, at: stamp(), seenAt }].slice(-20));
+    const at = stamp();
+    setMessages((all) => [...all, { id, from, text, at }].slice(-20));
     return id;
   };
 
@@ -102,30 +102,45 @@ export function useChat({ muted, open, appOpen, collapsed, held, action, demo, s
     setMessages((all) => all.map((m) => (m.from === 'me' && !m.seenAt ? { ...m, seenAt: at } : m)));
   };
 
-  const receive = (text = replies[ids.current % replies.length], delay = 0) => {
+  const receive = (texts: string[]) => {
     opens();
-    const id = add('opp', text);
-    if (!now.current.open) setUnread((n) => n + 1);
+    texts.forEach((text, i) => {
+      const id = add('opp', text);
+      if (now.current.muted) return;
+      if (isEmoji(text)) float('opp', text, i * 0.16);
+      else now.current.opp.say({ id, text });
+    });
+    const [text] = texts;
     setSaid(isEmoji(text) ? `Saksham sent ${text} ${emojis[text]}` : `Saksham: ${text}`);
-    if (now.current.muted) return;
-    buzz();
-    if (isEmoji(text)) float('opp', text, delay);
-    else now.current.opp.say({ id, text });
+    if (!now.current.muted) buzz();
+  };
+
+  /* one reply on its way at a time */
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pending.current), []);
+  const answer = (mine: string) => {
+    if (pending.current) return;
+    const { min, max } = timing.reply;
+    pending.current = setTimeout(
+      () => {
+        pending.current = undefined;
+        receive(replyTo(now.current.mood, isEmoji(mine)));
+      },
+      (min + Math.random() * (max - min)) * 1000,
+    );
   };
 
   const send = (text: string) => {
     const emoji = isEmoji(text);
     if (!emoji && cooling) return;
-    const at = minutes.current + 1;
-    const id = add('me', text, now.current.appOpen ? at : undefined);
+    const id = add('me', text);
     if (!now.current.muted) buzz();
+    answer(text);
     if (emoji) return float('me', text);
     now.current.me.say({ id, text });
     setUsed((all) => ({ ...all, [text]: Date.now() }));
     setCooling(id);
   };
-
-  const claps = () => Array.from({ length: 5 }, (_, i) => receive('👏', i * 0.16));
 
   const handledSync = useRef(synced);
   useEffect(() => {
@@ -134,49 +149,30 @@ export function useChat({ muted, open, appOpen, collapsed, held, action, demo, s
     opens();
   }, [synced]);
 
-  const wasOpen = useRef(appOpen);
-  useEffect(() => {
-    if (appOpen && !wasOpen.current) opens();
-    wasOpen.current = appOpen;
-  }, [appOpen]);
-
-  const handled = useRef(action?.n ?? 0);
-  useEffect(() => {
-    if (!action || action.n === handled.current) return;
-    handled.current = action.n;
-    if (action.kind === 'receive') receive();
-    if (action.kind === 'burst') replies.forEach((text) => receive(text));
-    if (action.kind === 'claps') claps();
-    if (action.kind === 'opens') {
-      opens();
-      onOpened();
-    }
-  }, [action]);
-
-  const later = useRef({ receive, send, claps });
-  later.current = { receive, send, claps };
+  const later = useRef(receive);
+  later.current = receive;
   useEffect(() => {
     if (!demo) return;
-    const { receive, send, claps } = timing.demo;
-    const timers = [
-      setTimeout(() => later.current.receive('Not over yet'), receive * 1000),
-      setTimeout(() => later.current.send('Keep it coming'), send * 1000),
-      setTimeout(() => later.current.claps(), claps * 1000),
-    ];
-    return () => timers.forEach(clearTimeout);
+    const timer = setTimeout(() => later.current(['Not over yet']), timing.demo * 1000);
+    return () => clearTimeout(timer);
   }, []);
+
+  const unseen = messages.filter((m) => m.from === 'opp' && m.id > read);
 
   return {
     messages,
-    unread,
+    unread: open ? 0 : unseen.length,
+    firstUnread: unseen[0]?.id,
     floats,
     landed: (id: number) => setFloats((all) => all.filter((f) => f.id !== id)),
     lines: { You: me.line, Opponent: opp.line },
     cooling: !!cooling,
     used,
     said,
-    appOpen,
+    /* Saksham's numbers are old until they sync */
+    away: !synced,
     muted,
+    mute: () => setMuted((v) => !v),
     send,
   };
 }

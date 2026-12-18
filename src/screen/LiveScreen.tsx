@@ -22,25 +22,14 @@ import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
 import { Dock } from '../chat/Dock';
 import { Floats } from '../chat/Floats';
-import { useChat, type ChatAction, type Style } from '../chat/useChat';
-import { moodOf, type MatchMood } from '../chat/data';
+import { useChat } from '../chat/useChat';
+import { moodOf } from '../chat/data';
 
 const HERO_HEIGHT = 470;
 const COLLAPSED_HEIGHT = 118;
 
-export type ChatProps = {
-  style: Style;
-  mood: MatchMood | 'auto';
-  appOpen: boolean;
-  muted: boolean;
-  action: ChatAction;
-  demo: boolean;
-  onMute: () => void;
-  onOpened: () => void;
-};
-
 export function LiveScreen({
-  chatting,
+  demo,
   oppShoe,
   emptyHours,
   bigJump,
@@ -59,7 +48,7 @@ export function LiveScreen({
   shoeSteps,
   sheetStyle,
 }: {
-  chatting: ChatProps;
+  demo: boolean;
   sheetStyle: 'new' | 'current';
   capped: boolean;
   maxed: number;
@@ -143,22 +132,26 @@ export function LiveScreen({
 
   const [synced, setSynced] = useState(0);
   const chatOpen = sheet === 'chat';
+  const gap = board.you.points - board.opp.points;
+  const mood = moodOf({ gap, steps: board.you.steps, myShoe: boosted, oppShoe: oppLive });
+  /* a tapped hero message the dock should jump to */
+  const [target, setTarget] = useState<{ id: number; n: number }>();
   const chat = useChat({
-    muted: chatting.muted,
+    mood,
     open: chatOpen,
-    appOpen: chatting.appOpen,
     collapsed,
     held: (sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate,
-    action: chatting.action,
-    demo: chatting.demo,
+    demo,
     synced,
-    onOpened: chatting.onOpened,
   });
-  const gap = board.you.points - board.opp.points;
-  const mood = chatting.mood !== 'auto' ? chatting.mood : moodOf({ gap, steps: board.you.steps, myShoe: boosted, oppShoe: oppLive });
   const openChat = () => {
     scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    setTarget(undefined);
     setSheet('chat');
+  };
+  const openAt = (id: number) => {
+    openChat();
+    setTarget((last) => ({ id, n: (last?.n ?? 0) + 1 }));
   };
   const wasChatting = useRef(false);
   useEffect(() => {
@@ -238,8 +231,6 @@ export function LiveScreen({
       return;
     }
     if (id === 'sheets') return open('points');
-    if (id === 'chat-mood') return openChat();
-    if (id.startsWith('chat-')) return;
     close();
     const el = scroller.current;
     if (!el) return;
@@ -259,7 +250,7 @@ export function LiveScreen({
     <ScrollRootContext.Provider value={scroller}>
       <div className="screen" ref={screen}>
         <div className="scroller" ref={scroller}>
-          <Hero talk={{ style: chatting.style, lines: chat.lines }} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
+          <Hero talk={{ lines: chat.lines, onOpen: openAt }} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
@@ -382,7 +373,7 @@ export function LiveScreen({
           />
         )}
 
-        <AnimatePresence>{chatOpen && <Dock key="dock" chat={chat} mood={mood} onMute={chatting.onMute} onClose={close} />}</AnimatePresence>
+        <AnimatePresence>{chatOpen && <Dock key="dock" chat={chat} mood={mood} target={target} onClose={close} />}</AnimatePresence>
         <Floats chat={chat} screen={screen} />
 
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
