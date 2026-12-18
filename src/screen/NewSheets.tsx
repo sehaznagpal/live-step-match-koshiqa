@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { info } from '../motion';
 import { CountUp } from '../components/animated';
@@ -40,12 +40,18 @@ const icon = (d: string, size: number) => (
 );
 const Star = ({ size = 26 }) => icon('M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z', size);
 const Walker = ({ size = 28 }) => icon('M13.5 5.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM12.5 8l-1.5 6 3 2.5 1 5.5M11 14l-2.5 7.5M12.5 8L8.5 10v3.5M12.5 8l2 3.5 3 1', size);
-const Lock = () => icon('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', 16);
+const Lock = () => icon('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', 18);
+const Plus = () => icon('M12 5v14M5 12h14', 18);
 
 function Head({ art, plain, title, line, side, onClose }: { art: ReactNode; plain: boolean; title: string; line: string; side: Side; onClose: () => void }) {
   return (
     <div className="sheet-head">
-      <span className={`sheet-art${plain ? ' is-plain' : ' is-flame'}`}>{art}</span>
+      <div className="sheet-top">
+        <span className={`sheet-art${plain ? ' is-plain' : ' is-flame'}`}>{art}</span>
+        <Press className="icon-button icon-button-close" aria-label="Close" onClick={onClose}>
+          <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
+        </Press>
+      </div>
       <h2>{title}</h2>
       <p className="sheet-line">{line}</p>
       {side === 'Opponent' && (
@@ -54,9 +60,6 @@ function Head({ art, plain, title, line, side, onClose }: { art: ReactNode; plai
           Saksham synced 2h ago
         </p>
       )}
-      <Press className="icon-button icon-button-close" aria-label="Close" onClick={onClose}>
-        <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
-      </Press>
     </div>
   );
 }
@@ -111,129 +114,99 @@ function Stack({ points, domain, at }: { points: Split; domain: number; at: numb
 function MarkLabel({ domain }: { domain: number }) {
   return (
     <p className="stack-note" style={{ paddingRight: `${(1 - 1000 / domain) * 100}%` }}>
-      <span>1,000 (Boost can pass it)</span>
+      1,000
     </p>
   );
 }
 
-/* a receipt: what you did, and the points it gave */
-function Calculation({ side, points, spread }: { side: Side; points: Split; spread: number }) {
-  const rows: { key: string; art: ReactNode; what: string; got: string; note: string }[] = [
-    { key: 'step', art: <Walker size={20} />, what: `${count(points.normal)} normal steps`, got: `${points.normalPoints} points`, note: `${count(stepCap)} steps = ${pointsMax.steps} points` },
-    { key: 'boost', art: <ShoeIcon owner={side} size={24} flame="off" />, what: `${count(points.boosted)} boosted steps`, got: `+${points.boostPoints} points`, note: 'same rate, on top' },
-    { key: 'spread', art: <Glyph icon="Clock" />, what: `Spread Score ${spread}`, got: `${points.spreadPoints} points`, note: `${spreadMax} = ${pointsMax.spread} points` },
-  ];
-  return (
-    <div className="calc">
-      {rows
-        .filter((row) => row.key !== 'boost' || points.boosted > 0)
-        .map((row) => (
-          <div key={row.key} className={`calc-row is-${row.key}`}>
-            <span className="calc-icon">{row.art}</span>
-            <span>{row.what}</span>
-            <span className="calc-arrow">→</span>
-            <b>{row.got}</b>
-            <small>{row.note}</small>
-          </div>
-        ))}
-      <p className="calc-total">
-        <span>Total</span>
-        <b>{count(points.points)} points</b>
-      </p>
-    </div>
-  );
-}
-
-function PointsSheet({ side, points, spread }: { side: Side; points: Split; spread: number }) {
-  const [open, setOpen] = useState(false);
+/* one row per part; opening the calculation adds how each was worked out under its row */
+function PointsSheet({ points, spread, open }: { points: Split; spread: number; open: boolean }) {
   const reduced = useReducedMotion();
   const domain = Math.max(1000, points.points);
-  const legend = [
-    ['step', 'Step Points', `${points.normalPoints}`],
-    ['spread', 'Spread Points', `${points.spreadPoints}`],
-    ['boost', 'Boost Points', `+${points.boostPoints}`],
+  const rows = [
+    ['step', 'Step Points', `${points.normalPoints}`, `${count(points.normal)} normal steps · ${count(stepCap)} = ${pointsMax.steps}`],
+    ['spread', 'Spread Points', `${points.spreadPoints}`, `Spread Score ${spread} · ${spreadMax} = ${pointsMax.spread}`],
+    ['boost', 'Boost Points', `+${points.boostPoints}`, `${count(points.boosted)} boosted steps · same rate, on top`],
   ].filter(([name]) => name !== 'boost' || points.boostPoints > 0);
+  const grow = { initial: { height: reduced ? 'auto' : 0, opacity: 0 }, animate: { height: 'auto', opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: info.expand } as const;
   return (
-    <>
+    <div className="points">
       <div>
         <div className="sheet-big">
           <strong>
             <Num value={points.points} />
           </strong>
         </div>
-        <Stack points={points} domain={domain} at={0.15} />
         <MarkLabel domain={domain} />
-        <div className="stack-legend">
-          {legend.map(([name, label, value]) => (
-            <p key={name} className={`is-${name}`}>
-              <span>
-                <i />
-                {label}
-              </span>
+        <Stack points={points} domain={domain} at={0.15} />
+      </div>
+      <ul className="parts">
+        {rows.map(([name, label, value, how]) => (
+          <li key={name} className={`is-${name}`}>
+            <p>
+              <i />
+              <span>{label}</span>
               <b>{value}</b>
             </p>
-          ))}
-        </div>
-      </div>
-      <Press className="info-toggle sheet-toggle" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
-        {open ? 'Hide calculation' : 'Show calculation'}
-        <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />
-      </Press>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            className="calc-clip"
-            initial={{ height: reduced ? 'auto' : 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={info.expand}
-          >
-            <Calculation side={side} points={points} spread={spread} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div className="part-how" {...grow}>
+                  <small>{how}</small>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </li>
+        ))}
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.li className="part-total" {...grow}>
+              <p>
+                <span>Total</span>
+                <b>{count(points.points)}</b>
+              </p>
+            </motion.li>
+          )}
+        </AnimatePresence>
+      </ul>
+    </div>
   );
 }
 
 /* ---------- Steps ---------- */
 
-function StepsSheet({ side, points, shoes, live }: { side: Side; points: Split; shoes: number[]; live: number }) {
+function StepsSheet({ points, shoes, live }: { points: Split; shoes: number[]; live: number }) {
   const maxed = points.normal >= stepCap;
   return (
-    <div className={sideClass(side)}>
+    <div className="steps">
       <div className="sum">
-        <Appear at={0.1} className="sum-part is-normal">
-          <div className="sum-tile">
-            <b>{count(points.normal)}</b>
-            <span>Normal steps</span>
-          </div>
-          <span className="sum-meter">
-            <span style={{ width: `${(points.normal / stepCap) * 100}%` }} />
-          </span>
-          <small>{maxed ? '15,000, maxed' : `${count(stepCap - points.normal)} left`}</small>
+        <Appear at={0.1} className="sum-tile">
+          <b>{count(points.normal)}</b>
+          <span>Normal</span>
         </Appear>
         {shoes.map((steps, i) => (
-          <Appear key={i} at={0.3 + i * 0.2} className="sum-part">
+          <Fragment key={i}>
             <i className="sum-sign">+</i>
-            <div className={`sum-tile ${!steps ? 'is-unused' : live === i ? 'is-live' : 'is-used'}`}>
+            <Appear at={0.25 + i * 0.15} className={`sum-tile ${!steps ? 'is-unused' : live === i ? 'is-live' : 'is-used'}`}>
               <b>{steps ? count(steps) : '2×'}</b>
               <span>Shoe {i + 1}</span>
-              <em>{live === i ? 'live now' : steps ? '2× Boosted' : 'not used'}</em>
-            </div>
-          </Appear>
+              {!steps ? <small>Not used</small> : live === i && <small>Live now</small>}
+            </Appear>
+          </Fragment>
         ))}
-        <Appear at={0.55} className="sum-part">
-          <i className="sum-sign">=</i>
-          <div className="sum-tile is-total">
-            <b>
-              <Num value={points.total} delay={0.55} />
-            </b>
-            <span>Total steps</span>
-          </div>
-        </Appear>
       </div>
-      <p className="sheet-small">Spread keeps counting after 15,000</p>
+      <Appear at={0.5} className="sum-total">
+        <b>
+          = <Num value={points.total} delay={0.5} />
+        </b>
+        <span>Total steps</span>
+      </Appear>
+      <div className="sum-progress">
+        <span className="sum-meter">
+          <span style={{ width: `${Math.min(1, points.normal / stepCap) * 100}%` }} />
+        </span>
+        <small>{maxed ? '15,000, maxed' : `${count(stepCap - points.normal)} normal steps left`}</small>
+      </div>
+      <p className="sheet-small">Spread keeps counting after 15,000.</p>
     </div>
   );
 }
@@ -244,7 +217,7 @@ function ShoeSheetInfo({ side }: { side: Side }) {
   const reduced = useReducedMotion();
   const shoe = (flame: 'off' | 'live' | 'ready', size = 46) => <ShoeIcon owner={side} size={size} flame={flame} />;
   return (
-    <div className={sideClass(side)}>
+    <div className="how">
       <div className="strip">
         <Appear at={0.1} className="strip-step">
           <div>
@@ -252,50 +225,48 @@ function ShoeSheetInfo({ side }: { side: Side }) {
             <span className="strip-button">Activate</span>
           </div>
           <b>Pick a slot</b>
-          <small>this or the next 30 min</small>
         </Appear>
-        <Appear at={0.45} className="strip-step">
+        <Appear at={0.35} className="strip-step">
           <div>
             <span className="strip-flame">
               {shoe('off')}
-              <motion.span initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.65, duration: 0.25 }}>
+              <motion.span initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55, duration: 0.25 }}>
                 {shoe('live')}
               </motion.span>
             </span>
             <span className="strip-time">30 min</span>
           </div>
-          <b>Walk</b>
-          <small>for 30 minutes</small>
+          <b>Walk 30 min</b>
         </Appear>
-        <Appear at={0.8} className="strip-step">
+        <Appear at={0.6} className="strip-step">
           <div>
-            <span className="strip-double">
-              <motion.span initial={{ opacity: reduced ? 0 : 1 }} animate={{ opacity: 0 }} transition={{ delay: 1.05, duration: 0.15 }}>
-                1,000
+            <p className="strip-double">
+              <span>1,000</span>
+              <motion.span initial={reduced ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1, duration: 0.25 }}>
+                → <strong>2,000</strong>
               </motion.span>
-              <motion.strong initial={reduced ? false : { opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.15, duration: 0.2 }}>
-                2,000
-              </motion.strong>
-            </span>
+            </p>
           </div>
           <b>Steps double</b>
-          <small>1,000 counts as 2,000</small>
         </Appear>
       </div>
       <ul className="facts">
         <li>
-          {shoe('off', 22)}2 per match
+          {shoe('off', 20)}2 per match
         </li>
         <li>
           <Lock />
-          Shoe 2 after Shoe 1
+          Shoe 2 unlocks after Shoe 1
         </li>
         <li>
-          <Walker size={16} />
-          Use before 15,000 steps
+          <Walker size={18} />
+          Use them before 15,000 steps
+        </li>
+        <li>
+          <Plus />
+          Boosted steps count beyond 15,000
         </li>
       </ul>
-      <p className="sheet-small">Boosted steps count beyond 15,000.</p>
     </div>
   );
 }
@@ -304,51 +275,47 @@ function ShoeSheetInfo({ side }: { side: Side }) {
 
 const dotsFor = (steps: number) => Math.min(5, Math.floor(steps / 200));
 
-/* one hour up close, then the best 16 that add up to the score */
+/* read top to bottom as a sum: one hour, times the best 16, gives the score */
 function SpreadSheet({ side, score, hours }: { side: Side; score: number; hours: number[] }) {
   const mine = side === 'You';
   const current = hours[hours.length - 1];
   const dots = dotsFor(current);
   const best = hours.map(dotsFor).sort((a, b) => b - a).slice(0, 16);
   return (
-    <div className={sideClass(side)}>
-      <div className="spread">
-        <p className="spread-score">
-          <strong>
-            <Num value={score} />
-          </strong>
-          <span>of {spreadMax}</span>
+    <div className="spread">
+      <div className="spread-block">
+        <b>{mine ? 'This hour' : 'Their last hour'}</b>
+        <p className="spread-dots">
+          {[0, 1, 2, 3, 4].map((d) => (
+            <Appear key={d} at={0.15 + d * 0.1} from={{ opacity: 0, scale: 0.4 }}>
+              <i className={d < dots ? 'is-on' : undefined} />
+            </Appear>
+          ))}
         </p>
-        <div className="spread-hour">
-          <b>{mine ? 'This hour' : 'Their last hour'}</b>
-          <p className="spread-dots">
-            {[0, 1, 2, 3, 4].map((d) => (
-              <Appear key={d} at={0.15 + d * 0.1} from={{ opacity: 0, scale: 0.4 }}>
-                <i className={d < dots ? 'is-on' : undefined} />
+        <span>1 dot = 200 steps · 5 max</span>
+        <em>{dots === 5 ? `Full ${mine ? 'this' : 'that'} hour` : `${count(1000 - current)} more steps to fill it`}</em>
+      </div>
+      <i className="spread-sign">×</i>
+      <div className="spread-block">
+        <b>{mine ? 'Your' : 'Their'} best 16 hours</b>
+        <p className="spread-bars">
+          {Array.from({ length: 16 }, (_, i) => (
+            <i key={i}>
+              <Appear at={0.5 + i * 0.03} from={{ opacity: 0 }}>
+                <em style={{ height: `${((best[i] ?? 0) / 5) * 100}%` }} />
               </Appear>
-            ))}
-          </p>
-          <span>1 dot = 200 steps</span>
-          <span>5 max an hour</span>
-        </div>
-        <div className="spread-best">
-          <span>× {mine ? 'your' : 'their'} best 16 hours</span>
-          <p>
-            {Array.from({ length: 16 }, (_, i) => (
-              <i key={i}>
-                <Appear at={0.5 + i * 0.03} from={{ opacity: 0 }}>
-                  <em style={{ height: `${((best[i] ?? 0) / 5) * 100}%` }} />
-                </Appear>
-              </i>
-            ))}
-          </p>
-        </div>
+            </i>
+          ))}
+        </p>
       </div>
-      <p className="spread-hint">{dots === 5 ? (mine ? 'This hour is full' : 'Their last hour was full') : `${count(1000 - current)} more steps to fill ${mine ? 'this' : 'that'} hour`}</p>
-      <div className="sheet-foot">
-        <p className="sheet-small">Steps after 15,000 still count here.</p>
-        <p className="sheet-small">Extra active hours beyond 16 slightly lower {mine ? 'your' : 'the'} score.</p>
-      </div>
+      <i className="spread-sign">=</i>
+      <p className="spread-score">
+        <strong>
+          <Num value={score} />
+        </strong>
+        <span>of {spreadMax}</span>
+      </p>
+      <p className="sheet-small">Counts after 15,000 too. More than 16 active hours lowers it slightly.</p>
     </div>
   );
 }
@@ -372,6 +339,7 @@ export function NewSheet({
 }) {
   const side: Side = kind.startsWith('opp') ? 'Opponent' : 'You';
   const key = side === 'You' ? 'you' : 'opp';
+  const [open, setOpen] = useState(false);
   const about = kind === 'points' || kind === 'opp' ? 'points' : kind === 'steps' || kind === 'oppSteps' ? 'steps' : kind === 'spread' || kind === 'oppSpread' ? 'spread' : 'shoe';
   const title = {
     points: side === 'You' ? 'Step Match Points' : "Saksham's Step Match Points",
@@ -388,14 +356,24 @@ export function NewSheet({
   return (
     <SheetShell label={side === 'You' && about === 'points' ? 'Your Step Match Points' : title} className={` new-sheet ${sideClass(side)}`} onClose={onClose}>
       <Head art={art} plain={about !== 'shoe'} title={title} line={keyLines[about]} side={side} onClose={onClose} />
-      {about === 'points' && <PointsSheet side={side} points={key === 'you' ? you : opp} spread={spread[key]} />}
-      {about === 'steps' && <StepsSheet side={side} points={key === 'you' ? you : opp} shoes={shoes[key]} live={live[key]} />}
+      {about === 'points' && <PointsSheet points={key === 'you' ? you : opp} spread={spread[key]} open={open} />}
+      {about === 'steps' && <StepsSheet points={key === 'you' ? you : opp} shoes={shoes[key]} live={live[key]} />}
       {about === 'shoe' && <ShoeSheetInfo side={side} />}
       {about === 'spread' && <SpreadSheet side={side} score={spread[key]} hours={key === 'you' ? youHours : oppHours} />}
-      <Rules />
-      <Press className="info-done" onClick={onClose}>
-        Got it
-      </Press>
+      <div className="sheet-end">
+        <div className="sheet-links">
+          {about === 'points' && (
+            <Press className="info-toggle sheet-toggle" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
+              {open ? 'Hide calculation' : 'Show calculation'}
+              <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />
+            </Press>
+          )}
+          <Rules />
+        </div>
+        <Press className="info-done" onClick={onClose}>
+          Got it
+        </Press>
+      </div>
     </SheetShell>
   );
 }
