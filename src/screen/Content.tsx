@@ -106,7 +106,7 @@ function Rows({ props, onPop }: Layout) {
         <div key={side} className="sb-row sb-line">
           <span className={`sb-who side-${side}`}>
             <b>{who[side]}</b>
-            <SyncPill side={side} />
+            <SyncPill side={side} plain />
           </span>
           {kinds.map((kind) => (
             <Value key={kind} kind={kind} side={side} props={props} onPop={onPop} />

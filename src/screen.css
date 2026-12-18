@@ -1195,6 +1195,68 @@
   grid-column: 3;
 }
 
+/* Players as rows: the stat columns sit 8px apart, and each value centres on its header's words */
+.sb-rows .sb-row {
+  column-gap: 8px;
+}
+
+.sb.sb-rows .stat-side {
+  justify-self: end;
+  align-items: center;
+  width: 60px;
+}
+
+.sb.sb-rows .stat-side:last-child {
+  width: 72px;
+}
+
+.sb-rows .sb-who {
+  align-items: baseline;
+}
+
+/* Table: no box, a section like any other */
+.summary.sb.sb-table {
+  padding: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+}
+
+.sb-table .sb-row {
+  column-gap: 8px;
+}
+
+.sb-table .sb-head {
+  height: auto;
+}
+
+.sb-table .sb-head > * {
+  text-box: trim-both cap alphabetic;
+}
+
+/* Centred: compact, with the side columns out near the edges */
+.summary.sb.sb-centred {
+  grid-template-columns: 112px minmax(0, 1fr) 112px;
+  column-gap: 0;
+  padding: 12px;
+}
+
+.sb-centred .sb-title {
+  margin-bottom: 12px;
+}
+
+.sb-centred .sb-line {
+  height: 28px;
+}
+
+.sb-centred .sb-line + .sb-line {
+  margin-top: 4px;
+}
+
+.sb-centred .sb-foot {
+  margin-top: 12px;
+}
+
 /* dividers are drawn over the row, so they add nothing to its height */
 .sb-rows .sb-line + .sb-line::before,
 .sb-table .sb-line::before {
