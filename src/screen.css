@@ -1340,6 +1340,8 @@
 
 .sb-rows .sb-head .stat-label img {
   align-self: center;
+  /* onto the middle of the text, not of its line box */
+  translate: 0 -2px;
 }
 
 .sb.sb-rows .stat-side {
@@ -2112,8 +2114,11 @@
 }
 
 /* Spread score reads as one centred column under its header */
-.sb.sb-rows .sb-row > :nth-child(3) {
+.sb.sb-rows .sb-row:not(.sb-head) > :nth-child(3) {
   align-items: center;
+}
+
+.sb.sb-rows .sb-row > :nth-child(3) {
   justify-content: center;
 }
 
@@ -2166,6 +2171,39 @@
 .layout-corner .shoe-when {
   align-self: flex-start;
   margin-top: 6px;
+}
+
+/* Used: solid grey with an orange result. Flame orange always means steps from a Shoe, whoever's it is */
+.phone .shoe-tiles.is-styled .shoe-tile.is-row .row-line.is-used {
+  background: color-mix(in srgb, var(--accent-flame) 14%, var(--bg-card));
+  color: color-mix(in srgb, var(--accent-flame) 62%, #000);
+  font-weight: 600;
+}
+
+.phone .shoe-tiles.is-styled .shoe-tile.is-row:is(.is-used, .is-missed) .button.shoe-state:disabled {
+  border: 0;
+  background: color-mix(in srgb, var(--text-muted) 28%, var(--bg-card));
+  color: color-mix(in srgb, var(--text-primary) 82%, var(--bg-card));
+}
+
+/* Locked: faded, the quietest of the three */
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.tile-locked:not(.is-used, .is-missed) {
+  background: color-mix(in srgb, var(--bg-sunken) 45%, var(--bg-card));
+}
+
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.tile-locked:not(.is-used, .is-missed) .shoe-icon {
+  opacity: 0.5;
+}
+
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.tile-locked:not(.is-used, .is-missed) .row-line {
+  background: color-mix(in srgb, var(--text-muted) 8%, var(--bg-card));
+  color: var(--text-muted);
+}
+
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.tile-locked:not(.is-used, .is-missed) .button.shoe-state:disabled {
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-disabled);
 }
 
 @media (prefers-reduced-motion: reduce) {

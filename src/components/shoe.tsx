@@ -432,6 +432,12 @@ const lock = (
   </svg>
 );
 
+const check = (
+  <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden>
+    <path d="M2 6.5l2.8 2.8L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const stateOf = (tile: Tile) => (tile.used ? 'used' : tile.live ? 'live' : tile.action === 'Missed' ? 'missed' : tile.owner === 'Locked' ? 'locked' : 'ready');
 
 /* Each part says one thing: the pill what the Shoe does or gave, the button (or Saksham's line) the action or when */
@@ -496,6 +502,7 @@ function ShoeCard({ tile, onActivate, side, layout }: { tile: Tile; onActivate: 
               <Button kind="Pill primary" label="Activate" onClick={onActivate} />
             ) : (
               <button type="button" className={`button button-pill-ghost shoe-state${state === 'live' ? ' is-live' : ''}`} disabled>
+                {state === 'used' && check}
                 {state === 'live' ? left : state === 'used' ? usedAt : state === 'locked' ? 'After Shoe 1' : 'Missed'}
               </button>
             )}

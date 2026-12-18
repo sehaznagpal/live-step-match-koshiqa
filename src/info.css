@@ -1010,3 +1010,43 @@
   color: var(--text-secondary);
   font-size: 12px;
 }
+
+/* text reads from the left edge; symmetric visuals stay centred */
+.new-sheet .sheet-head {
+  align-items: stretch;
+  text-align: left;
+}
+
+.new-sheet .sheet-top {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.new-sheet .sheet-top h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+.new-sheet .sheet-top .icon-button-close {
+  position: static;
+  flex-shrink: 0;
+}
+
+.new-sheet .sheet-line {
+  max-width: none;
+  letter-spacing: -0.015em;
+  text-wrap: wrap;
+}
+
+.new-sheet .info-sync {
+  justify-content: flex-start;
+}
+
+.new-sheet .sheet-small,
+.sum-progress small {
+  text-align: left;
+}
+
+.new-sheet .facts {
+  align-self: stretch;
+}

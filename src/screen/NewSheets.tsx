@@ -12,9 +12,9 @@ const count = (n: number) => n.toLocaleString('en-US');
 const whose = (side: Side) => (side === 'You' ? 'Your' : "Saksham's");
 
 const keyLines = {
-  points: 'Steps and Spread give up to 1,000 points. 2× Shoe points go on top.',
-  steps: 'Normal steps stop at 15,000. 2× Shoes take you beyond it.',
-  shoe: 'Double your steps for 30 minutes, twice a match.',
+  points: 'Up to 1,000 from steps and spread. Shoes add more.',
+  steps: 'Normal steps stop at 15,000. Shoes take you beyond.',
+  shoe: 'Doubles your steps for 30 minutes, twice a match.',
   spread: 'Move a little every hour.',
 };
 
@@ -48,11 +48,11 @@ function Head({ art, plain, title, line, side, onClose }: { art: ReactNode; plai
     <div className="sheet-head">
       <div className="sheet-top">
         <span className={`sheet-art${plain ? ' is-plain' : ' is-flame'}`}>{art}</span>
+        <h2>{title}</h2>
         <Press className="icon-button icon-button-close" aria-label="Close" onClick={onClose}>
           <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
         </Press>
       </div>
-      <h2>{title}</h2>
       <p className="sheet-line">{line}</p>
       {side === 'Opponent' && (
         <p className="info-sync">
@@ -315,7 +315,7 @@ function SpreadSheet({ side, score, hours }: { side: Side; score: number; hours:
         </strong>
         <span>of {spreadMax}</span>
       </p>
-      <p className="sheet-small">Counts after 15,000 too. More than 16 active hours lowers it slightly.</p>
+      <p className="sheet-small">Counts after 15,000 too. Over 16 active hours lowers it slightly.</p>
     </div>
   );
 }
