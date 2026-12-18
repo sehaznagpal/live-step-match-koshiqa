@@ -1226,13 +1226,29 @@
   translate: 1px -55%;
 }
 
-.sb-table .sb-row {
-  grid-template-columns: minmax(0, 1fr) 108px 108px;
-  height: 52px;
+/* Table and Players as rows: the two number columns are as wide as their widest item, shared by every row,
+   the last one ending at the margin. The first column takes the rest */
+:is(.sb-table, .sb-rows) .sb-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+}
+
+:is(.sb-table, .sb-rows) .sb-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+:is(.sb-table, .sb-rows) .sb-row:not(.sb-head) {
+  height: 56px;
 }
 
 .sb-table .sb-player {
-  align-items: flex-end;
+  align-items: center;
+}
+
+/* at least 40px from the stat labels to the columns */
+.sb-table :is(.sb-title, .sb-row > .stat-label) {
+  padding-right: 16px;
 }
 
 .sb-table .stat-label {
@@ -1249,20 +1265,18 @@
 }
 
 .sb.sb-centred {
-  padding-block: 12px;
+  padding: 16px;
 }
 
-/* Centred: the gap from the box edge to each number column equals the gap from it to the labels */
+/* Centred: three equal columns, one spacing from heading to pills */
 .sb.sb-centred,
 .sb-centred .sb-body {
   gap: 12px;
 }
 
 .sb-centred .sb-row {
-  grid-template-columns: 84px 112px 84px;
-  justify-content: space-evenly;
-  height: 28px;
-  margin-inline: -16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 24px;
 }
 
 .sb-centred .stat-side {
@@ -1276,14 +1290,14 @@
 .sb-centred .sb-row.sb-foot {
   position: relative;
   height: auto;
-  padding-top: 13px;
+  padding-top: 12px;
 }
 
 .sb-foot::before {
   position: absolute;
   top: 0;
-  right: 16px;
-  left: 16px;
+  right: 0;
+  left: 0;
   height: 1px;
   background: var(--border-subtle);
   content: '';
@@ -1320,10 +1334,23 @@
 
 /* Players as rows */
 .sb-rows .sb-row {
-  /* two equal number columns as one group at the page margin; the names get the rest */
-  grid-template-columns: minmax(0, 1fr) 82px 82px;
-  column-gap: 6px;
-  height: 56px;
+  align-items: center;
+}
+
+/* a long name gives way before it gets closer than 32px to the numbers */
+.sb-rows .sb-who {
+  min-width: 0;
+  padding-right: 8px;
+}
+
+.sb-rows .sb-who > span {
+  min-width: 0;
+}
+
+.sb-rows .sb-who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sb-rows .sb-head .stat-label {

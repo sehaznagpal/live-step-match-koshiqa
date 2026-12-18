@@ -63,10 +63,9 @@ function Value({ kind, side, props, onPop }: { kind: Kind; side: 'you' | 'opp'; 
   );
 }
 
-function Label({ kind, onOpen, text = names[kind], icon = true }: { kind: Kind; onOpen: Open; text?: string; icon?: boolean }) {
+function Label({ kind, onOpen, text = names[kind] }: { kind: Kind; onOpen: Open; text?: string }) {
   return (
     <Press className="stat-label hit" aria-label={`How ${names[kind]} points are worked out`} onClick={() => onOpen(kind)}>
-      {icon && <img src={`/assets/${kind}.svg`} width={16} height={16} alt="" />}
       <span>{text}</span>
     </Press>
   );
@@ -148,7 +147,7 @@ function Rows({ props, onPop }: { props: Props; onPop: Pop }) {
       <div className="sb-row sb-head">
         <Heading />
         {kinds.map((kind) => (
-          <Label key={kind} kind={kind} onOpen={props.onOpen} text={labelText(props, kind)} icon={false} />
+          <Label key={kind} kind={kind} onOpen={props.onOpen} text={labelText(props, kind)} />
         ))}
       </div>
       {sides.map((side) => (
