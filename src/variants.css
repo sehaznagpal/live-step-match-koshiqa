@@ -719,7 +719,20 @@
 }
 
 .phone .sb.sb-rows .sb-row {
-  column-gap: 16px;
+  column-gap: 32px;
+}
+
+.phone .sb.sb-rows .sb-who {
+  padding-left: 0;
+}
+
+/* the line height stays, so the rows keep their height */
+.phone .sb.sb-rows .value {
+  font-size: 28px;
+}
+
+.phone .sb.sb-rows .sb-head .stat-label {
+  font-size: 14px;
 }
 
 /* 2x Shoes */
@@ -856,7 +869,7 @@
    in its artwork (8px at the right of a 28px box, and its middle sits 4.5px low) */
 .phone .sb-rows .value-shoe {
   top: 50%;
-  right: calc(100% - 2px);
+  right: 100%;
   translate: 0 -18.5px;
 }
 
