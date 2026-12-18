@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { live } from '../motion';
+import { chat, live } from '../motion';
 import { Pressable } from '../components/atoms';
 import { ShoeButton, type ShoeButtonState } from '../components/shoe';
 
@@ -150,7 +150,11 @@ export function BottomBar({
         </Pressable>
         <Pressable className="icon-button icon-button-chat-unread chat-button" aria-label={unread ? `Chat, ${unread} unread` : 'Chat'} onClick={onChat}>
           <img src="/assets/icons/chat.svg" width={48} height={48} alt="" />
-          {unread > 0 && <span className="chat-badge">{unread}</span>}
+          {unread > 0 && (
+            <motion.span key={unread} className="chat-badge" initial={{ scale: 1 }} animate={{ scale: [1, 1.12, 1] }} transition={chat.pulse}>
+              {unread}
+            </motion.span>
+          )}
         </Pressable>
       </div>
       <div className="bottom-bar-shoe">

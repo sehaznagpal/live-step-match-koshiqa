@@ -1,58 +1,30 @@
-/* Chat is preset only. Edit phrases here. */
-export type Mood = 'TEASE' | 'HYPE' | 'GG';
+/* Chat is preset only, 20 characters or fewer. Edit phrases here. */
 export type MatchMood = 'leading' | 'behind' | 'myShoe' | 'oppShoe' | 'nearCap' | 'final' | 'start';
-export type Phrase = { text: string; mood: Mood };
 
-const tag = (mood: Mood, ...texts: string[]): Phrase[] => texts.map((text) => ({ text, mood }));
-
-export const phrases: Record<MatchMood | 'stale' | 'always', Phrase[]> = {
-  leading: tag('TEASE', 'Catch me if you can', 'Keep up!', 'Look at that gap', 'Too easy?', 'Still in this?'),
-  behind: tag('HYPE', 'Just warming up', 'Comeback loading', 'Don’t get comfy', 'Watch this hour', 'Not over yet'),
-  myShoe: tag('HYPE', 'Shoes on 👟', 'Double time', 'Try keeping up now'),
-  oppShoe: [...tag('TEASE', 'Nice shoes 👀', 'Enjoy your 30 mins', 'Borrowed speed!'), ...tag('HYPE', 'Mine’s coming')],
-  nearCap: tag('HYPE', '15k incoming', 'Almost maxed', 'Running out of road'),
-  final: tag('HYPE', 'Clock’s ticking', 'Final push', 'Last hour, let’s go'),
-  stale: tag('TEASE', 'Open the app, I dare you', 'Hiding your steps?', 'Show me those steps', 'Sync up!'),
-  start: [...tag('HYPE', 'Let’s go!'), ...tag('GG', 'Good luck 🤝', 'May the best feet win')],
-  always: [...tag('GG', 'Good game', 'Respect 🙌'), ...tag('TEASE', 'Haha', 'Water break?')],
+export const phrases: Record<MatchMood | 'unsynced' | 'always', string[]> = {
+  leading: ['Catch me if you can', 'Feeling good today', 'See you at the top', 'Keep it coming'],
+  behind: ['Not over yet', 'Coming for you', 'Just warming up', 'Watch this hour'],
+  myShoe: ['Here we go 👟', 'Double time', 'Shoes on'],
+  oppShoe: ['Nice move!', 'Enjoy the boost', 'My turn soon'],
+  nearCap: ['Almost there', 'Nearly maxed out'],
+  final: ['Final stretch', 'Last push', 'Down to the wire'],
+  unsynced: ['Waiting on steps 👀', 'Sync when you can'],
+  start: ['Good luck!', 'Let’s have fun', 'May the best win'],
+  always: ['Nice pace!', 'Good game', 'Water break 💧', 'Respect 🙌'],
 };
 
-export const groups: { label: string; key: keyof typeof phrases }[] = [
-  { label: 'In front', key: 'leading' },
-  { label: 'Chasing', key: 'behind' },
-  { label: 'My Shoe', key: 'myShoe' },
-  { label: 'Their Shoe', key: 'oppShoe' },
-  { label: 'Near the cap', key: 'nearCap' },
-  { label: 'Final hours', key: 'final' },
-  { label: 'Waiting on Saksham', key: 'stale' },
-  { label: 'Start', key: 'start' },
-  { label: 'Anytime', key: 'always' },
-];
-
-export const emojis: Record<string, string> = { '🔥': 'Fire', '😂': 'Laughing', '👀': 'Eyes', '💪': 'Strong', '👟': 'Shoe', '🐢': 'Turtle', '👏': 'Clap' };
-export const ring = ['🔥', '😂', '👀', '💪', '🐢', '👏'];
+export const emojis: Record<string, string> = { '👏': 'clapping', '🔥': 'fire', '😂': 'laughing', '👀': 'eyes', '💪': 'flexed arm', '👟': 'shoe', '🐢': 'turtle' };
 export const isEmoji = (text: string) => text in emojis;
-export const spoken = (text: string) => emojis[text] ?? text;
 
 export const nearCapSteps = 13500;
 
 export const moodOf = ({ gap, steps, myShoe, oppShoe }: { gap: number; steps: number; myShoe: boolean; oppShoe: boolean }): MatchMood =>
   steps >= nearCapSteps ? 'nearCap' : oppShoe ? 'oppShoe' : myShoe ? 'myShoe' : Math.abs(gap) < 15 ? 'start' : gap > 0 ? 'leading' : 'behind';
 
-export const headline = (mood: MatchMood, gap: number) =>
-  ({
-    leading: `You’re ${Math.abs(gap)} ahead. Rub it in?`,
-    behind: `Down by ${Math.abs(gap)}. Fire back?`,
-    myShoe: 'Your Shoe is live',
-    oppShoe: 'Saksham’s Shoe is live',
-    nearCap: 'Almost at 15k. Say so?',
-    final: 'Final hours. Last word?',
-    start: 'All square. Say hello?',
-  })[mood];
-
-/* six for this moment. While Saksham is away, two of them call that out */
-export const deckFor = (mood: MatchMood, away: boolean): Phrase[] => {
-  const own = phrases[mood].slice(0, away ? 3 : 4);
-  const extra = away ? phrases.stale.slice(0, 2) : [];
-  return [...own, ...extra, ...phrases.always].slice(0, 6);
+/* five: mostly this moment, topped up with the ones that always fit */
+export const suggested = (mood: MatchMood, away: boolean) => {
+  const own = [...phrases[mood].slice(0, away ? 3 : 4), ...(away ? phrases.unsynced.slice(0, 1) : [])];
+  return [...own, ...phrases.always].slice(0, 5);
 };
+
+export const fullSet = (mood: MatchMood, away: boolean) => [...phrases[mood], ...(away ? phrases.unsynced : []), ...phrases.always].slice(0, 12);

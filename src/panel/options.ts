@@ -60,10 +60,9 @@ export const states: OptionGroup[] = [
 ];
 
 /* drawn as one "Chat" group under Preview states */
-export const chatStyle = group('chat-style', 'Style', 'pop', [
-  ['pop', 'Pop'],
-  ['flick', 'Flick'],
-  ['sticker', 'Sticker'],
+export const chatStyle = group('chat-style', 'Style', 'line', [
+  ['line', 'A Name line speaks'],
+  ['beside', 'B Bubble beside avatar'],
 ]);
 export const chatApp = group('chat-app', 'Saksham’s app', 'closed', [
   ['open', 'Open'],

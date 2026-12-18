@@ -33,7 +33,7 @@ export function OptionsPanel({
   onPreview,
   onChat,
 }: {
-  onChat: (kind: 'receive' | 'burst' | 'emoji' | 'opens') => void;
+  onChat: (kind: 'receive' | 'burst' | 'claps' | 'opens') => void;
   onPreview: (id: string) => void;
   onMaxed: () => void;
   onFinish: () => void;
@@ -111,17 +111,24 @@ export function OptionsPanel({
             <p className="options-label">
               <b>Chat</b>
             </p>
-            {group(chatStyle)}
-            <p className="options-hint">
-              {{ pop: 'Bubbles inflate, avatars react', flick: 'Long-press an avatar to fling emotes', sticker: 'Messages slap onto their podium' }[selection['chat-style']]}
-            </p>
+            <p className="options-label">Style</p>
+            <div className="options-styles" role="group" aria-label="Style">
+              {chatStyle.options.map(({ id, label }) => (
+                <div key={id}>
+                  <Pressable className="options-chip" aria-pressed={selection['chat-style'] === id} onClick={() => onChange({ ...selection, 'chat-style': id })}>
+                    {label}
+                  </Pressable>
+                  <p className="options-hint">{id === 'line' ? 'The name line turns into the message' : 'A small bubble appears by the avatar'}</p>
+                </div>
+              ))}
+            </div>
             <p className="options-label">Simulate</p>
             <div className="options-chips">
               {(
                 [
                   ['receive', 'Saksham sends a message'],
                   ['burst', 'Saksham sends 3 in a row'],
-                  ['emoji', 'Saksham throws an emoji'],
+                  ['claps', 'Saksham sends 👏 x5'],
                   ['opens', 'Saksham opens the app'],
                 ] as const
               ).map(([kind, label]) => (
@@ -142,7 +149,7 @@ export function OptionsPanel({
             </div>
             {group(chatApp)}
             {group(chatMood)}
-            <p className="options-hint">Changes the dock’s header line and suggested phrases</p>
+            <p className="options-hint">Changes the suggested phrases</p>
           </div>
           <h3 className="options-part">Design options</h3>
           {sections.map((section) => (

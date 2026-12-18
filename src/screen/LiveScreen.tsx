@@ -20,12 +20,10 @@ import { Takeover } from './Takeover';
 import { RewardSheet } from './Sheets';
 import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
-import { Arena } from '../chat/Arena';
 import { Dock } from '../chat/Dock';
-import { Flights } from '../chat/Flights';
-import { History } from '../chat/History';
+import { Floats } from '../chat/Floats';
 import { useChat, type ChatAction, type Style } from '../chat/useChat';
-import { deckFor, headline, moodOf, type MatchMood } from '../chat/data';
+import { moodOf, type MatchMood } from '../chat/data';
 
 const HERO_HEIGHT = 470;
 const COLLAPSED_HEIGHT = 118;
@@ -117,7 +115,7 @@ export function LiveScreen({
   if (popup && !capped) setPopup(false);
   const [takingOver, setTakingOver] = useState(false);
   const [slot, setSlot] = useState<Slot>('Now');
-  const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | 'chat' | 'history' | InfoSheetKind>('closed');
+  const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | 'chat' | InfoSheetKind>('closed');
   const [collapsed, setCollapsed] = useState(false);
   const reduced = useReducedMotion();
 
@@ -144,11 +142,13 @@ export function LiveScreen({
   }
 
   const [synced, setSynced] = useState(0);
-  const chatOpen = sheet === 'chat' || sheet === 'history';
+  const chatOpen = sheet === 'chat';
   const chat = useChat({
     muted: chatting.muted,
     open: chatOpen,
     appOpen: chatting.appOpen,
+    collapsed,
+    held: (sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate,
     action: chatting.action,
     demo: chatting.demo,
     synced,
@@ -156,8 +156,6 @@ export function LiveScreen({
   });
   const gap = board.you.points - board.opp.points;
   const mood = chatting.mood !== 'auto' ? chatting.mood : moodOf({ gap, steps: board.you.steps, myShoe: boosted, oppShoe: oppLive });
-  const line = headline(mood, gap);
-  const deck = deckFor(mood, !chatting.appOpen);
   const openChat = () => {
     scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
     setSheet('chat');
@@ -221,7 +219,7 @@ export function LiveScreen({
     setPickedFromSheet(fromSheet);
     setSheet('pick');
   };
-  const infoKind = sheet !== 'closed' && sheet !== 'open' && sheet !== 'pick' && sheet !== 'reward' && sheet !== 'chat' && sheet !== 'history' ? sheet : null;
+  const infoKind = sheet !== 'closed' && sheet !== 'open' && sheet !== 'pick' && sheet !== 'reward' && sheet !== 'chat' ? sheet : null;
   /* the old sheets have no Saksham or 2× Shoe pages of their own */
   const open = (kind: InfoSheetKind) =>
     setSheet(sheetStyle !== 'current' ? kind : kind === 'oppSteps' || kind === 'oppSpread' ? 'opp' : kind === 'shoe' || kind === 'oppShoe' ? 'steps' : kind);
@@ -259,10 +257,9 @@ export function LiveScreen({
 
   return (
     <ScrollRootContext.Provider value={scroller}>
-      <div className="screen" ref={screen} data-muted={chatting.muted || undefined}>
+      <div className="screen" ref={screen}>
         <div className="scroller" ref={scroller}>
-          <Arena chat={chat} style={chatting.style} screen={screen} scroller={scroller} points={`${board.you.points}-${board.opp.points}`} onHistory={() => setSheet('history')} />
-          <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
+          <Hero talk={{ style: chatting.style, lines: chat.lines }} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
@@ -385,11 +382,8 @@ export function LiveScreen({
           />
         )}
 
-        <AnimatePresence>{sheet === 'chat' && <Dock key="dock" chat={chat} line={line} deck={deck} onHistory={() => setSheet('history')} onClose={close} />}</AnimatePresence>
-        <AnimatePresence>
-          {sheet === 'history' && <History key="history" chat={chat} style={chatting.style} line={line} deck={deck} onMute={chatting.onMute} onClose={close} />}
-        </AnimatePresence>
-        <Flights chat={chat} style={chatting.style} screen={screen} collapsed={collapsed} blocked={(sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate} />
+        <AnimatePresence>{chatOpen && <Dock key="dock" chat={chat} mood={mood} onMute={chatting.onMute} onClose={close} />}</AnimatePresence>
+        <Floats chat={chat} screen={screen} />
 
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 
