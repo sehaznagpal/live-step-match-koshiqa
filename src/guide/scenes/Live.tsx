@@ -2,10 +2,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
 import { SyncLabel } from '../../components/atoms';
 import { Emoji } from '../../chat/Emoji';
-import { Callout, Face, fmt, Icon, Pop, Scene, useBeats, useCount } from '../kit';
+import { Callout, Chip, Marker } from '../callouts';
+import { Face, fmt, Icon, Pop, Scene, useBeats, useCount } from '../kit';
 
 export function Sync() {
-  const at = useBeats([1200, 1000, 1200]);
+  const at = useBeats([1200, 1400, 1300]);
   const lit = at >= 1;
   const jumped = at >= 2;
   /* one number for each player, shown on the phone and on the scoreboard */
@@ -24,18 +25,19 @@ export function Sync() {
             </div>
             {side === 'opp' && (
               <>
-                <Callout n={1} at={at} x="50%" y={-4} dir="up" len={8}>
-                  Offline 2h
-                </Callout>
-                <Callout n={2} at={at} x="50%" y="100%" dir="down" len={12}>
-                  Opens app
+                <Marker n={1} at={at} x="50%" y={142}>
+                  <Icon d="clock" size={16} />
+                  Offline
+                </Marker>
+                <Callout n={2} at={at} from={[[108, 156]]} to={[86, 180]} place="left" tone="opp">
+                  Opens the app
                 </Callout>
               </>
             )}
           </div>
         ))}
       </div>
-      {at === 1 && <motion.span className="g-pulse" initial={{ x: 80, y: -56, opacity: 1 }} animate={{ x: 0, y: 24, opacity: [1, 1, 0] }} transition={{ duration: 0.8, delay: 0.2 }} />}
+      {at === 1 && <motion.span className="g-pulse" initial={{ x: 80, y: -56, opacity: 1 }} animate={{ x: 0, y: 24, opacity: [1, 1, 0] }} transition={{ duration: 0.6, delay: 0.7, ease: timing.enter.ease }} />}
       <div className="g-mini">
         {(['you', 'opp'] as const).map((side) => (
           <p key={side} className={`side-${side}`}>
@@ -44,7 +46,7 @@ export function Sync() {
             <strong>{side === 'you' ? mine : theirs}</strong>
           </p>
         ))}
-        <Callout n={3} at={at} x="80%" y="100%" dir="down" len={12}>
+        <Callout n={3} at={at} delay={0.7} from={[[252, 62]]} to={[230, 96]} place="left" tone="opp">
           Score jumps
         </Callout>
       </div>
@@ -56,12 +58,12 @@ export function Sync() {
 const hours = ['you', 'you', 'opp', 'opp', 'opp', 'you', 'opp', 'you', 'opp', 'you', 'none', 'none'] as const;
 
 export function Pace() {
-  const at = useBeats([1500, 800]);
+  const at = useBeats([2000, 1200]);
   return (
     <Scene>
       <div className="g-card is-pace">
         <div className="g-tiles">
-          <Callout n={1} at={at} x="25%" y={0} dir="up" len={12}>
+          <Callout n={1} at={at} delay={1.1} from={[[62, 8]]} to={[62, -34]} place="up">
             Hours fill in
           </Callout>
           {hours.map((who, i) => (
@@ -73,14 +75,14 @@ export function Pace() {
             </span>
           ))}
         </div>
-        <ul className="g-keys">
+      </div>
+      <div className="g-anchor is-key">
+        <ul className={`g-keys${at >= 1 ? ' is-in' : ''}`}>
           <li className="is-you">You won</li>
           <li className="is-opp">They won</li>
           <li className="is-none">Not synced</li>
-          <Callout n={2} at={at} x="50%" y="calc(100% + 4px)" dir="down" len={12}>
-            Who won what
-          </Callout>
         </ul>
+        <Callout n={2} at={at} from={[[23, -52]]} to={[76, 48]} />
       </div>
     </Scene>
   );
@@ -99,7 +101,7 @@ const floats = [
 export function ChatScene() {
   const reduced = !!useReducedMotion();
   /* the emoji, then each message after its typing dots */
-  const at = useBeats([1800, 800, 700, 800]);
+  const at = useBeats([2600, 800, 1100, 800]);
   const messages = [
     { side: 'opp', text: 'Not over yet', from: 1 },
     { side: 'you', text: 'Catch me if you can', from: 3 },
@@ -115,18 +117,13 @@ export function ChatScene() {
         ))}
         {!reduced &&
           floats.map(([char, side], i) => (
-            <motion.span key={i} className={`g-float is-${side}`} initial={{ opacity: 0, y: 0, x: ((i >> 1) - 1) * 16 }} animate={{ opacity: [0, 1, 1, 0], y: -56 }} transition={{ duration: 1.2, delay: i * 0.25, ease: 'easeOut' }}>
+            <motion.span key={i} className={`g-float is-${side}`} initial={{ opacity: 0, y: 0, x: ((i >> 1) - 1) * 16 }} animate={{ opacity: [0, 1, 1, 0], y: -56 }} transition={{ duration: 1.1, delay: i * 0.2, ease: timing.enter.ease }}>
               <Emoji char={char} size={20} play={1} />
             </motion.span>
           ))}
-        <Callout n={1} at={at} x={172} y={28} dir="right" len={8}>
+        <Chip n={1} at={at} delay={2.1} x={172} y={-28} tail="down">
           Reactions
-        </Callout>
-        <Callout n={2} at={at} x={0} y={28} dir="left" len={8}>
-          Quick
-          <br />
-          chat
-        </Callout>
+        </Chip>
       </div>
       <div className="g-talk">
         {messages.map((m) => (
@@ -147,6 +144,11 @@ export function ChatScene() {
           </div>
         ))}
       </div>
+      <div className="g-anchor is-head">
+        <Chip n={3} at={at} delay={0.3} x={72} y={8} tail="up">
+          Quick chat
+        </Chip>
+      </div>
     </Scene>
   );
 }
@@ -158,7 +160,7 @@ const outcomes = [
 ] as const;
 
 export function Results() {
-  const at = useBeats([900, 1100, 900, 900]);
+  const at = useBeats([1000, 1400, 1300, 1100]);
   return (
     <Scene>
       <div className="g-versus">
@@ -172,20 +174,18 @@ export function Results() {
             )}
           </span>
         ))}
-        <Callout n={2} at={at} x={0} y={36} dir="left" len={8}>
-          Both
-          <br />
-          sync
+        <Callout n={2} at={at} delay={0.8} from={[[36, -2], [224, -2]]} to={[130, -26]} place="up">
+          Both sync
         </Callout>
       </div>
       <p className="g-verifying">
         <i />
         Verifying step count
-        <Callout n={3} at={at} x="100%" y="50%" dir="right" len={8}>
-          Steps
-          <br />
-          verified
-        </Callout>
+        <span className="g-mid">
+          <Callout n={3} at={at} delay={0.3} from={[[0, 0]]} to={[0, -48]} place="up">
+            Steps verified
+          </Callout>
+        </span>
       </p>
       <div className="g-outcomes">
         {outcomes.map(([name, icon], i) => (
@@ -194,9 +194,11 @@ export function Results() {
             {name}
           </motion.div>
         ))}
-        <Callout n={4} at={at} x="50%" y="100%" dir="down" len={12}>
-          Win, loss or draw
-        </Callout>
+        <span className="g-foot-anchor">
+          <Callout n={4} at={at} delay={0.3} from={[[44, 0]]} to={[68, 26]}>
+            Win, loss or draw
+          </Callout>
+        </span>
       </div>
     </Scene>
   );

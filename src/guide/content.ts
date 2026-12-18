@@ -54,7 +54,7 @@ export const tabs: { id: TabId; name: string; steps: Step[] }[] = [
     id: 'live',
     name: 'Live',
     steps: [
-      { scene: 'sync', title: 'Their score can lag behind', body: 'You always see your own steps live. Your opponent’s update only when they open the app, so their score can jump suddenly.' },
+      { scene: 'sync', title: 'Their score might be lagging', body: 'You always see your own steps live. Your opponent’s update only when they open the app, so their score can jump suddenly.' },
       { scene: 'pace', title: 'Hourly Pace', body: 'See which hours you won and which they won.' },
       { scene: 'chat', title: 'Chat and reactions', body: 'Send quick messages and emoji. They arrive when your opponent next opens the app.' },
       { scene: 'results', title: 'Results', body: 'Once both players have synced, the result is declared, by 6 PM the next day at the latest.' },

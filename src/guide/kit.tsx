@@ -33,7 +33,12 @@ function Fit({ children }: { children: ReactNode }) {
     watch.observe(box);
     watch.observe(content);
     fit();
-    return () => watch.disconnect();
+    /* only later changes ease (an answer opening); the first fit is simply there */
+    const ease = requestAnimationFrame(() => (content.style.transition = 'transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1)'));
+    return () => {
+      cancelAnimationFrame(ease);
+      watch.disconnect();
+    };
   }, []);
   return (
     <div className="g-graphic" ref={outer}>
@@ -51,21 +56,6 @@ export function Scene({ className = '', tip, children }: { className?: string; t
       <Fit>{children}</Fit>
       {tip && <Torty {...tip} />}
     </div>
-  );
-}
-
-/* a callout on the picture: a dot on the target, a line drawn out from it, the words at its end. The
-   anchor is x, y in the positioned parent. Ink while its beat (n) plays, grey after */
-export function Callout({ n, at, x, y, dir, len = 16, children }: { n: number; at: number; x: number | string; y: number | string; dir: 'left' | 'right' | 'up' | 'down'; len?: number; children: ReactNode }) {
-  const [dx, dy] = { left: [-len, 0], right: [len, 0], up: [0, -len], down: [0, len] }[dir];
-  return (
-    <span className={`g-call to-${dir}${at >= n - 1 ? ' is-in' : ''}${at === n - 1 ? ' is-active' : ''}`} style={{ left: x, top: y }}>
-      <svg width="1" height="1" aria-hidden>
-        <line x2={dx} y2={dy} pathLength="1" />
-        <circle r="2" />
-      </svg>
-      <b style={dir === 'left' ? { right: len + 4 } : dir === 'right' ? { left: len + 4 } : dir === 'up' ? { bottom: len + 4 } : { top: len + 4 }}>{children}</b>
-    </span>
   );
 }
 
@@ -187,6 +177,7 @@ export const paths = {
   check: 'M5 12.5l4.5 4.5L19 7',
   cross: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
+  flag: 'M6 21V4h11l-2.5 4L17 12H6',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   unlock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2',
 };

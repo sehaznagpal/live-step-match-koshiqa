@@ -3,13 +3,14 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { guide as timing } from '../../motion';
 import { Player } from '../../screen/Hero';
 import type { Chat } from '../../chat/useChat';
-import { Face, Icon, Ring, Scene, Callout, useBeats } from '../kit';
+import { Callout, Marker } from '../callouts';
+import { Face, Icon, Ring, Scene, useBeats } from '../kit';
 
-const marks = ['12 AM', '6 AM', '12 PM', '6 PM'];
+const marks = ['6 AM', '12 PM', '6 PM'];
 
 export function Opponents() {
   const reduced = !!useReducedMotion();
-  const at = useBeats([600, 3300, 400]);
+  const at = useBeats([600, 3600, 1100]);
   /* one value turns the hand and fills both halves behind it */
   const day = useMotionValue(reduced ? 1 : 0);
   const run = at >= 1;
@@ -31,22 +32,20 @@ export function Opponents() {
           <span key={i} className={`g-tick${i % 6 ? '' : ' is-long'}`} style={{ rotate: `${i * 15}deg` }} />
         ))}
         {marks.map((mark, i) => (
-          <b key={mark} className={`g-mark-${i}`}>
+          <b key={mark} className={`g-mark-${i + 1}`}>
             {mark}
           </b>
         ))}
         <motion.span className="g-hand" style={{ rotate: hand }} />
         <span className="g-pin" />
-        <Callout n={1} at={at} x={181} y={51} dir="right" len={8}>
-          Starts
-          <br />
-          12 AM
-        </Callout>
-        <Callout n={3} at={at} x={51} y={51} dir="left" len={8}>
-          Ends
-          <br />
-          11:59 PM
-        </Callout>
+        <Marker n={1} at={at} x={176} y={10}>
+          <Icon d="clock" size={16} />
+          Starts 12 AM
+        </Marker>
+        <Marker n={3} at={at} x={51} y={10}>
+          <Icon d="clock" size={16} />
+          Ends 11:59 PM
+        </Marker>
       </div>
       <div className="g-duo">
         {(['you', 'opp'] as const).map((side, i) => (
@@ -55,11 +54,10 @@ export function Opponents() {
             <b>{side === 'you' ? 'You' : 'Saksham'}</b>
           </div>
         ))}
-        <Callout n={2} at={at} x={200} y={28} dir="right" len={8}>
-          Both
-          <br />
-          walk
-        </Callout>
+        <Callout n={2} at={at} delay={0.3} from={[[68, 28], [188, 28]]} to={[128, 28]} bend="h" />
+        <Marker n={2} at={at} delay={0.66} x={128} y={28}>
+          Both walk
+        </Marker>
       </div>
     </Scene>
   );
@@ -69,25 +67,23 @@ export function Opponents() {
 const quiet = { arrival: undefined, delivery: undefined, play: () => {} } as unknown as Chat;
 
 export function Winner() {
-  const at = useBeats([900, 1400, 500]);
+  const at = useBeats([1200, 1200, 1400]);
   return (
     <Scene>
       <div className="g-podiums">
         <div className="stage">
-          <Player side="You" points={794} height={at >= 1 ? 184 : 80} leader chat={quiet} badge="corner" onOpen={() => {}} />
-          <Player side="Opponent" points={647} height={at >= 1 ? 120 : 80} leader={false} chat={quiet} badge="corner" onOpen={() => {}} />
+          <Player side="You" points={794} height={184} leader chat={quiet} badge="corner" onOpen={() => {}} />
+          <Player side="Opponent" points={647} height={120} leader={false} chat={quiet} badge="corner" onOpen={() => {}} />
         </div>
-        <Callout n={1} at={at} x={62} y={-14} dir="up" len={8}>
+        <Callout n={1} at={at} delay={0.9} from={[[12, 128]]} to={[36, -42]} tone="you">
           Steps earn points
         </Callout>
-        <Callout n={2} at={at} x={218} y={46} dir="up" len={30}>
+        <Callout n={2} at={at} from={[[112, 128]]} to={[140, 30]} tone="you">
           Taller is ahead
         </Callout>
-      </div>
-      <div className={`g-apart${at >= 2 ? '' : ' is-waiting'}`}>
-        <i />
-        <span>147 points apart</span>
-        <i />
+        <Callout n={3} at={at} from={[[124, 142], [156, 204]]} to={[140, 320]} bend="curve" place="down">
+          147 points apart
+        </Callout>
       </div>
     </Scene>
   );
@@ -99,41 +95,42 @@ const ways = [
 ];
 
 export function Ways() {
-  const at = useBeats([900, 900, 900]);
+  const at = useBeats([800, 800, 900]);
   return (
     <Scene>
       <div className="g-ways">
         {ways.map((way, i) => (
-          <div key={way.name} className={`g-way${at >= i ? '' : ' is-waiting'}`}>
-            <span className="g-circle">
-              <Icon d={way.icon} />
-            </span>
-            <b>{way.name}</b>
-            <dl>
-              {way.facts.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
-        {ways.map((way, i) => (
-          <div key={way.prize} className={`g-prize${at >= 2 ? ' is-in' : ''}`}>
-            <Callout n={3} at={at} x="50%" y={0} dir="up" len={8}>
-              Prize
-            </Callout>
-            {i ? (
-              <span className="g-brag">
-                <Icon d="trophy" size={16} />
-                {way.prize}
+          <div key={way.name} className="g-column">
+            <div className={`g-way${at >= i ? '' : ' is-waiting'}`}>
+              <span className="g-circle">
+                <Icon d={way.icon} />
               </span>
-            ) : (
-              <img src="/assets/booster-card.png" alt={way.prize} />
-            )}
+              <b>{way.name}</b>
+              <dl>
+                {way.facts.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            {/* the prize waits behind its card, then drops out from under it */}
+            <motion.div className="g-prize" initial={false} animate={at >= 2 ? { y: 0, opacity: 1 } : { y: '-104%', opacity: 0 }} transition={{ y: timing.spring, opacity: { duration: 0.01 } }}>
+              {i ? (
+                <span className="g-brag">
+                  <Icon d="trophy" size={32} />
+                  {way.prize}
+                </span>
+              ) : (
+                <img src="/assets/booster-card.png" alt={way.prize} />
+              )}
+            </motion.div>
           </div>
         ))}
+        <Callout n={3} at={at} delay={0.5} from={[[67, 282], [213, 282]]} to={[140, 302]} place="down">
+          Prizes
+        </Callout>
       </div>
     </Scene>
   );

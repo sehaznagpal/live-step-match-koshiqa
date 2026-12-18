@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
 import { ShoeIcon } from '../../components/atoms';
-import { Callout, Face, Icon, Pop, Scene, Tick, useBeats } from '../kit';
+import { Callout } from '../callouts';
+import { Face, Icon, Pop, Scene, Tick, useBeats } from '../kit';
 
 export function Meet() {
   const reduced = !!useReducedMotion();
-  const at = useBeats([1000, 1100, 900]);
+  const at = useBeats([1200, 1200, 1200]);
   return (
     <Scene>
       <div className="g-hero-shoe">
@@ -14,13 +15,11 @@ export function Meet() {
         <motion.div layoutId="guide-shoe" initial={reduced ? false : { scale: 0.6 }} animate={{ scale: 1 }} transition={timing.spring}>
           <ShoeIcon size={168} flame={at >= 1 || reduced ? 'live' : 'off'} />
         </motion.div>
-        <Callout n={1} at={at} x={0} y={92} dir="left" len={8}>
+        <Callout n={1} at={at} delay={0.4} from={[[42, 108]]} to={[14, 166]} place="left" tone="you">
           ×2 steps
         </Callout>
-        <Callout n={2} at={at} x={184} y={92} dir="right" len={8}>
-          30
-          <br />
-          minutes
+        <Callout n={2} at={at} delay={0.8} from={[[150, 70]]} to={[170, 22]} tone="you">
+          30 minutes
         </Callout>
       </div>
       <div className="g-double">
@@ -30,15 +29,15 @@ export function Meet() {
           ×2
         </motion.span>
       </div>
-      <div className={`g-tokens${at >= 2 ? '' : ' is-waiting'}`}>
-        {[0, 1].map((i) => (
-          <motion.span key={i} initial={false} animate={at >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ ...timing.enter, delay: at >= 2 ? 0.2 + i * 0.12 : 0 }}>
-            <ShoeIcon size={40} flame="live" />
-          </motion.span>
-        ))}
-        <Callout n={3} at={at} x="100%" y="50%" dir="right" len={12}>
-          2 per match
-        </Callout>
+      <div className={`g-loadout${at >= 2 ? '' : ' is-waiting'}`}>
+        <p>
+          {[0, 1].map((i) => (
+            <motion.span key={i} initial={false} animate={at >= 2 ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }} transition={{ ...timing.spring, delay: at >= 2 ? 0.4 + i * 0.12 : 0 }}>
+              <ShoeIcon size={48} flame="live" />
+            </motion.span>
+          ))}
+        </p>
+        <small>Your loadout · 2 per match</small>
       </div>
     </Scene>
   );
@@ -52,7 +51,7 @@ const options = [
 
 export function Slots() {
   /* pick the next slot, fast-forward to its end, unlock the second Shoe */
-  const at = useBeats([1500, 1500, 900]);
+  const at = useBeats([1500, 1500, 1100]);
   const picked = at >= 1 ? 1 : 0;
   const forward = at >= 2;
   const open = at >= 3;
@@ -69,7 +68,7 @@ export function Slots() {
           <span className={`g-now${forward ? ' is-forward' : ''}`}>
             <b>{forward ? 'Now 8:00' : 'Now 7:05'}</b>
           </span>
-          <Callout n={2} at={at} x="62.5%" y={0} dir="up" len={24}>
+          <Callout n={2} at={at} delay={0.4} from={[[155, 4]]} to={[134, -44]} place="left" tone="you">
             Full 30 minutes
           </Callout>
         </div>
@@ -133,7 +132,7 @@ export function Cap() {
         /* the late lane gets its cross once the lost part has turned grey */
         const marked = lane.good ? at >= 1 : at >= 2;
         return (
-          <div key={lane.label} className={`g-lane${on ? '' : ' is-waiting'}`}>
+          <div key={lane.label} className={`g-lane${lane.good ? '' : ' is-late'}${on ? '' : ' is-waiting'}`}>
             <p>
               <b>{lane.label}</b>
               <span className={`g-mark g-push${marked ? '' : ' is-waiting'}`}>
@@ -150,25 +149,29 @@ export function Cap() {
                 </>
               )}
               <u style={{ left: share(15000) }} />
-              {!lane.good && <span className={`g-lost${at >= 2 ? '' : ' is-waiting'}`}>Lost</span>}
+              {!lane.good && (
+                <Callout n={3} at={at} from={[[232, 6]]} to={[212, -16]} place="left" tone="lost">
+                  Lost
+                </Callout>
+              )}
             </div>
             <footer>
               <small>{lane.good ? 'All 2,000 doubled steps count' : '1,000 count, 1,000 are over the cap'}</small>
             </footer>
-            {!lane.good && (
-              <Callout n={3} at={at} x="91%" y="100%" dir="down" len={12}>
-                Extra steps are lost
-              </Callout>
-            )}
           </div>
         );
       })}
+      <div className="g-anchor">
+        <Callout n={3} at={at} delay={0.5} from={[[240, -20]]} to={[222, 12]} place="left" tone="you">
+          Extra steps are lost
+        </Callout>
+      </div>
     </Scene>
   );
 }
 
 export function Theirs() {
-  const at = useBeats([1500, 1100]);
+  const at = useBeats([1500, 1200]);
   return (
     <Scene>
       <div className="g-card">
@@ -185,10 +188,12 @@ export function Theirs() {
           </span>
         </div>
         <p className={`g-added${at >= 1 ? '' : ' is-waiting'}`}>+{at >= 1 ? <Tick to={3421} /> : 0} steps</p>
-        <Callout n={1} at={at} x="50%" y={0} dir="up" len={12}>
+        <Callout n={1} at={at} delay={0.6} from={[[52, 28]]} to={[76, -18]} tone="opp">
           On their side
         </Callout>
-        <Callout n={2} at={at} x="50%" y="100%" dir="down" len={12}>
+      </div>
+      <div className="g-anchor">
+        <Callout n={2} at={at} delay={0.7} from={[[176, -30]]} to={[192, 12]} tone="opp">
           What it added
         </Callout>
       </div>
