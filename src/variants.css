@@ -413,6 +413,11 @@
   letter-spacing: normal;
 }
 
+.phone .shoe-help .button-text > span {
+  text-decoration: underline dotted var(--text-muted) 1px;
+  text-underline-offset: 2px;
+}
+
 .phone .shoe-sheet.is-use {
   gap: 14px;
 }
@@ -618,6 +623,11 @@
 
 .phone .hour-box.is-level {
   color: var(--text-primary);
+}
+
+.phone .hour-box .heading-pills:focus-visible {
+  border-radius: 15px;
+  outline-offset: -2px;
 }
 
 .phone .hour-box .heading-pills {

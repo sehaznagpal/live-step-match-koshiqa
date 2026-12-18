@@ -8,8 +8,8 @@ function Group({ group, value, onPick, off }: { group: OptionGroup; value: strin
       <p className="options-label">
         {group.label}
         {group.hint && <span className="options-hint"> {group.hint}</span>}
+        {previewed.includes(group.id) && <span className="options-hint"> (previews when selected)</span>}
       </p>
-      {previewed.includes(group.id) && <p className="options-preview">Previews when selected</p>}
       <div className={`options-chips${group.id === colours.id || group.id === 'summary' ? ' is-grid' : ''}`}>
         {group.options.map(({ id, label }) => (
           <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>

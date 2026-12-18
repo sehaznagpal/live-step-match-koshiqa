@@ -17,7 +17,7 @@ export function Button({
   disabled,
 }: {
   kind?: 'Primary' | 'Pill primary' | 'Pill ghost' | 'Text';
-  label: string;
+  label: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
 }) {

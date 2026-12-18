@@ -384,7 +384,7 @@ export function ShoeSheet({
       {!activation && (
         <Item order={5}>
           <div className="shoe-help">
-            <Button kind="Text" label="How 2× Shoes work ›" onClick={onHelp} />
+            <Button kind="Text" label={<><span>How 2× Shoes work</span>&nbsp;›</>} onClick={onHelp} />
           </div>
         </Item>
       )}
@@ -667,7 +667,7 @@ export function ShoesCard({
       )}
       {bar}
       <div className="shoe-help">
-        <Button kind="Text" label="How 2× Shoes work ›" onClick={() => onHelp(side)} />
+        <Button kind="Text" label={<><span>How 2× Shoes work</span>&nbsp;›</>} onClick={() => onHelp(side)} />
       </div>
     </section>
   );
