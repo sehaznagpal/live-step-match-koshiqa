@@ -95,7 +95,7 @@ export function ShoeRow({
   );
 }
 
-function SlotOption({ selected, title, body, onClick }: { selected: boolean; title: string; body: string; onClick: () => void }) {
+export function SlotOption({ selected, title, body, onClick }: { selected: boolean; title: string; body: string; onClick: () => void }) {
   return (
     <Pressable
       className={`slot-option${selected ? ' selected' : ''}`}
@@ -524,7 +524,7 @@ const count = (n: number) => n.toLocaleString('en-US');
 
 const bonuses = [shoeBonus, secondShoeBonus];
 
-function LimitBar({ walked, used, live, capped, side }: Limit & { side: Side }) {
+export function LimitBar({ walked, used, live, capped, side }: Limit & { side: Side }) {
   const reduced = useReducedMotion();
   const transition = { duration: reduced ? 0 : countUp.duration, ease: countUp.ease };
   const state = (i: number) => (i < used ? 'used' : live && i === used ? 'live' : 'unused');

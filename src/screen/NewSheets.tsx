@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { useContext, Fragment, useState, type ReactNode } from 'react';
+import { GuideContext } from '../guide/context';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { info } from '../motion';
 import { CountUp } from '../components/animated';
@@ -17,6 +18,9 @@ const keyLines = {
   shoe: 'Doubles your steps for 30 minutes, twice a match.',
   spread: 'Move a little every hour.',
 };
+
+/* where each quick answer continues */
+const from = { points: ['score', 0], steps: ['score', 1], spread: ['score', 2], shoe: ['shoe', 0] } as const;
 
 /* appears "at" seconds after the sheet opens; reduced motion starts at the end state */
 function Appear({ at, className, children, from = { opacity: 0, y: 6 } }: { at: number; className?: string; children?: ReactNode; from?: Record<string, number | string> }) {
@@ -60,26 +64,6 @@ function Head({ art, plain, title, line, side, onClose }: { art: ReactNode; plai
           Synced 2h ago
         </p>
       )}
-    </div>
-  );
-}
-
-/* the full rules are not written yet, so the link only says so */
-function Rules() {
-  const [soon, setSoon] = useState(false);
-  useEffect(() => {
-    if (!soon) return;
-    const timer = setTimeout(() => setSoon(false), 1800);
-    return () => clearTimeout(timer);
-  }, [soon]);
-  return (
-    <div className="sheet-rules">
-      <Press className="sheet-link" onClick={() => setSoon(true)}>
-        Read full rules ›
-      </Press>
-      <p className="sheet-toast" role="status">
-        {soon && <span>Coming soon</span>}
-      </p>
     </div>
   );
 }
@@ -341,6 +325,7 @@ export function NewSheet({
   const side: Side = kind.startsWith('opp') ? 'Opponent' : 'You';
   const key = side === 'You' ? 'you' : 'opp';
   const [open, setOpen] = useState(false);
+  const guide = useContext(GuideContext);
   const about = kind === 'points' || kind === 'opp' ? 'points' : kind === 'steps' || kind === 'oppSteps' ? 'steps' : kind === 'spread' || kind === 'oppSpread' ? 'spread' : 'shoe';
   const title = {
     points: side === 'You' ? 'Step Match Points' : "Saksham's Step Match Points",
@@ -369,7 +354,9 @@ export function NewSheet({
               <Glyph icon={open ? 'Chevron up' : 'Chevron down'} />
             </Press>
           )}
-          <Rules />
+          <Press className="guide-link" onClick={() => guide(from[about][0], from[about][1])}>
+            See full guide ›
+          </Press>
         </div>
         <Press className="info-done" onClick={onClose}>
           Got it

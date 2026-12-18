@@ -1,0 +1,661 @@
+.phone .guide {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-card);
+  outline: none;
+  user-select: none;
+}
+
+.guide img {
+  -webkit-user-drag: none;
+}
+
+.guide h2,
+.guide p,
+.guide ul {
+  margin: 0;
+}
+
+.guide-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px;
+  touch-action: none;
+}
+
+.guide-head h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+}
+
+.guide-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -4px;
+}
+
+.guide-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.guide-tabs button {
+  position: relative;
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.guide-tabs button[aria-selected='true'] {
+  color: var(--text-on-color);
+}
+
+.guide-tabs button span:last-child {
+  position: relative;
+}
+
+.guide-tab-pill {
+  position: absolute;
+  inset: 4px 0;
+  border-radius: 20px;
+  background: var(--surface-inverse);
+}
+
+.guide-progress {
+  flex-shrink: 0;
+  height: 4px;
+  margin: 8px 16px 0;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+}
+
+.guide-progress span {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface-inverse);
+}
+
+.guide-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.guide-visual {
+  position: relative;
+  flex-shrink: 0;
+  height: 360px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: #f2f2f4;
+  touch-action: pan-y;
+}
+
+.guide-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.guide-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 24px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.guide-eyebrow {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.guide-scroll h2 {
+  margin: 4px 0 8px;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.guide-body {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.guide-more {
+  margin-top: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.guide-more button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: left;
+}
+
+.guide-more.is-rule {
+  margin-top: 0;
+}
+
+.guide-more.is-rule button {
+  padding: 8px 0;
+  font-weight: 500;
+}
+
+.guide-more-body {
+  overflow: hidden;
+}
+
+.guide-more-body p {
+  padding-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.guide-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.guide-tip p {
+  padding: 8px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--bg-sunken);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.guide-tips {
+  padding: 0 0 16px;
+  list-style: none;
+}
+
+.guide-tips li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.guide-tips span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--bg-sunken);
+}
+
+.guide-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px 28px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.guide-back {
+  min-width: 64px;
+  height: 44px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.guide-back:disabled {
+  visibility: hidden;
+}
+
+.guide-next {
+  min-width: 128px;
+  height: 44px;
+  border-radius: 24px;
+  background: var(--surface-inverse);
+  color: var(--text-on-color);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* visuals */
+.guide-mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 16px 24px;
+}
+
+.guide-mid.is-centred {
+  align-items: center;
+}
+
+.guide-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.guide-stage .stage {
+  pointer-events: none;
+}
+
+.guide-pill {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.guide-faces {
+  display: flex;
+  justify-content: space-around;
+}
+
+.guide-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--side-strong);
+  font-size: 15px;
+}
+
+.guide-face img,
+.guide-result img {
+  width: 96px;
+  height: 96px;
+  border-radius: 48px;
+  box-shadow: 0 0 0 4px var(--side-strong, var(--you-strong));
+  object-fit: cover;
+}
+
+.guide-track {
+  position: relative;
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--border-subtle);
+}
+
+.guide-mid > .guide-track {
+  flex-shrink: 0;
+  margin-top: 24px;
+}
+
+.guide-track.is-tall {
+  height: 32px;
+}
+
+.guide-fill {
+  display: block;
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--text-secondary);
+}
+
+.guide-fill.is-light {
+  background: var(--text-disabled);
+}
+
+.guide-fill.is-you {
+  background: var(--you-mid);
+}
+
+.guide-fill.is-doubled {
+  background: var(--you);
+}
+
+.guide-fill.is-over {
+  background: var(--text-disabled);
+}
+
+.guide-track.is-scaled i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text-primary);
+}
+
+.guide-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.guide-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.guide-card p + p {
+  margin-top: 8px;
+}
+
+.guide-card-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.guide-card-head span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.guide-total {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+  text-align: center;
+}
+
+.guide-total small {
+  display: block;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.guide-total.side-you {
+  color: var(--you-strong);
+}
+
+.guide-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.guide-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--text-secondary);
+}
+
+.guide-legend.is-light i {
+  background: var(--text-disabled);
+}
+
+.guide-legend b {
+  margin-left: auto;
+}
+
+.guide-slider {
+  position: relative;
+  height: 64px;
+}
+
+.guide-slider .guide-track {
+  position: absolute;
+  top: 36px;
+  right: 0;
+  left: 0;
+}
+
+.guide-slider input {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+}
+
+.guide-slider input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  border: 4px solid var(--bg-card);
+  border-radius: 16px;
+  appearance: none;
+  background: var(--surface-inverse);
+}
+
+/* 15,000 of the 20,000 on the slider */
+.guide-cap {
+  position: absolute;
+  top: 8px;
+  left: 75%;
+  padding: 0 8px;
+  border-radius: 8px 8px 8px 0;
+  background: var(--border-subtle);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.guide-cap.is-hit {
+  background: var(--surface-inverse);
+  color: var(--text-on-color);
+}
+
+/* the bar locks at the cap while the handle carries on */
+.guide-slider .guide-fill {
+  max-width: 75%;
+}
+
+.guide-read {
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+.guide-hours {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.guide-hours button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.guide-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guide-bar i {
+  width: 28px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--border-subtle);
+}
+
+.guide-bar i.is-on {
+  background: var(--text-secondary);
+}
+
+.guide-hours small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.guide-board {
+  padding: 16px;
+}
+
+.guide-board .summary {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  pointer-events: none;
+}
+
+.guide-board .value-number {
+  display: inline-flex;
+  animation: guide-pulse 0.6s ease-in-out 0.8s 2;
+}
+
+@keyframes guide-pulse {
+  50% {
+    scale: 1.12;
+  }
+}
+
+.guide-cap-row p {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.guide-cap-row .guide-read {
+  margin: 4px 0 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.guide-sync {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  font-size: 11px;
+}
+
+/* the sync pill row stands in for the name line's own label */
+.guide-sync ~ .guide-stage .sync-label,
+.guide-frame:has(.guide-sync) .player .sync-label {
+  visibility: hidden;
+}
+
+.guide-pace {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-card);
+}
+
+.guide-speech {
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: var(--side-strong);
+  color: var(--text-on-color);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.guide-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.guide-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.guide-dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 8px;
+  background: var(--text-disabled);
+}
+
+/* "See full guide" on the quick sheets, and the sync labels that open it */
+.guide-link {
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.guide-sync-link {
+  position: relative;
+  color: inherit;
+  font: inherit;
+  pointer-events: auto;
+}
+
+.guide-sync-link::before {
+  content: '';
+  position: absolute;
+  inset: -14px -8px;
+}
+
+/* the scoreboard's label sits in a flex line */
+small > .guide-sync-link {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+/* the chart, its heading and one open row fit the visual area */
+.guide-pace .points-overview {
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.guide-pace .hourly-footnote {
+  display: none;
+}
+
+.guide-slider input:focus-visible {
+  outline: none;
+}
+
+.guide-slider input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--surface-inverse);
+  outline-offset: 2px;
+}

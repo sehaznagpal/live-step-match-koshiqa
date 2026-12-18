@@ -21,6 +21,8 @@ import { RewardSheet } from './Sheets';
 import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
 import { Dock } from '../chat/Dock';
+import { Guide } from '../guide/Guide';
+import { GuideContext, type GuideAt, type TabId } from '../guide/context';
 import { Speech } from '../chat/Speech';
 import { useChat, type Style } from '../chat/useChat';
 import { moodOf } from '../chat/data';
@@ -134,6 +136,11 @@ export function LiveScreen({
 
   const [synced, setSynced] = useState(0);
   const chatOpen = sheet === 'chat';
+  const [guide, setGuide] = useState<GuideAt>();
+  const openGuide = (tab: TabId, step = 0) => {
+    setSheet('closed');
+    setGuide({ tab, step });
+  };
   const gap = board.you.points - board.opp.points;
   const mood = moodOf({ gap, steps: board.you.steps, myShoe: boosted, oppShoe: oppLive });
   /* a tapped hero message the dock should jump to */
@@ -141,7 +148,7 @@ export function LiveScreen({
   const chat = useChat({
     mood,
     open: chatOpen,
-    held: (sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate,
+    held: !!guide || (sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate,
     demo,
     synced,
     style: chatStyle,
@@ -250,9 +257,10 @@ export function LiveScreen({
 
   return (
     <ScrollRootContext.Provider value={scroller}>
+      <GuideContext.Provider value={openGuide}>
       <div className="screen" ref={screen}>
         <div className="scroller" ref={scroller}>
-          <Hero chat={chat} onHelp={() => open('points')} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
+          <Hero chat={chat} onHelp={() => openGuide('basics')} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
@@ -381,7 +389,9 @@ export function LiveScreen({
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 
         {takingOver && <Takeover time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
+        <AnimatePresence>{guide && <Guide key="guide" from={guide} onClose={() => setGuide(undefined)} />}</AnimatePresence>
       </div>
+      </GuideContext.Provider>
     </ScrollRootContext.Provider>
   );
 }

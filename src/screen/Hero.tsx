@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { GuideContext } from '../guide/context';
 import { motion, useReducedMotion } from 'framer-motion';
 import { cameraMove, instant, live } from '../motion';
 import { CountUp } from '../components/animated';
@@ -48,7 +49,7 @@ function Marks({ base, scale }: { base: number; scale: number }) {
   );
 }
 
-function Player({
+export function Player({
   side,
   points,
   leader,
@@ -73,6 +74,7 @@ function Player({
 }) {
   const reduced = useReducedMotion();
 
+  const guide = useContext(GuideContext);
   const arrival = chat.arrival?.over === side ? chat.arrival : undefined;
   /* a bubble sits over the name while it's there */
   const covered = !!arrival && arrival.phase !== 'leave' && arrival.phase !== 'travel' && (!arrival.emoji || arrival.phase === 'typing');
@@ -95,7 +97,9 @@ function Player({
         transition={{ duration: live.meta.duration, delay: reduced ? 0 : delay + live.meta.after, ease: live.meta.ease }}
       >
         <span className="name">{you ? 'You' : 'Saksham'}</span>
-        <SyncLabel status={status} label={label} />
+        <button type="button" className="guide-sync-link" aria-label={`${label}. How syncing works`} onClick={() => guide('live')}>
+          <SyncLabel status={status} label={label} />
+        </button>
       </motion.div>
 
       <motion.div

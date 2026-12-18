@@ -180,6 +180,12 @@ export const info = {
 /* seconds from the start of the "Shoe finished" moment */
 export const shoeFinish = { pop: 1.4, fly: 1.75, land: 2.35, done: 2.5, fade: 0.3, still: 1.2 };
 
+export const guide = {
+  sheet: { type: 'spring' as const, duration: 0.4, bounce: 0.1 },
+  spring: { type: 'spring' as const, duration: 0.5, bounce: 0.2 },
+  step: 0.28,
+};
+
 export const chat = {
   dock: { type: 'spring' as const, stiffness: 380, damping: 36 },
   pulse: { duration: 0.32 },

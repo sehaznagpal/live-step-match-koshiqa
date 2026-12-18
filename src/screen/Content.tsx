@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
+import { GuideContext } from '../guide/context';
 import { AnimatePresence } from 'framer-motion';
 import { ShoePop, type ShoeInfo } from './ShoePop';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -78,12 +79,13 @@ const who = { you: 'You', opp: 'Saksham' };
 
 /* "● Live" and "↻ 2h ago" */
 function SyncText({ side }: { side: 'you' | 'opp' }) {
+  const guide = useContext(GuideContext);
   return (
-    <>
+    <button type="button" className="guide-sync-link" onClick={() => guide('live')}>
       {side === 'you' ? <span className="sync-dot sync-live" aria-hidden /> : <img src="/assets/icons/refresh-sm.svg" width={11} height={11} alt="" />}
       <span aria-hidden>{side === 'you' ? 'Live' : '2h ago'}</span>
-      <span className="sr-only">{side === 'you' ? 'You, live' : 'Saksham, synced 2h ago'}</span>
-    </>
+      <span className="sr-only">{side === 'you' ? 'You, live' : 'Saksham, synced 2h ago'}. How syncing works</span>
+    </button>
   );
 }
 

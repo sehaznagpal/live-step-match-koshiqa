@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { GuideContext } from '../guide/context';
 import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import { info, instant } from '../motion';
 import { CountUp } from '../components/animated';
@@ -349,6 +350,7 @@ export function SheetShell({ label, className = '', onClose, children }: { label
 export function InfoSheet({ kind: asked, you, opp, youBonus, onClose }: { youBonus: number; kind: InfoSheetKind; you: Numbers; opp: Numbers; onClose: () => void }) {
   const kind = asked as OldKind;
   const [open, setOpen] = useState(false);
+  const guide = useContext(GuideContext);
   return (
     <SheetShell label={titles[kind]} className={open ? ' info-sheet-expanded' : ''} onClose={onClose}>
       <Block order={0} className="info-header">
@@ -378,6 +380,9 @@ export function InfoSheet({ kind: asked, you, opp, youBonus, onClose }: { youBon
         />
       )}
       <Block order={4}>
+        <Press className="guide-link" onClick={() => guide('score', kind === 'steps' ? 1 : kind === 'spread' ? 2 : 0)}>
+          See full guide ›
+        </Press>
         <Press className="info-done" onClick={onClose}>
           Got it
         </Press>

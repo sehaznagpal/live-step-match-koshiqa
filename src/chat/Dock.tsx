@@ -14,7 +14,7 @@ const SHORT = 336;
 const FULL = 640;
 
 /* Tab stays inside, Escape closes */
-function useTrap(ref: RefObject<HTMLElement | null>, onClose: () => void) {
+export function useTrap(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {

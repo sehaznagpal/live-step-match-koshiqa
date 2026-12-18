@@ -6,6 +6,7 @@ import './screen.css';
 import './info.css';
 import './variants.css';
 import './chat/chat.css';
+import './guide/guide.css';
 import { App } from './App';
 
 /* a mouse or tap never takes focus, so the focus ring is only ever for the keyboard */
