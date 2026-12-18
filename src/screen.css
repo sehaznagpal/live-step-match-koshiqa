@@ -1102,13 +1102,6 @@
 
 /* ---------- Scoreboard: Players as rows, Table, Centred ---------- */
 
-.sb-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 361px;
-}
-
 /* the 2x Shoe cards' radius; the outline draws the border without moving what is inside */
 .summary.sb {
   display: block;
@@ -1121,11 +1114,21 @@
   background: var(--bg-card);
 }
 
+/* every label and value on a row shares one baseline */
 .sb-row {
   position: relative;
   display: grid;
-  align-items: center;
+  align-items: baseline;
   column-gap: 16px;
+}
+
+.sb-title {
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
 }
 
 .sb-rows .sb-row {
@@ -1140,7 +1143,7 @@
 .summary.sb.sb-centred {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: 12px;
+  gap: 0 12px;
 }
 
 .sb-centred .sb-row {
@@ -1148,25 +1151,45 @@
   grid-template-columns: subgrid;
 }
 
-.sb-head,
-.sb-foot {
+.sb-centred .sb-title {
+  grid-column: 1 / -1;
+  justify-self: center;
   margin-bottom: 12px;
 }
 
-.sb-foot {
-  margin: 12px 0 0;
+.sb-head {
+  margin-bottom: 12px;
+}
+
+.sb-rows .sb-head {
+  height: 24px;
+}
+
+.sb-table .sb-head,
+.sb-centred .sb-head {
+  height: 48px;
 }
 
 .sb-rows .sb-line {
+  align-content: center;
   height: 56px;
 }
 
+/* the room under a value is where a Shoe's line goes */
 .sb-table .sb-line {
+  align-content: start;
+  padding-top: 8px;
   height: 48px;
 }
 
 .sb-centred .sb-line {
-  height: 40px;
+  align-content: center;
+  height: 32px;
+}
+
+/* room for a Shoe's line under the steps, kept whether or not one has been used */
+.sb-centred .sb-line + .sb-line {
+  margin-top: 16px;
 }
 
 /* dividers are drawn over the row, so they add nothing to its height */
@@ -1225,7 +1248,15 @@
   white-space: nowrap;
 }
 
+.stat-side {
+  position: relative;
+}
+
+/* hangs under its value, so it never changes a row */
 .value-shoe {
+  position: absolute;
+  top: 24px;
+  right: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1237,27 +1268,13 @@
   white-space: nowrap;
 }
 
-.sb-face {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px var(--side);
+.sb-centred .value-shoe {
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
 }
 
-.sb-table .sb-face {
-  width: 24px;
-  height: 24px;
-}
-
-.sb-who {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.sb-who > span {
+.sb-player {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1267,29 +1284,22 @@
 
 .sb b {
   color: var(--side-strong);
+  font-size: 14px;
   font-weight: 600;
-  line-height: 16px;
+  line-height: 20px;
   white-space: nowrap;
 }
 
-.sb-who b {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 20px;
-  text-overflow: ellipsis;
-}
-
-.sb-player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
+.sb-rows b {
+  font-size: 16px;
 }
 
 .sb-table .sb-player {
   align-items: flex-end;
+}
+
+.sb-centred .sb-player {
+  align-items: center;
 }
 
 .sb-centred .sb-player:last-child {

@@ -78,7 +78,15 @@ const kinds: Kind[] = ['steps', 'spread'];
 const labels: Record<Kind, string> = { steps: 'Total steps', spread: 'Spread score' };
 const who = { you: 'You', opp: 'Saksham' };
 
-const Face = ({ side }: { side: Who }) => <img className="sb-face" src={`/assets/avatar-${side}.jpg`} alt="" />;
+const Title = () => <h3 className="sb-title">Scoreboard</h3>;
+
+/* a name over its sync pill */
+const Player = ({ side }: { side: Who }) => (
+  <span className={`sb-player side-${side}`}>
+    <b>{who[side]}</b>
+    <SyncPill side={side} />
+  </span>
+);
 
 /* "● Live" and "● 2h ago", the same neutral pill in every layout */
 function SyncPill({ side }: { side: Who }) {
@@ -98,20 +106,14 @@ function Rows({ props, onPop }: Layout) {
   return (
     <>
       <div className="sb-row sb-head">
-        <span />
+        <Title />
         {kinds.map((kind) => (
           <Label key={kind} kind={kind} onOpen={props.onOpen} />
         ))}
       </div>
       {sides.map((side) => (
         <div key={side} className="sb-row sb-line">
-          <span className={`sb-who side-${side}`}>
-            <Face side={side} />
-            <span>
-              <b>{who[side]}</b>
-              <SyncPill side={side} />
-            </span>
-          </span>
+          <Player side={side} />
           {kinds.map((kind) => (
             <Value key={kind} kind={kind} side={side} props={props} onPop={onPop} />
           ))}
@@ -125,13 +127,9 @@ function Table({ props, onPop }: Layout) {
   return (
     <>
       <div className="sb-row sb-head">
-        <span />
+        <Title />
         {sides.map((side) => (
-          <span key={side} className={`sb-player side-${side}`}>
-            <Face side={side} />
-            <b>{who[side]}</b>
-            <SyncPill side={side} />
-          </span>
+          <Player key={side} side={side} />
         ))}
       </div>
       {kinds.map((kind) => (
@@ -149,12 +147,10 @@ function Table({ props, onPop }: Layout) {
 function Centred({ props, onPop }: Layout) {
   return (
     <>
+      <Title />
       <div className="sb-row sb-head">
         {sides.map((side) => (
-          <span key={side} className={`sb-player side-${side}`}>
-            <Face side={side} />
-            <b>{who[side]}</b>
-          </span>
+          <Player key={side} side={side} />
         ))}
       </div>
       {kinds.map((kind) => (
@@ -164,13 +160,6 @@ function Centred({ props, onPop }: Layout) {
           <Value kind={kind} side="opp" props={props} onPop={onPop} />
         </div>
       ))}
-      <div className="sb-row sb-foot">
-        {sides.map((side) => (
-          <span key={side} className="sb-player">
-            <SyncPill side={side} />
-          </span>
-        ))}
-      </div>
     </>
   );
 }
@@ -184,16 +173,8 @@ export function MatchSummary(props: Props) {
   const Layout = layouts[props.variant];
   return (
     <Enter order={2}>
-      <div className="sb-section" role="group" aria-label="Scoreboard">
-        <div className="shoes-header">
-          <div>
-            <h3>Scoreboard</h3>
-            <p className="section-subtitle">Totals so far</p>
-          </div>
-        </div>
-        <div className={`summary sb sb-${props.variant}`}>
-          <Layout key={props.variant} props={props} onPop={toggle} />
-        </div>
+      <div className={`sb-section summary sb sb-${props.variant}`} role="group" aria-label="Scoreboard">
+        <Layout key={props.variant} props={props} onPop={toggle} />
       </div>
       <AnimatePresence>{pop && info && <ShoePop key={pop.side} side={pop.side} anchor={pop.anchor} shoe={info} onClose={() => setPop(undefined)} />}</AnimatePresence>
     </Enter>
