@@ -54,20 +54,24 @@
   display: grid;
   flex-shrink: 0;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 0 16px;
+  height: 40px;
+  margin: 12px 16px 16px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--bg-sunken);
 }
 
 .guide-tabs button {
   position: relative;
-  height: 36px;
-  color: var(--text-secondary);
+  height: 32px;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 700;
   text-align: center;
 }
 
 .guide-tabs button[aria-selected='true'] {
-  color: var(--text-on-color);
+  color: var(--text-primary);
 }
 
 .guide-tabs button span:last-child {
@@ -76,18 +80,10 @@
 
 .guide-tab-pill {
   position: absolute;
-  inset: 0 4px;
-  border-radius: 18px;
-  background: var(--surface-inverse);
-}
-
-.guide-rule {
-  flex-shrink: 0;
-  width: 100%;
-  height: 1px;
-  margin: 12px 0 16px;
-  border: 0;
-  background: var(--border-subtle);
+  inset: 0;
+  border-radius: 99px;
+  background: var(--bg-card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
 }
 
 .guide-panel {
@@ -124,6 +120,7 @@
 }
 
 .guide-count {
+  margin-bottom: -4px !important;
   color: var(--text-muted);
   font-size: 12px;
   line-height: 16px;
@@ -237,210 +234,130 @@
   align-items: center;
   gap: 16px;
   width: 100%;
+  max-width: 280px;
 }
 
-/* a beat written on the picture */
-.g-tag {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
+/* callouts: dot, then the line draws, then the words */
+.g-call {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
   color: var(--text-muted);
   font-size: 12px;
+  font-style: normal;
   font-weight: 600;
   line-height: 16px;
+  text-align: center;
   white-space: nowrap;
+  pointer-events: none;
+  transition: color 0.24s;
+}
+
+/* stays out of the flow and keeps its own type, whatever it is put inside */
+.guide .g-call {
+  position: absolute;
+}
+
+.guide .g-call b {
+  position: absolute;
+  color: inherit;
+  font-size: 12px;
+}
+
+.g-call.is-active {
+  color: var(--text-primary);
+}
+
+.g-call svg {
+  display: block;
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.g-call circle {
+  stroke: none;
   opacity: 0;
-  translate: 0 4px;
+  transition: opacity 0.12s;
+}
+
+.g-call line {
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
   transition:
-    opacity 0.24s,
-    translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.24s;
+    stroke-dashoffset 0.24s ease-out 0.08s,
+    opacity 0s 0.08s;
 }
 
-.g-tag.is-in {
+.g-call b {
+  position: absolute;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.24s 0.32s;
+}
+
+.g-call.is-in :is(circle, line, b) {
   opacity: 1;
-  translate: 0 0;
 }
 
-.g-tag.is-active {
-  color: var(--text-primary);
+.g-call.is-in line {
+  stroke-dashoffset: 0;
 }
 
-.g-tag i {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--bg-sunken);
-  color: var(--text-primary);
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 700;
-}
-
-.g-tight {
-  margin-top: -8px;
-}
-
-/* number badges on words the picture already says */
-.g-way > b,
-.g-legend span,
-.g-case p b,
-.g-sum p span,
-.g-tokens > span,
-.g-options small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.g-way > b {
-  justify-content: center;
-}
-
-.g-toast i,
-.g-verifying .g-tag i {
-  background: var(--bg-card);
-}
-
-.g-verifying .g-tag i {
-  width: 16px;
-  height: 16px;
-  border: 0;
-  animation: none;
-}
-
-.g-at-start,
-.g-at-end {
-  position: absolute;
+.g-call.to-left b {
   top: 0;
+  translate: 0 -50%;
+  text-align: right;
 }
 
-.g-at-start {
-  left: 144px;
+.g-call.to-right b {
+  top: 0;
+  translate: 0 -50%;
+  text-align: left;
 }
 
-.g-at-end {
-  right: 144px;
-}
-
-.g-at-gap {
-  position: absolute;
-  left: 134px;
-}
-
-.g-feet {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 361px;
-  margin-top: -4px;
-}
-
-.g-feet > span {
-  display: flex;
-  justify-content: center;
-  width: 124px;
-}
-
-.g-scene.is-cap .g-art {
-  gap: 8px;
-}
-
-.g-over-card {
-  align-self: flex-start;
-}
-
-.g-between {
-  display: flex;
-  justify-content: space-between;
-  align-self: stretch;
-  margin-top: 4px;
-}
-
-.g-keyed {
-  position: relative;
-  align-self: stretch;
-}
-
-.g-keyed > .g-tag {
-  position: absolute;
-  top: 8px;
-  right: 0;
-}
-
-.g-hero-shoe {
-  position: relative;
-}
-
-.g-hero-shoe > .g-tag {
-  position: absolute;
-  top: 80px;
-  left: 100%;
-}
-
-.g-at-next {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 62.5%;
+.g-call:is(.to-up, .to-down) b {
+  left: 0;
   translate: -50% 0;
 }
 
-.g-push {
-  margin-right: 8px;
-  margin-left: auto;
-}
-
-.g-lane footer {
+/* Torty, bottom left, saying the thing to remember */
+.g-torty {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 16px;
 }
 
-.g-in-phone {
+.g-torty img {
+  flex-shrink: 0;
+}
+
+.g-torty p {
+  position: relative;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-inverse);
+  color: var(--text-on-color);
+  font-size: 14px;
+  line-height: 20px;
+  transform-origin: left center;
+}
+
+.g-torty p::before {
   position: absolute;
-  z-index: 1;
-  top: 8px;
-}
-
-.g-under-phone {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-self: stretch;
-  justify-items: center;
-  margin-top: -8px;
-}
-
-.g-under-phone > * {
-  grid-column: 2;
-}
-
-.g-under-score {
-  align-self: flex-end;
-  margin-top: -8px;
-}
-
-.g-lead {
-  align-self: flex-start;
-  margin-bottom: -24px;
-}
-
-.g-talk .g-far {
-  margin-left: auto;
-}
-
-.g-talk .side-you .g-far {
-  margin-right: auto;
-  margin-left: 0;
-}
-
-.g-reactions > :nth-child(2) {
-  order: 2;
+  top: 50%;
+  right: 100%;
+  translate: 0 -50%;
+  border: 6px solid transparent;
+  border-right-color: var(--surface-inverse);
+  border-left: 0;
+  content: '';
 }
 
 /* shared pieces */
@@ -459,10 +376,12 @@
   opacity: 0;
 }
 
+.g-apart,
+.g-lost,
+.g-unlock b,
 .g-player,
 .g-way,
 .g-donut p,
-.g-legend li,
 .g-case,
 .g-case span,
 .g-case small,
@@ -501,6 +420,7 @@
 }
 
 .g-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -541,42 +461,6 @@
   background: var(--bg-sunken);
   font-size: 14px;
   line-height: 20px;
-}
-
-.g-key {
-  position: relative;
-  align-self: stretch;
-  flex-shrink: 0;
-  min-height: 104px;
-  padding-top: 32px;
-}
-
-.g-key-torty {
-  position: absolute;
-  top: 0;
-  left: 8px;
-  display: flex;
-}
-
-.g-key-torty {
-  top: 0;
-}
-
-.g-key p {
-  position: relative;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--bg-sunken);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-}
-
-.g-key small {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 16px;
 }
 
 /* ring halves */
@@ -684,6 +568,7 @@
 }
 
 .g-duo {
+  position: relative;
   display: flex;
   gap: 64px;
 }
@@ -700,9 +585,9 @@
 
 .g-podiums {
   position: relative;
-  margin-top: 8px;
+  margin-top: 48px;
   flex-shrink: 0;
-  width: 361px;
+  width: 280px;
   height: 297px;
   pointer-events: none;
 }
@@ -722,30 +607,43 @@
   left: auto !important;
 }
 
-.g-bracket {
-  position: absolute;
-  left: 134px;
+/* the line the two stand on, and the gap between them written under it */
+.g-apart {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.g-bracket i {
-  width: 8px;
-  height: 100%;
-  border: 2px solid var(--text-primary);
-  border-width: 2px 0;
-  background: linear-gradient(var(--text-primary), var(--text-primary)) center / 2px 100% no-repeat;
-}
-
-.g-bracket span {
-  padding: 4px 8px;
-  border-radius: 12px;
-  background: var(--bg-sunken);
+  gap: 8px;
+  align-self: stretch;
+  margin-top: -6px;
+  padding-top: 8px;
+  border-top: 2px solid var(--text-primary);
   font-size: 12px;
   font-weight: 700;
   line-height: 16px;
-  white-space: nowrap;
+}
+
+.g-apart i {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--text-primary);
+}
+
+.g-apart i::before {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border: solid var(--text-primary);
+  border-width: 0 0 1px 1px;
+  rotate: 45deg;
+  content: '';
+}
+
+.g-apart i:last-child::before {
+  right: 0;
+  left: auto;
+  rotate: 225deg;
 }
 
 .g-ways {
@@ -791,7 +689,14 @@
   line-height: 20px;
 }
 
-.g-prize dd {
+/* the prize stands on its own under each card */
+.g-prize {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 24px;
   opacity: 0;
   translate: 0 8px;
   transition:
@@ -799,26 +704,31 @@
     translate 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.g-prize.is-in dd {
+.g-prize.is-in {
   opacity: 1;
   translate: 0 0;
 }
 
-.g-way dd.g-prize-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.g-prize img {
   height: 48px;
-  margin-top: 4px;
 }
 
-.g-prize-art img {
-  height: 48px;
+.g-brag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 99px;
+  background: var(--bg-sunken);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* score */
 .g-donut {
   position: relative;
+  margin-block: 48px;
   width: 208px;
   height: 208px;
 }
@@ -841,34 +751,8 @@
   line-height: 40px;
 }
 
-.g-legend {
-  display: grid;
-  grid-template-columns: 12px auto auto;
-  gap: 8px 12px;
-  margin: 0;
-  padding: 0;
-  font-size: 14px;
-  list-style: none;
-}
-
-.g-legend li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-}
-
-.g-legend i {
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
-}
-
-.g-legend b {
-  text-align: right;
-}
-
 .g-case {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -949,23 +833,38 @@
 
 .g-strip span {
   display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
+  flex-direction: column;
+  justify-content: flex-end;
   border-bottom: 2px solid var(--bg-sunken);
+}
+
+.g-strip em {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: bottom;
 }
 
 .g-strip i {
   height: 8px;
   border-radius: 2px;
   background: var(--you);
-  animation: g-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@keyframes g-rise {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
+.g-scene:has(.g-strip) .g-art {
+  gap: 24px;
+  padding-block: 32px;
+}
+
+.g-scene.is-cap .g-art {
+  gap: 16px;
+  padding-block: 32px;
+}
+
+.g-note {
+  max-width: 264px;
+  border-radius: 12px !important;
+  text-align: center;
 }
 
 .g-sum {
@@ -1038,21 +937,101 @@
 }
 
 .g-tokens {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.g-tokens > span {
+  display: flex;
+}
+
+.g-hero-shoe {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 184px;
+  height: 184px;
+}
+
+.g-hero-shoe > div {
+  position: relative;
+  display: flex;
+}
+
+.g-sun,
+.g-sun-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.g-sun {
+  background: color-mix(in srgb, var(--fire-core) 24%, var(--bg-card));
+}
+
+.g-sun-ring {
+  border: 2px solid var(--fire-core);
+  opacity: 0;
+}
+
+.g-now {
+  transition: left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.g-unlock {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.g-unlock p {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.g-unlock p > span {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.g-unlock p > span:last-child:not(.is-open) .shoe-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.g-unlock em {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--bg-card);
+}
+
+.g-lost {
+  position: absolute;
+  top: 2px;
+  left: calc(88.2% + 4px);
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--status-negative);
+  color: #fff;
+  font-size: 11px;
   font-weight: 700;
-}
-
-.g-tokens p {
-  display: flex;
-  gap: 8px;
-}
-
-.g-tokens p > span {
-  display: flex;
+  line-height: 20px;
 }
 
 /* white chevrons on the fill, pointing the way it runs */
@@ -1062,7 +1041,7 @@
 
 .g-timeline {
   align-self: stretch;
-  padding: 24px 16px 0;
+  padding: 48px 16px 0;
 }
 
 .g-blocks {
@@ -1096,6 +1075,10 @@
   width: 25%;
 }
 
+.g-now.is-forward {
+  left: 75%;
+}
+
 .g-now {
   position: absolute;
   top: -8px;
@@ -1112,6 +1095,10 @@
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
+}
+
+.g-now.is-forward b {
+  left: -12px;
 }
 
 .g-times-row {
@@ -1162,6 +1149,7 @@
 }
 
 .g-lane {
+  position: relative;
   align-self: stretch;
   padding: 12px;
 }
@@ -1273,11 +1261,16 @@
 
 /* live */
 .g-phones {
+  margin-block: 24px 24px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-self: stretch;
   text-align: center;
+}
+
+.g-phones > div {
+  position: relative;
 }
 
 .g-phones > div > b {
@@ -1330,6 +1323,8 @@
 }
 
 .g-mini {
+  position: relative;
+  margin-bottom: 32px;
   border: 1px solid var(--border-subtle);
   align-self: stretch;
   padding: 4px 16px;
@@ -1362,6 +1357,7 @@
 }
 
 .g-tiles {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 3px;
@@ -1404,6 +1400,7 @@
 }
 
 .g-keys {
+  position: relative;
   display: flex;
   gap: 16px;
   margin: 0;
@@ -1431,36 +1428,71 @@
   background: var(--text-muted);
 }
 
+.g-pair {
+  position: relative;
+  display: flex;
+  gap: 28px;
+  margin-top: 40px;
+}
+
+.g-float {
+  position: absolute;
+  top: 0;
+  display: flex;
+}
+
+.g-float.is-opp {
+  left: 26px;
+}
+
+.g-float.is-you {
+  right: 26px;
+}
+
 .g-talk {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  align-self: stretch;
-}
-
-.g-talk > div:not(.g-reactions) {
-  display: flex;
-  align-items: center;
   gap: 8px;
+  width: 224px;
 }
 
-.g-talk > div.side-you:not(.g-reactions) {
-  flex-direction: row-reverse;
-}
-
-.g-reactions {
+.g-talk > div {
   display: flex;
-  justify-content: space-between;
-  height: 24px;
-  padding: 0 48px;
+  height: 32px;
 }
 
-.g-reactions span {
-  display: flex;
-  width: 20px;
+.g-talk > div.side-you {
+  justify-content: flex-end;
+}
+
+.g-dots {
+  gap: 4px;
+}
+
+.g-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--text-muted);
+  animation: g-dot 0.8s ease-in-out infinite;
+}
+
+.g-dots i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.g-dots i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes g-dot {
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .g-versus {
+  position: relative;
   display: flex;
   justify-content: space-between;
   width: 240px;
@@ -1486,6 +1518,7 @@
 }
 
 .g-verifying {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1496,7 +1529,7 @@
   font-weight: 700;
 }
 
-.g-verifying i {
+.g-verifying > i {
   width: 16px;
   height: 16px;
   border: 2px solid var(--opp-mid);
@@ -1512,6 +1545,8 @@
 }
 
 .g-outcomes {
+  position: relative;
+  margin-bottom: 32px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -1551,7 +1586,16 @@
   font-size: 14px;
 }
 
-.g-tip > span:last-child {
+.g-tip em {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--you-soft);
+  color: var(--you-strong);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.g-tip > b + span {
   margin-top: -4px;
   color: var(--text-muted);
 }
@@ -1625,5 +1669,6 @@
   .guide-stage * {
     animation: none !important;
     transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
 }

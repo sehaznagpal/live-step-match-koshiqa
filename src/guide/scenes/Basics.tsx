@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { guide as timing } from '../../motion';
 import { Player } from '../../screen/Hero';
 import type { Chat } from '../../chat/useChat';
-import { Face, Icon, Pop, Ring, Scene, Tag, useBeats } from '../kit';
+import { Face, Icon, Ring, Scene, Callout, useBeats } from '../kit';
 
 const marks = ['12 AM', '6 AM', '12 PM', '6 PM'];
 
@@ -37,12 +37,16 @@ export function Opponents() {
         ))}
         <motion.span className="g-hand" style={{ rotate: hand }} />
         <span className="g-pin" />
-        <Tag n={1} at={at} className="g-at-start">
-          Day starts
-        </Tag>
-        <Tag n={3} at={at} className="g-at-end">
-          Day ends
-        </Tag>
+        <Callout n={1} at={at} x={181} y={51} dir="right" len={8}>
+          Starts
+          <br />
+          12 AM
+        </Callout>
+        <Callout n={3} at={at} x={51} y={51} dir="left" len={8}>
+          Ends
+          <br />
+          11:59 PM
+        </Callout>
       </div>
       <div className="g-duo">
         {(['you', 'opp'] as const).map((side, i) => (
@@ -51,10 +55,12 @@ export function Opponents() {
             <b>{side === 'you' ? 'You' : 'Saksham'}</b>
           </div>
         ))}
+        <Callout n={2} at={at} x={200} y={28} dir="right" len={8}>
+          Both
+          <br />
+          walk
+        </Callout>
       </div>
-      <Tag n={2} at={at} className="g-tight">
-        Both walk
-      </Tag>
     </Scene>
   );
 }
@@ -64,49 +70,24 @@ const quiet = { arrival: undefined, delivery: undefined, play: () => {} } as unk
 
 export function Winner() {
   const at = useBeats([900, 1400, 500]);
-  const box = useRef<HTMLDivElement>(null);
-  /* the two tops, read once the podiums have finished growing */
-  const [gap, setGap] = useState<{ top: number; height: number }>();
-  useLayoutEffect(() => {
-    if (at < 2) return;
-    const el = box.current!;
-    const frame = el.getBoundingClientRect();
-    const k = frame.height / el.offsetHeight;
-    const [you, opp] = [...el.querySelectorAll('.bar')].map((bar) => (bar.getBoundingClientRect().top - frame.top) / k);
-    setGap({ top: you, height: opp - you });
-  }, [at >= 2]);
   return (
     <Scene>
-      <div className="g-podiums" ref={box}>
+      <div className="g-podiums">
         <div className="stage">
           <Player side="You" points={794} height={at >= 1 ? 184 : 80} leader chat={quiet} badge="corner" onOpen={() => {}} />
           <Player side="Opponent" points={647} height={at >= 1 ? 120 : 80} leader={false} chat={quiet} badge="corner" onOpen={() => {}} />
         </div>
-        {gap && (
-          <Pop className="g-bracket" style={gap} from={{ opacity: 0 }}>
-            <i />
-            <span>
-              147 points
-              <br />
-              apart
-            </span>
-          </Pop>
-        )}
-        <span className="g-at-gap" style={{ top: gap ? gap.top + gap.height + 8 : 0 }}>
-          <Tag n={3} at={at}>
-            The gap
-          </Tag>
-        </span>
+        <Callout n={1} at={at} x={62} y={-14} dir="up" len={8}>
+          Steps earn points
+        </Callout>
+        <Callout n={2} at={at} x={218} y={46} dir="up" len={30}>
+          Taller is ahead
+        </Callout>
       </div>
-      <div className="g-feet">
-        <Tag n={1} at={at}>
-          Steps become points
-        </Tag>
-        <span>
-          <Tag n={2} at={at}>
-            Podiums grow
-          </Tag>
-        </span>
+      <div className={`g-apart${at >= 2 ? '' : ' is-waiting'}`}>
+        <i />
+        <span>147 points apart</span>
+        <i />
       </div>
     </Scene>
   );
@@ -127,10 +108,7 @@ export function Ways() {
             <span className="g-circle">
               <Icon d={way.icon} />
             </span>
-            <b>
-              <Tag n={i + 1} at={at} />
-              {way.name}
-            </b>
+            <b>{way.name}</b>
             <dl>
               {way.facts.map(([label, value]) => (
                 <div key={label}>
@@ -138,26 +116,25 @@ export function Ways() {
                   <dd>{value}</dd>
                 </div>
               ))}
-              <div className={`g-prize${at >= 2 ? ' is-in' : ''}`}>
-                <dt>Prize</dt>
-                <dd>{way.prize}</dd>
-                <dd className="g-prize-art">
-                  {i ? (
-                    <span className="g-circle">
-                      <Icon d="trophy" size={20} />
-                    </span>
-                  ) : (
-                    <img src="/assets/booster-card.png" alt="" />
-                  )}
-                </dd>
-              </div>
             </dl>
           </div>
         ))}
+        {ways.map((way, i) => (
+          <div key={way.prize} className={`g-prize${at >= 2 ? ' is-in' : ''}`}>
+            <Callout n={3} at={at} x="50%" y={0} dir="up" len={8}>
+              Prize
+            </Callout>
+            {i ? (
+              <span className="g-brag">
+                <Icon d="trophy" size={16} />
+                {way.prize}
+              </span>
+            ) : (
+              <img src="/assets/booster-card.png" alt={way.prize} />
+            )}
+          </div>
+        ))}
       </div>
-      <Tag n={3} at={at} className="g-tight">
-        Prizes
-      </Tag>
     </Scene>
   );
 }

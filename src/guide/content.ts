@@ -42,9 +42,9 @@ export const tabs: { id: TabId; name: string; steps: Step[] }[] = [
   },
   {
     id: 'shoe',
-    name: 'Shoe',
+    name: 'Weapon',
     steps: [
-      { scene: 'shoe', title: 'Your 2× Shoe doubles steps', body: 'For 30 minutes, every step counts twice. You get two Shoes per match.' },
+      { scene: 'shoe', title: 'Your weapon: the 2× Shoe', body: 'For 30 minutes, every step counts twice. You get two per match.' },
       { scene: 'slots', title: 'Choose when it starts', body: 'It’s 7:05. Start now and you get the rest of this slot. Start next and you get a full 30 minutes.' },
       { scene: 'cap', title: 'Use it before 15,000', body: 'Doubled steps only help until 15,000. Use your Shoe early, or it’s wasted.' },
       { scene: 'theirs', title: 'Watch for their Shoe', body: 'When your opponent’s Shoe is live, you’ll see it on their side, and what it added once it ends.' },
@@ -54,7 +54,7 @@ export const tabs: { id: TabId; name: string; steps: Step[] }[] = [
     id: 'live',
     name: 'Live',
     steps: [
-      { scene: 'sync', title: 'Their numbers can be behind', body: 'Your steps update live. Your opponent’s only update when they open the app, so their score can jump all at once.' },
+      { scene: 'sync', title: 'Their score can lag behind', body: 'You always see your own steps live. Your opponent’s update only when they open the app, so their score can jump suddenly.' },
       { scene: 'pace', title: 'Hourly Pace', body: 'See which hours you won and which they won.' },
       { scene: 'chat', title: 'Chat and reactions', body: 'Send quick messages and emoji. They arrive when your opponent next opens the app.' },
       { scene: 'results', title: 'Results', body: 'Once both players have synced, the result is declared, by 6 PM the next day at the latest.' },

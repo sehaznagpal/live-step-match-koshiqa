@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
-import { Icon, KeyPoint, Ring, Scene, Tag, Tick, useBeats, useCount } from '../kit';
+import { Callout, Icon, Ring, Scene, Tick, useBeats, useCount } from '../kit';
 
 export function Parts() {
   const reduced = !!useReducedMotion();
@@ -18,10 +18,6 @@ export function Parts() {
     const play = animate(spread, 1, { duration: timing.count, ease: 'easeInOut' });
     return () => play.stop();
   }, [at >= 1]);
-  const parts = [
-    { name: 'Step Points', value: 700, swatch: 'var(--you)' },
-    { name: 'Spread Points', value: 300, swatch: 'var(--you-mid)' },
-  ];
   return (
     <Scene>
       <div className="g-donut">
@@ -31,22 +27,17 @@ export function Parts() {
           <b>{at >= 2 ? <Tick to={1000} /> : 0}</b>
           Match Points
         </p>
+        <Callout n={1} at={at} x={148} y={180} dir="down" len={36}>
+          Step Points 700:
+          <br />
+          how much you walk
+        </Callout>
+        <Callout n={2} at={at} x={32} y={54} dir="up" len={62}>
+          Spread Points 300:
+          <br />
+          how you spread it
+        </Callout>
       </div>
-      <ul className="g-legend">
-        {parts.map((part, i) => (
-          <li key={part.name} className={at >= i ? '' : 'is-waiting'}>
-            <i style={{ background: part.swatch }} />
-            <span>
-              <Tag n={i + 1} at={at} />
-              {part.name}
-            </span>
-            <b>{part.value}</b>
-          </li>
-        ))}
-      </ul>
-      <Tag n={3} at={at}>
-        Together
-      </Tag>
     </Scene>
   );
 }
@@ -71,9 +62,6 @@ export function Cap() {
   const walked = useCount(at >= 1 ? 1 : 0, 0);
   return (
     <Scene className="is-cap">
-      <Tag n={1} at={at} className="g-over-card">
-        Walk to 15,000
-      </Tag>
       <div className="g-case">
         <p>
           <b>Walked 15,000</b>
@@ -84,14 +72,9 @@ export function Cap() {
           <Icon d="check" size={16} />
           Max reached
         </small>
-      </div>
-      <div className="g-between">
-        <Tag n={2} at={at}>
-          Keep walking
-        </Tag>
-        <Tag n={3} at={at}>
-          Same score
-        </Tag>
+        <Callout n={1} at={at} x="75%" y={0} dir="up" len={12}>
+          Walk to 15,000
+        </Callout>
       </div>
       <div className={`g-case${at >= 1 ? '' : ' is-waiting'}`}>
         <p>
@@ -100,35 +83,54 @@ export function Cap() {
         </p>
         <CapTrack fill={walked ? 0.75 : 0} over={at >= 2} />
         <small className={at >= 2 ? '' : 'is-waiting'}>5,000 extra steps added nothing</small>
+        <Callout n={2} at={at} x="25%" y="100%" dir="down" len={12}>
+          Keep walking
+        </Callout>
+        <Callout n={3} at={at} x="75%" y="100%" dir="down" len={12}>
+          Same score
+        </Callout>
       </div>
     </Scene>
   );
 }
 
 const cases = [
-  { name: 'Spread through the day', hours: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], score: 48, points: 180, good: true },
+  { name: 'Spread through the day', hours: [2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3], score: 40, points: 150, good: true },
   { name: 'All at once', hours: [0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0], score: 10, points: 38, good: false },
 ];
 
+/* when each column starts: a shuffled order, each 40 to 80ms after the one before */
+function shuffled(count: number) {
+  const order = Array.from({ length: count }, (_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]);
+  const delays: number[] = [];
+  let sum = 0;
+  for (const [, i] of order) {
+    delays[i] = sum;
+    sum += 0.04 + Math.random() * 0.04;
+  }
+  return delays;
+}
+
 export function Spread() {
+  const reduced = !!useReducedMotion();
   const at = useBeats([1400, 1400, 500]);
+  const [delays] = useState(() => cases.map(() => shuffled(16)));
   return (
-    <Scene>
+    <Scene tip={{ line: 'Short walks every hour beat one long walk.', show: at === 3, delay: 0.2 }}>
       {cases.map((c, n) => (
         <div key={c.name} className={`g-case${at >= n ? '' : ' is-waiting'}`}>
           <p>
-            <b>
-              <Tag n={n + 1} at={at} />
-              {c.name}
-            </b>
+            <b>{c.name}</b>
             <span>10,000 steps</span>
           </p>
           <div className="g-strip">
             {c.hours.map((blocks, i) => (
               <span key={i}>
-                {Array.from({ length: blocks }, (_, b) => (
-                  <i key={b} style={{ animationDelay: `${i * 40}ms`, animationPlayState: at >= n ? 'running' : 'paused' }} />
-                ))}
+                <motion.em initial={{ scaleY: reduced ? 1 : 0 }} animate={{ scaleY: at >= n ? 1 : 0 }} transition={{ ...timing.spring, delay: reduced ? 0 : delays[n][i] }}>
+                  {Array.from({ length: blocks }, (_, b) => (
+                    <i key={b} />
+                  ))}
+                </motion.em>
               </span>
             ))}
           </div>
@@ -136,14 +138,11 @@ export function Spread() {
             <Icon d={c.good ? 'check' : 'cross'} size={16} />
             Spread Score {c.score} → {c.points} Spread Points
           </small>
+          <Callout n={n + 1} at={at} x="50%" y={n ? '100%' : 0} dir={n ? 'down' : 'up'} len={12}>
+            {n ? 'Only two hours' : 'A little every hour'}
+          </Callout>
         </div>
       ))}
-      <div className="g-keyed">
-        <KeyPoint line="Short walks every hour beat one long walk." show={at === 3} delay={0.2} />
-        <Tag n={3} at={at}>
-          Compare
-        </Tag>
-      </div>
     </Scene>
   );
 }
@@ -151,13 +150,10 @@ export function Spread() {
 export function Sum() {
   const at = useBeats([1100, 1100, 1100]);
   const total = useCount(at >= 2 ? 794 : 0, 0);
-  const row = (n: number, name: string, value: number | string, share: number, color: string, on: boolean) => (
+  const row = (name: string, value: number | string, share: number, color: string, on: boolean) => (
     <div className={on ? '' : 'is-waiting'}>
       <p>
-        <span>
-          <Tag n={n} at={at} />
-          {name}
-        </span>
+        <span>{name}</span>
         <b>{value}</b>
       </p>
       <i style={{ background: color, transform: `scaleX(${on ? share : 0})` }} />
@@ -166,19 +162,16 @@ export function Sum() {
   return (
     <Scene>
       <div className="g-sum">
-        {row(1, 'Step Points', 640, 0.64, 'var(--you)', true)}
+        {row('Step Points', 640, 0.64, 'var(--you)', true)}
         <em>+</em>
-        {row(2, 'Spread Points', 154, 0.154, 'var(--you-mid)', at >= 1)}
+        {row('Spread Points', 154, 0.154, 'var(--you-mid)', at >= 1)}
         <hr />
         <p className={at >= 2 ? '' : 'is-waiting'}>
-          <span>
-            <Tag n={3} at={at} />
-            Match Points
-          </span>
+          <span>Match Points</span>
           <b>{total}</b>
         </p>
       </div>
-      <p className={`g-note${at >= 3 ? '' : ' is-waiting'}`}>Tap any number on the live screen to see this</p>
+      <p className={`g-note${at >= 3 ? '' : ' is-waiting'}`}>On the live screen, tap your points, Total steps or Spread score to see your own breakdown.</p>
     </Scene>
   );
 }

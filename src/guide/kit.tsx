@@ -44,23 +44,46 @@ function Fit({ children }: { children: ReactNode }) {
   );
 }
 
-/* one scene: the picture, with its beats written on it, centred in the room there is */
-export function Scene({ className = '', children }: { className?: string; children: ReactNode }) {
+/* one scene: the picture centred in the room there is, with Torty under it when there's a thing to remember */
+export function Scene({ className = '', tip, children }: { className?: string; tip?: { line: string; show: boolean; delay?: number }; children: ReactNode }) {
   return (
     <div className={`g-scene ${className}`}>
       <Fit>{children}</Fit>
+      {tip && <Torty {...tip} />}
     </div>
   );
 }
 
-/* a beat's number, or its number and name, set beside what it describes. It comes in when its beat
-   plays, is ink while it plays and grey after */
-export function Tag({ n, at, className = '', children }: { n: number; at: number; className?: string; children?: ReactNode }) {
+/* a callout on the picture: a dot on the target, a line drawn out from it, the words at its end. The
+   anchor is x, y in the positioned parent. Ink while its beat (n) plays, grey after */
+export function Callout({ n, at, x, y, dir, len = 16, children }: { n: number; at: number; x: number | string; y: number | string; dir: 'left' | 'right' | 'up' | 'down'; len?: number; children: ReactNode }) {
+  const [dx, dy] = { left: [-len, 0], right: [len, 0], up: [0, -len], down: [0, len] }[dir];
   return (
-    <span className={`g-tag${at >= n - 1 ? ' is-in' : ''}${at === n - 1 ? ' is-active' : ''} ${className}`}>
-      <i>{n}</i>
-      {children}
+    <span className={`g-call to-${dir}${at >= n - 1 ? ' is-in' : ''}${at === n - 1 ? ' is-active' : ''}`} style={{ left: x, top: y }}>
+      <svg width="1" height="1" aria-hidden>
+        <line x2={dx} y2={dy} pathLength="1" />
+        <circle r="2" />
+      </svg>
+      <b style={dir === 'left' ? { right: len + 4 } : dir === 'right' ? { left: len + 4 } : dir === 'up' ? { bottom: len + 4 } : { top: len + 4 }}>{children}</b>
     </span>
+  );
+}
+
+/* the one thing to remember: Torty rises in, then the words grow out of the tail. Its room is kept from
+   the start, so nothing shifts when it arrives */
+function Torty({ line, show, delay = 0 }: { line: string; show: boolean; delay?: number }) {
+  const reduced = useReducedMotion();
+  return (
+    <div className="g-torty">
+      {show && (
+        <>
+          <motion.img src="/assets/torty-face.png" width={56} height={56} alt="Torty" initial={reduced ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...timing.spring, delay }} />
+          <motion.p initial={reduced ? false : { scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...timing.enter, duration: 0.2, delay: delay + 0.32 }}>
+            {line}
+          </motion.p>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -119,27 +142,6 @@ export function useCount(to: number, from = to, delay = 0) {
 
 export function Tick({ to, from = 0, delay = 0 }: { to: number; from?: number; delay?: number }) {
   return <>{fmt(useCount(to, from, delay))}</>;
-}
-
-/* the one thing to remember: the card comes up, then Torty rises from behind it and nods once. It
-   keeps its place from the start, so nothing shifts when it arrives */
-export function KeyPoint({ line, show = true, delay = 0 }: { line: string; show?: boolean; delay?: number }) {
-  const reduced = useReducedMotion();
-  return (
-    <div className="g-key">
-      {show && (
-        <motion.div initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ ...timing.enter, delay: reduced ? 0 : delay }}>
-          <motion.span className="g-key-torty" initial={reduced ? false : { y: 12, rotate: -10 }} animate={{ y: 0, rotate: 0 }} transition={{ ...timing.spring, delay: delay + 0.32 }}>
-            <motion.img src="/assets/torty-face.png" width={48} height={48} alt="Torty" animate={reduced ? undefined : { rotate: [0, 3, 0] }} transition={{ delay: delay + 0.9, duration: 0.4 }} />
-          </motion.span>
-          <p>
-            <small>Key point</small>
-            {line}
-          </p>
-        </motion.div>
-      )}
-    </div>
-  );
 }
 
 /* part of a ring from "start" degrees (clockwise from the top), filled by "progress" (0 to 1). Each half

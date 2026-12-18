@@ -98,7 +98,6 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
           </button>
         ))}
       </div>
-      <hr className="guide-rule" />
       <p className="sr-only" aria-live="polite">
         {`${tab.name}, step ${page.step + 1} of ${count}: ${step.title}`}
       </p>

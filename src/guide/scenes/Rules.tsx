@@ -1,12 +1,12 @@
 import { ShoeIcon } from '../../components/atoms';
 import { guide as timing } from '../../motion';
-import { Icon, KeyPoint, Pop, Scene } from '../kit';
+import { Icon, Pop, Scene } from '../kit';
 
 const tips = [
-  { icon: <Icon d="target" />, line: 'Aim for 15,000', short: 'Max out Step Points' },
-  { icon: <Icon d="clock" />, line: 'Spread it out', short: 'A little every hour' },
-  { icon: <ShoeIcon size={36} />, line: 'Shoe before the cap', short: 'Doubled steps need room' },
-  { icon: <Icon d="eye" />, line: 'Watch their sync', short: 'Leads can jump' },
+  { icon: <Icon d="target" />, line: 'Aim for 15,000', short: 'Max out Step Points', tag: '15,000' },
+  { icon: <Icon d="clock" />, line: 'Spread it out', short: 'A little every hour', tag: 'Every hour' },
+  { icon: <ShoeIcon size={36} />, line: 'Shoe before the cap', short: 'Doubled steps need room', tag: 'Before cap' },
+  { icon: <Icon d="eye" />, line: 'Watch their sync', short: 'Leads can jump', tag: 'Their sync' },
 ];
 
 export function Tips() {
@@ -18,6 +18,7 @@ export function Tips() {
             <span className="g-circle">{tip.icon}</span>
             <b>{tip.line}</b>
             <span>{tip.short}</span>
+            <em>{tip.tag}</em>
           </Pop>
         ))}
       </div>
@@ -35,7 +36,7 @@ const rules = [
 
 export function Fair() {
   return (
-    <Scene>
+    <Scene tip={{ line: 'Only synced steps count.', show: true, delay: 0.5 }}>
       <ul className="g-rules">
         {rules.map((rule, i) => (
           <li key={rule.line}>
@@ -49,7 +50,6 @@ export function Fair() {
           </li>
         ))}
       </ul>
-      <KeyPoint line="Only synced steps count." delay={0.5} />
     </Scene>
   );
 }

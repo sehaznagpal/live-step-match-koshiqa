@@ -1841,7 +1841,7 @@
 .shoe-block {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
 }
 
 .walked-tile {
@@ -1882,8 +1882,8 @@
   position: relative;
 }
 
-.phone .shoe-block .shoe-tiles {
-  column-gap: 4px;
+.phone .shoe-block .shoe-tiles.is-styled.is-rows {
+  column-gap: 12px;
 }
 
 .phone .shoe-block .shoe-tile:first-child {
@@ -1898,16 +1898,16 @@
   border-radius: inherit;
 }
 
-/* 28px circles centred on the 4px seam between the tile and each card */
+/* 28px circles centred on the 12px seam between the tile and each card */
 .shoe-seams {
   position: absolute;
   z-index: 2;
-  top: -16px;
+  top: -20px;
   right: 0;
   left: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 4px;
+  column-gap: 12px;
   pointer-events: none;
 }
 
