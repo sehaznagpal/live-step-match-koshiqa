@@ -718,6 +718,10 @@
   padding-left: 4px;
 }
 
+.phone .sb.sb-rows .sb-row {
+  column-gap: 16px;
+}
+
 /* 2x Shoes */
 .phone .shoes-card {
   gap: 16px;

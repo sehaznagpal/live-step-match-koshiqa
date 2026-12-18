@@ -1337,10 +1337,16 @@
   align-items: center;
 }
 
-/* a long name gives way before it gets closer than 32px to the numbers */
+/* Players as rows: one grid for the header and both players, the last column ending at the margin */
+.sb.sb-rows .sb-body {
+  grid-template-columns: minmax(0, 1fr) 68px 124px;
+  column-gap: 16px;
+}
+
+/* a long name gives way before it gets closer than 10px to the shoe */
 .sb-rows .sb-who {
   min-width: 0;
-  padding-right: 8px;
+  padding-right: 20px;
 }
 
 .sb-rows .sb-who > span {
