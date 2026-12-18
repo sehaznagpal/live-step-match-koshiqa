@@ -44,22 +44,23 @@ function Fit({ children }: { children: ReactNode }) {
   );
 }
 
-/* one scene: the picture centred in the room there is, the beats in a line under it */
-export function Scene({ beats, at, className = '', children }: { beats?: string[]; at?: number; className?: string; children: ReactNode }) {
+/* one scene: the picture, with its beats written on it, centred in the room there is */
+export function Scene({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
     <div className={`g-scene ${className}`}>
       <Fit>{children}</Fit>
-      {beats && (
-        <ol className="g-beats">
-          {beats.map((beat, i) => (
-            <li key={beat} className={at! > i ? 'is-done' : at === i ? 'is-active' : ''} aria-current={at === i ? 'step' : undefined}>
-              {at! > i ? <Icon d="check" size={12} /> : <i>{i + 1}</i>}
-              {beat}
-            </li>
-          ))}
-        </ol>
-      )}
     </div>
+  );
+}
+
+/* a beat's number, or its number and name, set beside what it describes. It comes in when its beat
+   plays, is ink while it plays and grey after */
+export function Tag({ n, at, className = '', children }: { n: number; at: number; className?: string; children?: ReactNode }) {
+  return (
+    <span className={`g-tag${at >= n - 1 ? ' is-in' : ''}${at === n - 1 ? ' is-active' : ''} ${className}`}>
+      <i>{n}</i>
+      {children}
+    </span>
   );
 }
 

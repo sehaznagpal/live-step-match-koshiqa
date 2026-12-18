@@ -21,20 +21,23 @@
 }
 
 .guide-head {
-  display: flex;
+  display: grid;
   flex-shrink: 0;
+  grid-template-columns: 44px 1fr 44px;
   align-items: center;
-  gap: 8px;
   height: 52px;
-  padding: 0 16px;
+  padding: 0 12px;
   touch-action: none;
 }
 
 .guide-head h1 {
+  grid-column: 2;
+  grid-row: 1;
   margin: 0;
   font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 600;
+  text-align: center;
 }
 
 .guide-close {
@@ -43,23 +46,24 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin-left: -4px;
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .guide-tabs {
-  display: flex;
+  display: grid;
   flex-shrink: 0;
-  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 0 16px;
 }
 
 .guide-tabs button {
   position: relative;
-  height: 44px;
-  padding: 0 12px;
+  height: 36px;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 700;
+  text-align: center;
 }
 
 .guide-tabs button[aria-selected='true'] {
@@ -72,9 +76,18 @@
 
 .guide-tab-pill {
   position: absolute;
-  inset: 6px 0;
-  border-radius: 16px;
+  inset: 0 4px;
+  border-radius: 18px;
   background: var(--surface-inverse);
+}
+
+.guide-rule {
+  flex-shrink: 0;
+  width: 100%;
+  height: 1px;
+  margin: 12px 0 16px;
+  border: 0;
+  background: var(--border-subtle);
 }
 
 .guide-panel {
@@ -226,41 +239,208 @@
   width: 100%;
 }
 
-.g-beats {
-  display: flex;
+/* a beat written on the picture */
+.g-tag {
+  display: inline-flex;
   flex-shrink: 0;
-  justify-content: center;
-  height: 16px;
-  margin: 0;
-  padding: 0 16px;
+  align-items: center;
+  gap: 4px;
   color: var(--text-muted);
   font-size: 12px;
+  font-weight: 600;
   line-height: 16px;
-  list-style: none;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.24s,
+    translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.24s;
 }
 
-.g-beats li {
+.g-tag.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.g-tag.is-active {
+  color: var(--text-primary);
+}
+
+.g-tag i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.g-tight {
+  margin-top: -8px;
+}
+
+/* number badges on words the picture already says */
+.g-way > b,
+.g-legend span,
+.g-case p b,
+.g-sum p span,
+.g-tokens > span,
+.g-options small {
   display: flex;
   align-items: center;
   gap: 4px;
-  white-space: nowrap;
-  transition: color 0.32s;
 }
 
-.g-beats li + li::before {
-  margin: 0 4px;
-  color: var(--text-muted);
-  content: '·';
+.g-way > b {
+  justify-content: center;
 }
 
-.g-beats li i {
-  font-style: normal;
+.g-toast i,
+.g-verifying .g-tag i {
+  background: var(--bg-card);
 }
 
-.g-beats li.is-active,
-.g-beats li.is-done {
-  color: var(--text-primary);
-  font-weight: 600;
+.g-verifying .g-tag i {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  animation: none;
+}
+
+.g-at-start,
+.g-at-end {
+  position: absolute;
+  top: 0;
+}
+
+.g-at-start {
+  left: 144px;
+}
+
+.g-at-end {
+  right: 144px;
+}
+
+.g-at-gap {
+  position: absolute;
+  left: 134px;
+}
+
+.g-feet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 361px;
+  margin-top: -4px;
+}
+
+.g-feet > span {
+  display: flex;
+  justify-content: center;
+  width: 124px;
+}
+
+.g-scene.is-cap .g-art {
+  gap: 8px;
+}
+
+.g-over-card {
+  align-self: flex-start;
+}
+
+.g-between {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  margin-top: 4px;
+}
+
+.g-keyed {
+  position: relative;
+  align-self: stretch;
+}
+
+.g-keyed > .g-tag {
+  position: absolute;
+  top: 8px;
+  right: 0;
+}
+
+.g-hero-shoe {
+  position: relative;
+}
+
+.g-hero-shoe > .g-tag {
+  position: absolute;
+  top: 80px;
+  left: 100%;
+}
+
+.g-at-next {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 62.5%;
+  translate: -50% 0;
+}
+
+.g-push {
+  margin-right: 8px;
+  margin-left: auto;
+}
+
+.g-lane footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.g-in-phone {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+}
+
+.g-under-phone {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-self: stretch;
+  justify-items: center;
+  margin-top: -8px;
+}
+
+.g-under-phone > * {
+  grid-column: 2;
+}
+
+.g-under-score {
+  align-self: flex-end;
+  margin-top: -8px;
+}
+
+.g-lead {
+  align-self: flex-start;
+  margin-bottom: -24px;
+}
+
+.g-talk .g-far {
+  margin-left: auto;
+}
+
+.g-talk .side-you .g-far {
+  margin-right: auto;
+  margin-left: 0;
+}
+
+.g-reactions > :nth-child(2) {
+  order: 2;
 }
 
 /* shared pieces */
@@ -520,6 +700,7 @@
 
 .g-podiums {
   position: relative;
+  margin-top: 8px;
   flex-shrink: 0;
   width: 361px;
   height: 297px;

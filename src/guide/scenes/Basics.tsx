@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { guide as timing } from '../../motion';
 import { Player } from '../../screen/Hero';
 import type { Chat } from '../../chat/useChat';
-import { Face, Icon, Pop, Ring, Scene, useBeats } from '../kit';
+import { Face, Icon, Pop, Ring, Scene, Tag, useBeats } from '../kit';
 
 const marks = ['12 AM', '6 AM', '12 PM', '6 PM'];
 
@@ -22,7 +22,7 @@ export function Opponents() {
   const first = useTransform(day, (p) => Math.min(1, p * 2));
   const second = useTransform(day, (p) => Math.max(0, p * 2 - 1));
   return (
-    <Scene beats={['Day starts', 'Both walk', 'Day ends']} at={at}>
+    <Scene>
       <div className="g-clock">
         <span className="g-rim" />
         <Ring size={184} thick={8} color="var(--you)" sweep={180} progress={first} />
@@ -37,6 +37,12 @@ export function Opponents() {
         ))}
         <motion.span className="g-hand" style={{ rotate: hand }} />
         <span className="g-pin" />
+        <Tag n={1} at={at} className="g-at-start">
+          Day starts
+        </Tag>
+        <Tag n={3} at={at} className="g-at-end">
+          Day ends
+        </Tag>
       </div>
       <div className="g-duo">
         {(['you', 'opp'] as const).map((side, i) => (
@@ -46,6 +52,9 @@ export function Opponents() {
           </div>
         ))}
       </div>
+      <Tag n={2} at={at} className="g-tight">
+        Both walk
+      </Tag>
     </Scene>
   );
 }
@@ -67,7 +76,7 @@ export function Winner() {
     setGap({ top: you, height: opp - you });
   }, [at >= 2]);
   return (
-    <Scene beats={['Steps become points', 'Podiums grow', 'The gap']} at={at}>
+    <Scene>
       <div className="g-podiums" ref={box}>
         <div className="stage">
           <Player side="You" points={794} height={at >= 1 ? 184 : 80} leader chat={quiet} badge="corner" onOpen={() => {}} />
@@ -83,6 +92,21 @@ export function Winner() {
             </span>
           </Pop>
         )}
+        <span className="g-at-gap" style={{ top: gap ? gap.top + gap.height + 8 : 0 }}>
+          <Tag n={3} at={at}>
+            The gap
+          </Tag>
+        </span>
+      </div>
+      <div className="g-feet">
+        <Tag n={1} at={at}>
+          Steps become points
+        </Tag>
+        <span>
+          <Tag n={2} at={at}>
+            Podiums grow
+          </Tag>
+        </span>
       </div>
     </Scene>
   );
@@ -96,14 +120,17 @@ const ways = [
 export function Ways() {
   const at = useBeats([900, 900, 900]);
   return (
-    <Scene beats={['Community', 'Friendly', 'Prizes']} at={at}>
+    <Scene>
       <div className="g-ways">
         {ways.map((way, i) => (
           <div key={way.name} className={`g-way${at >= i ? '' : ' is-waiting'}`}>
             <span className="g-circle">
               <Icon d={way.icon} />
             </span>
-            <b>{way.name}</b>
+            <b>
+              <Tag n={i + 1} at={at} />
+              {way.name}
+            </b>
             <dl>
               {way.facts.map(([label, value]) => (
                 <div key={label}>
@@ -128,6 +155,9 @@ export function Ways() {
           </div>
         ))}
       </div>
+      <Tag n={3} at={at} className="g-tight">
+        Prizes
+      </Tag>
     </Scene>
   );
 }

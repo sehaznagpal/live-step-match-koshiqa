@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
-import { Icon, KeyPoint, Ring, Scene, Tick, useBeats, useCount } from '../kit';
+import { Icon, KeyPoint, Ring, Scene, Tag, Tick, useBeats, useCount } from '../kit';
 
 export function Parts() {
   const reduced = !!useReducedMotion();
@@ -23,7 +23,7 @@ export function Parts() {
     { name: 'Spread Points', value: 300, swatch: 'var(--you-mid)' },
   ];
   return (
-    <Scene beats={['Step Points', 'Spread Points', 'Together']} at={at}>
+    <Scene>
       <div className="g-donut">
         <Ring size={208} thick={32} color="var(--you)" sweep={250} progress={step} />
         <Ring size={208} thick={32} color="var(--you-mid)" start={252} sweep={106} progress={spread} />
@@ -36,11 +36,17 @@ export function Parts() {
         {parts.map((part, i) => (
           <li key={part.name} className={at >= i ? '' : 'is-waiting'}>
             <i style={{ background: part.swatch }} />
-            <span>{part.name}</span>
+            <span>
+              <Tag n={i + 1} at={at} />
+              {part.name}
+            </span>
             <b>{part.value}</b>
           </li>
         ))}
       </ul>
+      <Tag n={3} at={at}>
+        Together
+      </Tag>
     </Scene>
   );
 }
@@ -64,7 +70,10 @@ export function Cap() {
   const at = useBeats([1200, 1200, 1000]);
   const walked = useCount(at >= 1 ? 1 : 0, 0);
   return (
-    <Scene beats={['Walk to 15,000', 'Keep walking', 'Same score']} at={at}>
+    <Scene className="is-cap">
+      <Tag n={1} at={at} className="g-over-card">
+        Walk to 15,000
+      </Tag>
       <div className="g-case">
         <p>
           <b>Walked 15,000</b>
@@ -75,6 +84,14 @@ export function Cap() {
           <Icon d="check" size={16} />
           Max reached
         </small>
+      </div>
+      <div className="g-between">
+        <Tag n={2} at={at}>
+          Keep walking
+        </Tag>
+        <Tag n={3} at={at}>
+          Same score
+        </Tag>
       </div>
       <div className={`g-case${at >= 1 ? '' : ' is-waiting'}`}>
         <p>
@@ -96,11 +113,14 @@ const cases = [
 export function Spread() {
   const at = useBeats([1400, 1400, 500]);
   return (
-    <Scene beats={['Spread out', 'All at once', 'Compare']} at={at}>
+    <Scene>
       {cases.map((c, n) => (
         <div key={c.name} className={`g-case${at >= n ? '' : ' is-waiting'}`}>
           <p>
-            <b>{c.name}</b>
+            <b>
+              <Tag n={n + 1} at={at} />
+              {c.name}
+            </b>
             <span>10,000 steps</span>
           </p>
           <div className="g-strip">
@@ -118,7 +138,12 @@ export function Spread() {
           </small>
         </div>
       ))}
-      <KeyPoint line="Short walks every hour beat one long walk." show={at === 3} delay={0.2} />
+      <div className="g-keyed">
+        <KeyPoint line="Short walks every hour beat one long walk." show={at === 3} delay={0.2} />
+        <Tag n={3} at={at}>
+          Compare
+        </Tag>
+      </div>
     </Scene>
   );
 }
@@ -126,24 +151,30 @@ export function Spread() {
 export function Sum() {
   const at = useBeats([1100, 1100, 1100]);
   const total = useCount(at >= 2 ? 794 : 0, 0);
-  const row = (name: string, value: number | string, share: number, color: string, on: boolean) => (
+  const row = (n: number, name: string, value: number | string, share: number, color: string, on: boolean) => (
     <div className={on ? '' : 'is-waiting'}>
       <p>
-        <span>{name}</span>
+        <span>
+          <Tag n={n} at={at} />
+          {name}
+        </span>
         <b>{value}</b>
       </p>
       <i style={{ background: color, transform: `scaleX(${on ? share : 0})` }} />
     </div>
   );
   return (
-    <Scene beats={['Step Points', 'Spread Points', 'Match Points']} at={at}>
+    <Scene>
       <div className="g-sum">
-        {row('Step Points', 640, 0.64, 'var(--you)', true)}
+        {row(1, 'Step Points', 640, 0.64, 'var(--you)', true)}
         <em>+</em>
-        {row('Spread Points', 154, 0.154, 'var(--you-mid)', at >= 1)}
+        {row(2, 'Spread Points', 154, 0.154, 'var(--you-mid)', at >= 1)}
         <hr />
         <p className={at >= 2 ? '' : 'is-waiting'}>
-          <span>Match Points</span>
+          <span>
+            <Tag n={3} at={at} />
+            Match Points
+          </span>
           <b>{total}</b>
         </p>
       </div>

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { guide as timing } from '../../motion';
 import { SyncLabel } from '../../components/atoms';
 import { Emoji } from '../../chat/Emoji';
-import { Face, fmt, Icon, KeyPoint, Pop, Scene, useBeats, useCount } from '../kit';
+import { Face, fmt, Icon, KeyPoint, Pop, Scene, Tag, useBeats, useCount } from '../kit';
 
 export function Sync() {
   const at = useBeats([1200, 1000, 1200]);
@@ -12,7 +12,7 @@ export function Sync() {
   const mine = fmt(12840);
   const theirs = fmt(useCount(jumped ? 15650 : 10650));
   return (
-    <Scene beats={['Offline 2h', 'Opens app', 'Score jumps']} at={at}>
+    <Scene>
       <div className="g-phones">
         {(['you', 'opp'] as const).map((side) => (
           <div key={side} className={`side-${side}`}>
@@ -20,10 +20,20 @@ export function Sync() {
             <div className="g-phone">
               <strong>{side === 'you' ? mine : theirs}</strong>
               <small>{side === 'opp' && !lit ? 'Last opened 2h ago' : 'steps'}</small>
+              {side === 'opp' && (
+                <Tag n={1} at={at} className="g-in-phone">
+                  Offline 2h
+                </Tag>
+              )}
               {side === 'opp' && <motion.i className="g-dim" initial={false} animate={{ opacity: lit ? 0 : 0.6 }} transition={timing.enter} />}
             </div>
           </div>
         ))}
+      </div>
+      <div className="g-under-phone">
+        <Tag n={2} at={at}>
+          Opens app
+        </Tag>
       </div>
       {at === 1 && <motion.span className="g-pulse" initial={{ x: 80, y: -56, opacity: 1 }} animate={{ x: 0, y: 24, opacity: [1, 1, 0] }} transition={{ duration: 0.8, delay: 0.2 }} />}
       <div className="g-mini">
@@ -35,6 +45,9 @@ export function Sync() {
           </p>
         ))}
       </div>
+      <Tag n={3} at={at} className="g-under-score">
+        Score jumps
+      </Tag>
       <KeyPoint line="A quiet opponent isn’t always a slow one." show={at === 3} delay={0.3} />
     </Scene>
   );
@@ -46,8 +59,11 @@ const hours = ['you', 'you', 'opp', 'opp', 'opp', 'you', 'opp', 'you', 'opp', 'y
 export function Pace() {
   const at = useBeats([1500, 800]);
   return (
-    <Scene beats={['Hours fill in', 'Who won what']} at={at}>
+    <Scene>
       <div className="g-card is-pace">
+        <Tag n={1} at={at} className="g-lead">
+          Hours fill in
+        </Tag>
         <div className="g-tiles">
           {hours.map((who, i) => (
             <span key={i}>
@@ -63,6 +79,9 @@ export function Pace() {
           <li className="is-opp">They won</li>
           <li className="is-none">Not synced</li>
         </ul>
+        <Tag n={2} at={at} className="g-tight">
+          Who won what
+        </Tag>
       </div>
     </Scene>
   );
@@ -72,12 +91,15 @@ export function Pace() {
 export function ChatScene() {
   const at = useBeats([1200, 1200, 1400]);
   return (
-    <Scene beats={['They message', 'You reply', 'Reactions']} at={at}>
+    <Scene>
       <div className="g-talk">
         {(['opp', 'you'] as const).map((side, i) => (
           <div key={side} className={`side-${side}${at >= i ? '' : ' is-waiting'}`}>
             <Face side={side} size={40} />
             <p className="chat-pill">{side === 'opp' ? 'Not over yet' : 'Catch me if you can'}</p>
+            <Tag n={i + 1} at={at} className="g-far">
+              {side === 'opp' ? 'They message' : 'You reply'}
+            </Tag>
           </div>
         ))}
         <div className="g-reactions">
@@ -89,6 +111,9 @@ export function ChatScene() {
               {at >= 2 && <Emoji char={char} size={20} play={1} />}
             </motion.span>
           ))}
+          <Tag n={3} at={at}>
+            Reactions
+          </Tag>
         </div>
       </div>
     </Scene>
@@ -104,7 +129,10 @@ const outcomes = [
 export function Results() {
   const at = useBeats([900, 1100, 900]);
   return (
-    <Scene beats={['Verifying', 'Both synced', 'Outcomes']} at={at}>
+    <Scene>
+      <Tag n={2} at={at}>
+        Both synced
+      </Tag>
       <div className="g-versus">
         {(['you', 'opp'] as const).map((side, i) => (
           <span key={side} className={`g-racer side-${side}`}>
@@ -120,6 +148,7 @@ export function Results() {
       <p className="g-verifying">
         <i />
         Verifying step count
+        <Tag n={1} at={at} />
       </p>
       <div className="g-outcomes">
         {outcomes.map(([name, icon], i) => (
@@ -129,6 +158,9 @@ export function Results() {
           </motion.div>
         ))}
       </div>
+      <Tag n={3} at={at} className="g-tight">
+        Outcomes
+      </Tag>
     </Scene>
   );
 }
