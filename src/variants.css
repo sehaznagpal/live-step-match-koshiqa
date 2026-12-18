@@ -687,8 +687,8 @@
 }
 
 .phone .analytics-block {
-  gap: 40px;
-  margin-top: 24px;
+  gap: 32px;
+  margin-top: 16px;
 }
 
 .phone :is(.shoes-header h3, .shoes-header .section-subtitle, .overview-header h3, .limit-value, .chart-time) {
