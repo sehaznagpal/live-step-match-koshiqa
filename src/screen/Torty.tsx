@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { live } from '../motion';
-import { IconButton, Pressable } from '../components/atoms';
+import { Pressable } from '../components/atoms';
 import { ShoeButton, type ShoeButtonState } from '../components/shoe';
 
 const SEEN = 'step-match:tip';
@@ -128,7 +128,13 @@ export function BottomBar({
   waiting,
   onTorty,
   shoesLeft,
+  unread,
+  onChat,
+  docked,
 }: {
+  docked: boolean;
+  unread: number;
+  onChat: () => void;
   shoesLeft: number;
   shoeState: ShoeButtonState;
   onShoe: () => void;
@@ -136,13 +142,16 @@ export function BottomBar({
   onTorty: () => void;
 }) {
   return (
-    <nav className="bottom-bar">
+    <nav className={docked ? 'bottom-bar is-docked' : 'bottom-bar'}>
       <div className="bottom-bar-bg">
         <Pressable className="torty" aria-label={waiting ? 'Torty, new tip' : 'Torty'} onClick={onTorty}>
           <img src="/assets/torty-face.png" width={48} height={48} alt="" />
           {waiting && <span className="torty-dot" />}
         </Pressable>
-        <IconButton icon="Chat unread" />
+        <Pressable className="icon-button icon-button-chat-unread chat-button" aria-label={unread ? `Chat, ${unread} unread` : 'Chat'} onClick={onChat}>
+          <img src="/assets/icons/chat.svg" width={48} height={48} alt="" />
+          {unread > 0 && <span className="chat-badge">{unread}</span>}
+        </Pressable>
       </div>
       <div className="bottom-bar-shoe">
         <ShoeButton state={shoeState} onClick={onShoe} left={shoesLeft} />

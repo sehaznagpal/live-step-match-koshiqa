@@ -179,3 +179,22 @@ export const info = {
 
 /* seconds from the start of the "Shoe finished" moment */
 export const shoeFinish = { pop: 1.4, fly: 1.75, land: 2.35, done: 2.5, fade: 0.3, still: 1.2 };
+
+export const chat = {
+  spring: { type: 'spring' as const, stiffness: 420, damping: 24 },
+  dock: { type: 'spring' as const, stiffness: 380, damping: 32 },
+  travel: 0.36,
+  inflate: 0.4,
+  leave: 0.32,
+  peel: 0.2,
+  hold: 3,
+  mini: 2,
+  emoji: 0.45,
+  after: 0.45,
+  react: 0.42,
+  word: 0.04,
+  cooldown: 5,
+  repeat: 600,
+  longPress: 0.35,
+  demo: { receive: 1.8, send: 6.4 },
+};

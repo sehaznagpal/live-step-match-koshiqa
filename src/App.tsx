@@ -13,6 +13,8 @@ import { colours, fromUrl, startingStates, toUrl } from './panel/options';
 import { OptionsPanel } from './panel/OptionsPanel';
 import { forgetTip } from './screen/Torty';
 import type { LiveBadge, LiveHighlight } from './screen/LiveHighlight';
+import type { ChatAction, Style } from './chat/useChat';
+import type { MatchMood } from './chat/data';
 
 const themeTiming = {
   '--theme-duration': `${themeSwitch.duration}s`,
@@ -38,6 +40,8 @@ export function App() {
   const [preview, setPreview] = useState<{ id: string; n: number } | null>(null);
   const [finish, setFinish] = useState(0);
   const [maxed, setMaxed] = useState(0);
+  const [chatAction, setChatAction] = useState<ChatAction>(null);
+  const [muted, setMuted] = useState(false);
   const scale = usePhoneScale();
   useEffect(() => toUrl(selection), [selection]);
   return (
@@ -62,6 +66,16 @@ export function App() {
             >
               <LiveScreen
                 key={run}
+                chatting={{
+                  style: selection['chat-style'] as Style,
+                  mood: selection['chat-mood'] as MatchMood | 'auto',
+                  appOpen: selection['chat-app'] === 'open',
+                  muted,
+                  action: chatAction,
+                  demo: run > 0,
+                  onMute: () => setMuted((v) => !v),
+                  onOpened: () => setSelection((now) => ({ ...now, 'chat-app': 'open' })),
+                }}
                 highlight={selection['live-hero'] as LiveHighlight}
                 badge={selection['live-badge'] as LiveBadge}
                 myShoe={selection['my-shoe'] as MyShoe}
@@ -92,10 +106,12 @@ export function App() {
             onResetDemo={() => {
               forgetTip();
               setJump(null);
+              setChatAction(null);
               setPreview(null);
               setSelection(startingStates);
               setRun(run + 1);
             }}
+            onChat={(kind) => setChatAction((last) => ({ kind, n: (last?.n ?? 0) + 1 }))}
             onJump={(side) => setJump((last) => ({ side, n: (last?.n ?? 0) + 1 }))}
           />
         </main>

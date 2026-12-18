@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
+import { chatApp, chatMood, chatStyle, colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick, off }: { group: OptionGroup; value: string; onPick: (id: string) => void; off?: boolean }) {
   return (
@@ -31,7 +31,9 @@ export function OptionsPanel({
   onFinish,
   onMaxed,
   onPreview,
+  onChat,
 }: {
+  onChat: (kind: 'receive' | 'burst' | 'emoji' | 'opens') => void;
   onPreview: (id: string) => void;
   onMaxed: () => void;
   onFinish: () => void;
@@ -105,6 +107,43 @@ export function OptionsPanel({
               ))}
             </div>
           </div>
+          <div className="options-group options-chat" role="group" aria-label="Chat">
+            <p className="options-label">
+              <b>Chat</b>
+            </p>
+            {group(chatStyle)}
+            <p className="options-hint">
+              {{ pop: 'Bubbles inflate, avatars react', flick: 'Long-press an avatar to fling emotes', sticker: 'Messages slap onto their podium' }[selection['chat-style']]}
+            </p>
+            <p className="options-label">Simulate</p>
+            <div className="options-chips">
+              {(
+                [
+                  ['receive', 'Saksham sends a message'],
+                  ['burst', 'Saksham sends 3 in a row'],
+                  ['emoji', 'Saksham throws an emoji'],
+                  ['opens', 'Saksham opens the app'],
+                ] as const
+              ).map(([kind, label]) => (
+                <Pressable
+                  key={kind}
+                  className="options-chip is-action"
+                  onClick={() => {
+                    setOpen(false);
+                    onChat(kind);
+                  }}
+                >
+                  <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden>
+                    <path d="M2 1.2v7.6L9 5z" fill="currentColor" />
+                  </svg>
+                  {label}
+                </Pressable>
+              ))}
+            </div>
+            {group(chatApp)}
+            {group(chatMood)}
+            <p className="options-hint">Changes the dock’s header line and suggested phrases</p>
+          </div>
           <h3 className="options-part">Design options</h3>
           {sections.map((section) => (
             <details key={section.title}>
@@ -119,7 +158,13 @@ export function OptionsPanel({
           <Pressable className="control" onClick={() => onChange(variantDefaults(selection))}>
             Reset design options
           </Pressable>
-          <Pressable className="control control-reset" onClick={onResetDemo}>
+          <Pressable
+            className="control control-reset"
+            onClick={() => {
+              setOpen(false);
+              onResetDemo();
+            }}
+          >
             Replay demo
           </Pressable>
         </div>

@@ -20,11 +20,29 @@ import { Takeover } from './Takeover';
 import { RewardSheet } from './Sheets';
 import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
+import { Arena } from '../chat/Arena';
+import { Dock } from '../chat/Dock';
+import { Flights } from '../chat/Flights';
+import { History } from '../chat/History';
+import { useChat, type ChatAction, type Style } from '../chat/useChat';
+import { deckFor, headline, moodOf, type MatchMood } from '../chat/data';
 
 const HERO_HEIGHT = 470;
 const COLLAPSED_HEIGHT = 118;
 
+export type ChatProps = {
+  style: Style;
+  mood: MatchMood | 'auto';
+  appOpen: boolean;
+  muted: boolean;
+  action: ChatAction;
+  demo: boolean;
+  onMute: () => void;
+  onOpened: () => void;
+};
+
 export function LiveScreen({
+  chatting,
   oppShoe,
   emptyHours,
   bigJump,
@@ -43,6 +61,7 @@ export function LiveScreen({
   shoeSteps,
   sheetStyle,
 }: {
+  chatting: ChatProps;
   sheetStyle: 'new' | 'current';
   capped: boolean;
   maxed: number;
@@ -63,6 +82,7 @@ export function LiveScreen({
   preview: { id: string; n: number } | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
   const [activated, setActivated] = useState(false);
 
   const [picked, setPicked] = useState(myShoe);
@@ -97,7 +117,7 @@ export function LiveScreen({
   if (popup && !capped) setPopup(false);
   const [takingOver, setTakingOver] = useState(false);
   const [slot, setSlot] = useState<Slot>('Now');
-  const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | InfoSheetKind>('closed');
+  const [sheet, setSheet] = useState<'closed' | 'open' | 'pick' | 'reward' | 'chat' | 'history' | InfoSheetKind>('closed');
   const [collapsed, setCollapsed] = useState(false);
   const reduced = useReducedMotion();
 
@@ -123,6 +143,31 @@ export function LiveScreen({
     mine = [one, second && boosted ? secondTile : missed('Shoe 2')];
   }
 
+  const [synced, setSynced] = useState(0);
+  const chatOpen = sheet === 'chat' || sheet === 'history';
+  const chat = useChat({
+    muted: chatting.muted,
+    open: chatOpen,
+    appOpen: chatting.appOpen,
+    action: chatting.action,
+    demo: chatting.demo,
+    synced,
+    onOpened: chatting.onOpened,
+  });
+  const gap = board.you.points - board.opp.points;
+  const mood = chatting.mood !== 'auto' ? chatting.mood : moodOf({ gap, steps: board.you.steps, myShoe: boosted, oppShoe: oppLive });
+  const line = headline(mood, gap);
+  const deck = deckFor(mood, !chatting.appOpen);
+  const openChat = () => {
+    scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    setSheet('chat');
+  };
+  const wasChatting = useRef(false);
+  useEffect(() => {
+    if (wasChatting.current && sheet === 'closed') document.querySelector<HTMLElement>('.chat-button')?.focus({ preventScroll: true });
+    wasChatting.current = chatOpen;
+  }, [sheet]);
+
   useEffect(() => {
     if (finish || maxed) setSheet('closed');
   }, [finish, maxed]);
@@ -131,6 +176,7 @@ export function LiveScreen({
     const points = jumpPoints[side];
     setBonus((sum) => ({ ...sum, [side]: sum[side] + points }));
     setJumps((now) => ({ ...now, [side]: { points, n } }));
+    if (side === 'Opponent') setSynced((v) => v + 1);
   };
   const handled = useRef(0);
   useEffect(() => {
@@ -175,7 +221,7 @@ export function LiveScreen({
     setPickedFromSheet(fromSheet);
     setSheet('pick');
   };
-  const infoKind = sheet !== 'closed' && sheet !== 'open' && sheet !== 'pick' && sheet !== 'reward' ? sheet : null;
+  const infoKind = sheet !== 'closed' && sheet !== 'open' && sheet !== 'pick' && sheet !== 'reward' && sheet !== 'chat' && sheet !== 'history' ? sheet : null;
   /* the old sheets have no Saksham or 2× Shoe pages of their own */
   const open = (kind: InfoSheetKind) =>
     setSheet(sheetStyle !== 'current' ? kind : kind === 'oppSteps' || kind === 'oppSpread' ? 'opp' : kind === 'shoe' || kind === 'oppShoe' ? 'steps' : kind);
@@ -194,6 +240,8 @@ export function LiveScreen({
       return;
     }
     if (id === 'sheets') return open('points');
+    if (id === 'chat-mood') return openChat();
+    if (id.startsWith('chat-')) return;
     close();
     const el = scroller.current;
     if (!el) return;
@@ -211,8 +259,9 @@ export function LiveScreen({
 
   return (
     <ScrollRootContext.Provider value={scroller}>
-      <div className="screen">
+      <div className="screen" ref={screen} data-muted={chatting.muted || undefined}>
         <div className="scroller" ref={scroller}>
+          <Arena chat={chat} style={chatting.style} screen={screen} scroller={scroller} points={`${board.you.points}-${board.opp.points}`} onHistory={() => setSheet('history')} />
           <Hero badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
@@ -265,10 +314,10 @@ export function LiveScreen({
         </motion.div>
 
         <div className="nav-fade" aria-hidden />
-        <BottomBar shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
+        <BottomBar docked={sheet === 'chat'} unread={chat.unread} onChat={openChat} shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
         <TortyBubble open={tip.open && !toast && !playing && !popup} tip={theirs.tip} />
 
-        {sheet !== 'closed' && !infoKind && <div className="sheet-outside" onClick={close} />}
+        {sheet !== 'closed' && !infoKind && !chatOpen && <div className="sheet-outside" onClick={close} />}
         <AnimatePresence>
           {shoeOpen && (
             <ShoeSheet
@@ -335,6 +384,12 @@ export function LiveScreen({
             onDone={() => setEnding(undefined)}
           />
         )}
+
+        <AnimatePresence>{sheet === 'chat' && <Dock key="dock" chat={chat} line={line} deck={deck} onHistory={() => setSheet('history')} onClose={close} />}</AnimatePresence>
+        <AnimatePresence>
+          {sheet === 'history' && <History key="history" chat={chat} style={chatting.style} line={line} deck={deck} onMute={chatting.onMute} onClose={close} />}
+        </AnimatePresence>
+        <Flights chat={chat} style={chatting.style} screen={screen} collapsed={collapsed} blocked={(sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate} />
 
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 
