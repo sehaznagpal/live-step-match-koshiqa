@@ -1,10 +1,14 @@
 /* Chat is preset only, 20 characters or fewer. Edit phrases here. */
 export type MatchMood = 'leading' | 'behind' | 'myShoe' | 'oppShoe' | 'nearCap' | 'final' | 'start';
 
+/* stands for the 2× Shoe asset inside a phrase */
+export const SHOE = '[shoe]';
+export const plain = (text: string) => text.replace(` ${SHOE}`, '');
+
 export const phrases: Record<MatchMood | 'unsynced' | 'always', string[]> = {
   leading: ['Catch me if you can', 'Feeling good today', 'See you at the top', 'Keep it coming'],
   behind: ['Not over yet', 'Coming for you', 'Just warming up', 'Watch this hour'],
-  myShoe: ['Here we go 👟', 'Double time', 'Shoes on'],
+  myShoe: ['Here we go [shoe]', 'Double time', 'Shoes on'],
   oppShoe: ['Nice move!', 'Enjoy the boost', 'My turn soon'],
   nearCap: ['Almost there', 'Nearly maxed out'],
   final: ['Final stretch', 'Last push', 'Down to the wire'],

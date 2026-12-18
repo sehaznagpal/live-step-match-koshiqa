@@ -1,3 +1,4 @@
+import { Words } from './Words';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
@@ -120,7 +121,7 @@ function Thread({ chat, target, tall, lift, onExpand }: { chat: Chat; target?: T
             {m.id === newFrom && <p className="chat-new side-opp">New</p>}
             <div data-id={m.id} className={`chat-row ${m.from === 'me' ? 'side-you' : 'side-opp'}${hit === m.id ? ' is-hit' : ''}${m.id > start ? ' is-new' : ''}`}>
               {m.from === 'opp' && <span className="chat-face">{first && <img src="/assets/avatar-opp.jpg" width={24} height={24} alt="Saksham" />}</span>}
-              {isEmoji(m.text) ? <ThreadEmoji char={m.text} from={m.from} chat={chat} /> : <p className="chat-pill">{m.text}</p>}
+              {isEmoji(m.text) ? <ThreadEmoji char={m.text} from={m.from} chat={chat} /> : <p className="chat-pill"><Words text={m.text} /></p>}
             </div>
             {m.id === under && <p className="chat-status">Seen {clock(mine!.seenAt!)}</p>}
           </Fragment>
@@ -187,7 +188,7 @@ function Chips({ chat, mood, lift }: { chat: Chat; mood: MatchMood; lift: { curr
           lift.current = e.currentTarget.firstElementChild!.getBoundingClientRect();
           chat.send(text, origin(e.currentTarget));
         }}>
-          <span>{text}</span>
+          <span><Words text={text} /></span>
         </Pressable>
       ))}
       {!more && (

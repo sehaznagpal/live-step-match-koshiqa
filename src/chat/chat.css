@@ -734,3 +734,16 @@
   align-items: flex-start;
   gap: 12px;
 }
+
+.chat-shoe-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* the drawing sits small in its box; scaled so it reads at the size of an emoji */
+.chat-shoe-words .shoe-icon {
+  margin: 0 2px;
+  scale: 1.4;
+}

@@ -1,3 +1,5 @@
+import { Words } from './Words';
+import { plain } from './data';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
@@ -46,7 +48,7 @@ function useFit(arrival: Arrival, x: number, peek: boolean) {
   const node = (
     <span className="chat-sizer" ref={sizer} aria-hidden>
       {peek && <i />}
-      {arrival.text}
+      <Words text={arrival.text} />
     </span>
   );
   return { shown, shift, node };
@@ -59,7 +61,7 @@ function Pill({ arrival, peek, shown, shift, onOpen }: { arrival: Arrival; peek:
     <motion.button
       type="button"
       className="chat-speech"
-      aria-label={typing ? 'Saksham is typing' : `${arrival.text}. Open in chat`}
+      aria-label={typing ? 'Saksham is typing' : `${plain(arrival.text)}. Open in chat`}
       disabled={typing || arrival.phase === 'leave'}
       initial={false}
       animate={{ width: shown || 'auto', marginLeft: shift }}
@@ -75,7 +77,7 @@ function Pill({ arrival, peek, shown, shift, onOpen }: { arrival: Arrival; peek:
       ) : (
         <motion.span className="chat-words" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: timing.textIn }}>
           {peek && <img src={`/assets/avatar-${arrival.side === 'You' ? 'you' : 'opp'}.jpg`} width={20} height={20} alt="" />}
-          {arrival.emoji ? <Emoji char={arrival.text} size={24} play={1} /> : arrival.text}
+          {arrival.emoji ? <Emoji char={arrival.text} size={24} play={1} /> : <Words text={arrival.text} />}
         </motion.span>
       )}
     </motion.button>

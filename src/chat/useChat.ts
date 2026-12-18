@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import type { Side } from '../components/atoms';
 import { chat as timing } from '../motion';
-import { emojis, isEmoji, replyTo, type MatchMood } from './data';
+import { emojis, isEmoji, plain, replyTo, type MatchMood } from './data';
 
 export type Who = 'me' | 'opp';
 export type Message = { id: number; from: Who; text: string; at: number; seenAt?: number };
@@ -200,7 +200,7 @@ export function useChat({ mood, open, held, demo, synced, style }: { mood: Match
     /* with deliveries he opens mine as a step of its own, before this */
     if (now.current.style === 'speak' || now.current.muted) opens();
     const id = add('opp', text);
-    setSaid(isEmoji(text) ? `Saksham sent ${text} ${emojis[text]}` : `Saksham: ${text}`);
+    setSaid(isEmoji(text) ? `Saksham sent ${text} ${emojis[text]}` : `Saksham: ${plain(text)}`);
     if (!now.current.muted) buzz();
     return id;
   };

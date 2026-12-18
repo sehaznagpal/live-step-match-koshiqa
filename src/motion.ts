@@ -182,8 +182,12 @@ export const shoeFinish = { pop: 1.4, fly: 1.75, land: 2.35, done: 2.5, fade: 0.
 
 export const guide = {
   sheet: { type: 'spring' as const, duration: 0.4, bounce: 0.1 },
-  spring: { type: 'spring' as const, duration: 0.5, bounce: 0.2 },
-  step: 0.28,
+  spring: { type: 'spring' as const, stiffness: 300, damping: 25 },
+  step: 0.24,
+  enter: { duration: 0.32, ease: [0.2, 0.8, 0.2, 1] as Bezier },
+  exit: { duration: 0.2, ease: 'easeIn' as const },
+  stagger: 0.08,
+  count: 0.7,
 };
 
 export const chat = {

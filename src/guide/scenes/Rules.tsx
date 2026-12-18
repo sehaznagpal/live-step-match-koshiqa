@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
-import { Noto, Pop, Torty } from '../kit';
+import { ShoeIcon } from '../../components/atoms';
+import { Icon, KeyPoint, Pop } from '../kit';
 
 const tips = [
-  { icon: '🎯', line: 'Aim for 15,000', short: 'Max out Step Points' },
-  { icon: '⏰', line: 'Spread it out', short: 'A little every hour' },
-  { icon: '👟', line: 'Shoe before the cap', short: 'Doubled steps need room' },
-  { icon: '👀', line: 'Watch their sync', short: 'Leads can jump' },
+  { icon: <Icon d="target" />, line: 'Aim for 15,000', short: 'Max out Step Points' },
+  { icon: <Icon d="clock" />, line: 'Spread it out', short: 'A little every hour' },
+  { icon: <ShoeIcon size={40} />, line: 'Shoe before the cap', short: 'Doubled steps need room' },
+  { icon: <Icon d="eye" />, line: 'Watch their sync', short: 'Leads can jump' },
 ];
 
 const rules = [
@@ -16,7 +17,7 @@ const rules = [
   { icon: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4', line: 'Fixed start and end.', more: 'A match runs from 12:00 AM to 11:59 PM on the same day.' },
   { icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3', line: 'Results by 6 PM the next day.', more: 'They’re declared once both players’ steps have synced.' },
   { icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12', line: 'No step hacks or third-party apps.', more: 'They lead to disqualification. This covers anything that adds steps you didn’t walk.' },
-  { icon: 'M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z', line: 'Be kind.', more: 'Chat is for friendly rivalry.', torty: 'Cheer and tease, never insult.' },
+  { icon: 'M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z', line: 'Be kind.', more: 'Chat is for friendly rivalry.' },
 ];
 
 function Rule({ rule }: { rule: (typeof rules)[number] }) {
@@ -40,7 +41,6 @@ function Rule({ rule }: { rule: (typeof rules)[number] }) {
           </motion.div>
         )}
       </AnimatePresence>
-      {rule.torty && <Torty line={rule.torty} />}
     </li>
   );
 }
@@ -51,13 +51,14 @@ export function Rules() {
       <div className="guide-stage is-rules">
         <div className="g-tips">
           {tips.map((tip, i) => (
-            <Pop key={tip.line} delay={0.2 + i * 0.3} className={`g-tip is-${i}`}>
-              <Noto char={tip.icon} size={40} still={tip.icon === '👟' ? 0.5 : undefined} />
+            <Pop key={tip.line} delay={i * timing.stagger} className={`g-tip is-${i}`}>
+              <span className="g-circle">{tip.icon}</span>
               <b>{tip.line}</b>
               <span>{tip.short}</span>
             </Pop>
           ))}
         </div>
+        <KeyPoint line="Cheer and tease, never insult." delay={0.7} />
       </div>
       <h2>Rules</h2>
       <ul className="g-rules">

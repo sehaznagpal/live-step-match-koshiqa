@@ -1,4 +1,6 @@
 /* the two styles that deliver a message: an envelope that docks on the receiver's ring, and a pill from the island */
+import { Words } from './Words';
+import { plain } from './data';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
@@ -41,7 +43,7 @@ function useWidth(arrival: Arrival) {
   useLayoutEffect(() => setWidth(Math.ceil((sizer.current!.offsetWidth + 52) / 4) * 4), [arrival.text]);
   const node = (
     <span className="chat-measure" ref={sizer} aria-hidden>
-      {arrival.emoji ? <i /> : arrival.text}
+      {arrival.emoji ? <i /> : <Words text={arrival.text} />}
     </span>
   );
   return { width, node };
@@ -159,7 +161,7 @@ export function Envelope({ arrival, screen, docked, onOpen }: Common) {
         <motion.button
           type="button"
           className="chat-letter-body"
-          aria-label={`${arrival.text}. Open in chat`}
+          aria-label={`${plain(arrival.text)}. Open in chat`}
           disabled={!isCard}
           initial={reduced && !arrival.emoji ? { width, height: 32, borderRadius: 16, left: from, top: y - slot.y - 16 } : false}
           animate={isCard ? { width, height: 32, borderRadius: 16, left: from, top: y - slot.y - 16 } : { width: 28, height: 20, borderRadius: 4, left: -14, top: -10 }}
@@ -170,7 +172,7 @@ export function Envelope({ arrival, screen, docked, onOpen }: Common) {
           {isCard && (
             <motion.span className="chat-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : timing.textIn }}>
               <Face side={arrival.side} />
-              {arrival.text}
+              <Words text={arrival.text} />
             </motion.span>
           )}
         </motion.button>
@@ -242,7 +244,7 @@ export function Island({ arrival, screen, docked, onOpen }: Common) {
       <motion.button
         type="button"
         className={`chat-island ${sideClass(arrival.side)}`}
-        aria-label={`${arrival.text}. Open in chat`}
+        aria-label={`${plain(arrival.text)}. Open in chat`}
         disabled={phase !== 'speak'}
         initial={reduced ? { ...animate, opacity: 0 } : { x: island.x, y: island.y, width: 36, height: 12, backgroundColor: near, scale: 0.6, opacity: 0 }}
         animate={animate}
@@ -255,7 +257,7 @@ export function Island({ arrival, screen, docked, onOpen }: Common) {
         {!small && (
           <motion.span className="chat-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : timing.textIn }}>
             <Face side={arrival.side} />
-            {arrival.emoji ? <Emoji char={arrival.text} size={24} play={1} /> : arrival.text}
+            {arrival.emoji ? <Emoji char={arrival.text} size={24} play={1} /> : <Words text={arrival.text} />}
           </motion.span>
         )}
       </motion.button>

@@ -111,8 +111,7 @@
 
 .guide-frame,
 .g-mid,
-.g-fill,
-.g-drifts {
+.g-fill {
   position: absolute;
   inset: 0;
 }
@@ -130,15 +129,15 @@
   background: var(--opp-soft);
 }
 
-/* leaves the foot of the stage for Torty */
+/* leaves the foot of the stage for the key point */
 .g-mid.is-lifted {
-  padding-bottom: 72px;
+  padding-bottom: 104px;
 }
 
 .guide-text {
   position: relative;
   flex-shrink: 0;
-  height: 156px;
+  height: 176px;
   padding: 0 24px;
 }
 
@@ -159,7 +158,7 @@
 }
 
 .guide-body {
-  height: 60px;
+  height: 80px;
   color: var(--text-secondary);
   font-size: 15px;
   line-height: 20px;
@@ -224,11 +223,9 @@
   height: 8px;
   border-radius: 4px;
   background: var(--border-subtle);
-  transition: width 0.24s;
 }
 
 .guide-dots i.is-on {
-  width: 24px;
   background: var(--surface-inverse);
 }
 
@@ -272,45 +269,89 @@
   box-shadow: 0 0 0 4px var(--side);
 }
 
-.g-float {
-  animation: g-float 4s ease-in-out 2.4s infinite;
+.is-waiting {
+  opacity: 0;
 }
 
-@keyframes g-float {
-  50% {
-    translate: 0 -4px;
-  }
+.g-lane,
+.g-times,
+.g-tokens,
+.g-mark,
+.g-outcomes,
+.g-label {
+  transition: opacity 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.g-drifts {
-  pointer-events: none;
-}
-
-.g-drift {
+.g-caption-chip {
   position: absolute;
-  display: flex;
-  animation: g-float 5s ease-in-out infinite;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: grid;
 }
 
-.g-torty {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.g-torty p {
-  flex: 1;
-  padding: 12px;
-  border-radius: 16px 16px 16px 4px;
+.g-caption-chip span {
+  grid-area: 1 / 1;
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 99px;
   background: var(--bg-card);
-  font-size: 13px;
+  box-shadow: 0 0 0 1px var(--border-subtle);
+  font-size: 12px;
   font-weight: 700;
   line-height: 16px;
+  white-space: nowrap;
+}
+
+.g-key {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 5;
+}
+
+.g-key-torty {
+  position: absolute;
+  top: -36px;
+  left: 8px;
+  display: flex;
+}
+
+.g-key p {
+  position: relative;
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--you-mid) 80%, var(--bg-card));
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.is-shoe .g-key p {
+  background: color-mix(in srgb, var(--fire-core) 45%, var(--bg-card));
+}
+
+.is-live .g-key p {
+  background: color-mix(in srgb, var(--opp-mid) 60%, var(--bg-card));
+}
+
+.g-key small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.g-ripple {
+  position: absolute;
+  z-index: 3;
+  width: 72px;
+  height: 72px;
+  margin: -36px;
+  border-radius: 50%;
+  background: var(--surface-inverse);
+  pointer-events: none;
 }
 
 .g-try {
@@ -323,10 +364,15 @@
   line-height: 16px;
 }
 
-.g-hand {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
+.g-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--you-strong);
 }
 
 /* basics */
@@ -353,16 +399,19 @@
   color: var(--side-strong);
 }
 
-.g-orbit {
+.g-hand-sweep {
   position: absolute;
   inset: 0;
 }
 
-.g-orbit > span {
+.g-hand-sweep i {
   position: absolute;
-  top: 8px;
-  left: 144px;
-  display: flex;
+  top: 4px;
+  left: 158px;
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--surface-inverse);
 }
 
 .g-chip {
@@ -399,11 +448,19 @@
   bottom: 0;
 }
 
-.g-trophy {
+.g-winning {
   position: absolute;
-  top: 72px;
-  left: 76px;
-  display: flex;
+  top: 92px;
+  left: 64px;
+  width: 88px;
+  padding: 4px 0;
+  border-radius: 99px;
+  background: var(--you-strong);
+  color: var(--text-on-color);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
 .g-lead {
@@ -420,16 +477,16 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   width: 100%;
-  perspective: 800px;
+  min-height: 280px;
 }
 
 .g-way {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  position: relative;
-  z-index: 1;
   padding: 20px 8px;
   border-radius: 20px;
   background: var(--you-mid);
@@ -439,12 +496,16 @@
   background: var(--opp-mid);
 }
 
+.g-way.is-1 .g-circle {
+  color: var(--opp-strong);
+}
+
 .g-way b {
   font-family: var(--font-heading);
   font-size: 18px;
 }
 
-.g-way > span:not(.chat-noto) {
+.g-fact {
   padding: 4px 8px;
   border-radius: 99px;
   background: var(--bg-card);
@@ -562,19 +623,6 @@
   height: 128px;
 }
 
-.g-slider.is-shaking {
-  animation: g-shake 0.4s;
-}
-
-@keyframes g-shake {
-  25% {
-    translate: -4px;
-  }
-  75% {
-    translate: 4px;
-  }
-}
-
 .g-track {
   position: absolute;
   top: 56px;
@@ -590,32 +638,53 @@
   display: block;
   height: 100%;
   background: var(--you-strong);
+  transform-origin: left;
 }
 
-.g-shoe {
+.g-rider {
   position: absolute;
-  top: 16px;
-  display: flex;
-  translate: -50% 0;
-  scale: -1 1;
+  top: 52px;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.g-rider i {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  border: 4px solid var(--bg-card);
+  border-radius: 50%;
+  background: var(--you-strong);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
 }
 
 .g-flag {
   position: absolute;
-  top: 84px;
+  top: 88px;
   left: 75%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  translate: -50% 0;
+  margin-left: -32px;
+  width: 64px;
   font-size: 11px;
   font-weight: 700;
+}
+
+.g-flag > span {
+  color: var(--text-muted);
+}
+
+.g-flag > span.is-locked {
+  color: var(--you-strong);
 }
 
 .g-spill {
   position: absolute;
   top: 64px;
-  left: calc(75% + 8px);
+  left: calc(75% + 24px);
   display: flex;
   gap: 8px;
 }
@@ -625,17 +694,6 @@
   height: 8px;
   border-radius: 4px;
   background: var(--text-muted);
-  animation: g-spill 1.2s both;
-}
-
-@keyframes g-spill {
-  from {
-    opacity: 1;
-    translate: -24px;
-  }
-  to {
-    opacity: 0.2;
-  }
 }
 
 .g-slider input {
@@ -690,12 +748,11 @@
   text-align: center;
 }
 
-.g-walker {
+.g-cursor {
   position: absolute;
-  top: -28px;
-  left: -4px;
-  font-size: 24px;
-  scale: -1 1;
+  inset: -4px -2px;
+  border: 2px solid var(--surface-inverse);
+  border-radius: 6px;
 }
 
 .g-caption {
@@ -703,57 +760,69 @@
   font-size: 12px;
 }
 
+.g-try-slot {
+  height: 24px;
+}
+
 .g-board {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 12px;
   overflow: hidden;
 }
 
-.g-board .sb-section {
+.g-scoreboard {
+  position: absolute;
+  top: 112px;
+  left: -9px;
   width: 361px;
-  margin-left: -12px;
   scale: 0.92;
   pointer-events: none;
 }
 
-.g-hand.is-steps {
-  top: 50%;
-  right: 112px;
-}
-
-.g-hand.is-spread {
-  top: 50%;
-  right: 24px;
-}
-
-.g-sheet {
+.g-sheet-drop {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -16px;
+  inset: 0;
   z-index: 3;
-  width: 393px;
-  scale: 0.919;
-  transform-origin: center bottom;
   pointer-events: none;
 }
 
-.g-sheet:empty {
+/* the whole sheet at its own size, then shrunk from the top */
+.g-sheet {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  width: 393px;
+  margin-left: -196.5px;
+  transform-origin: top center;
+}
+
+.g-sheet .info-scrim,
+.g-sheet .info-sheet::after {
   display: none;
+}
+
+.g-scoreboard {
+  transition: opacity 0.32s;
+}
+
+.g-scoreboard.is-behind {
+  opacity: 0;
 }
 
 .g-sheet .info-sheet {
-  max-height: calc(100% - 24px);
-  overflow: hidden;
+  position: relative;
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.16);
 }
 
-/* the working only, without the sheet's own buttons */
-.g-sheet :is(.guide-link, .info-done, .info-toggle-row) {
-  display: none;
+.g-sheet.is-swapped .info-sheet > * {
+  animation: g-fade 0.32s;
+}
+
+@keyframes g-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* shoe */
@@ -764,20 +833,12 @@
 }
 
 .g-double b {
+  min-width: 136px;
   font-family: var(--font-heading);
   font-size: 48px;
+  font-variant-numeric: tabular-nums;
   line-height: 56px;
-}
-
-.g-double b.is-stamped {
-  animation: g-stamp 0.4s;
-}
-
-@keyframes g-stamp {
-  from {
-    scale: 1.5;
-    opacity: 0;
-  }
+  text-align: right;
 }
 
 .g-times {
@@ -825,10 +886,6 @@
   font-size: 13px;
 }
 
-.g-ribbon > span.is-filled {
-  background: linear-gradient(135deg, var(--fire-core), var(--fire-mid), var(--fire-tip));
-}
-
 .g-ribbon b {
   position: relative;
 }
@@ -838,22 +895,25 @@
   inset: 0;
   border: 4px solid var(--fire-tip);
   border-radius: 12px;
+  background: color-mix(in srgb, var(--fire-core) 45%, var(--bg-card));
 }
 
 .g-needle {
   position: absolute;
-  top: -20px;
-  height: 36px;
+  top: -12px;
   left: 17%;
   width: 2px;
+  height: 28px;
   background: var(--surface-inverse);
 }
 
 .g-drop {
   position: absolute;
-  top: -48px;
-  right: 30%;
+  top: -56px;
+  left: calc(25% + 1px);
   display: flex;
+  justify-content: center;
+  width: calc(25% - 3px);
 }
 
 .g-pick {
@@ -870,6 +930,13 @@
   border-radius: 16px;
   background: var(--bg-card);
   font-size: 13px;
+}
+
+.g-second > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 112px;
 }
 
 .g-lane {
@@ -898,6 +965,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  transform-origin: left;
 }
 
 .g-lane i.is-walked {
@@ -920,13 +988,6 @@
   width: 4px;
   border-radius: 2px;
   background: var(--surface-inverse);
-}
-
-.g-puff {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  animation: g-float 3s ease-in-out infinite;
 }
 
 .g-lane small {
@@ -1012,35 +1073,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-.g-phone.is-dark {
-  background: var(--surface-inverse);
-  color: var(--text-on-color);
+.g-phone {
+  position: relative;
+  overflow: hidden;
 }
 
-.g-phone.is-dark strong {
-  color: var(--opp-mid);
-  opacity: 0.4;
+.g-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-sunken);
+}
+
+.g-phone.side-opp small {
+  position: relative;
+  z-index: 1;
+  font-weight: 700;
 }
 
 .g-pulse {
   position: absolute;
-  top: 50%;
+  top: 45%;
   width: 16px;
   height: 16px;
   border-radius: 8px;
   background: var(--opp);
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--opp) 30%, transparent);
-  animation: g-travel 0.8s forwards;
-}
-
-@keyframes g-travel {
-  from {
-    translate: 72px -48px;
-  }
-  to {
-    translate: 0 16px;
-    opacity: 0;
-  }
 }
 
 .g-mini {
@@ -1066,6 +1123,7 @@
 
 .g-mini strong {
   margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .g-pace {
@@ -1091,21 +1149,48 @@
   display: none;
 }
 
-.g-hand.is-chart {
-  top: 176px;
-  right: 120px;
+/* a 393 wide copy of the landmarks the chat hangs its messages on */
+.g-chat {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 393px;
+  margin-left: -196.5px;
 }
 
-.g-chat {
-  position: relative;
+.g-chat .scroller,
+.g-chat .top-bar,
+.g-chat .chat-button {
+  position: absolute;
+  visibility: hidden;
+}
+
+.g-chat .top-bar {
+  top: 24px;
+  height: 24px;
+}
+
+.g-chat .chat-button {
+  right: 48px;
+  bottom: 48px;
+  width: 44px;
+  height: 44px;
+}
+
+.g-chat .hero {
+  position: absolute;
+  top: 50%;
+  right: 56px;
+  left: 56px;
   display: flex;
   justify-content: space-between;
-  width: 280px;
-  padding-top: 56px;
+  height: auto;
+  background: none;
 }
 
-.g-talker {
-  position: relative;
+.g-chat .player {
+  position: static;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1114,62 +1199,22 @@
   color: var(--side-strong);
 }
 
-.g-turn {
+.g-chat .hero-avatar {
+  position: relative;
   display: flex;
   width: 96px;
   height: 96px;
-}
-
-.g-reply {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: var(--bg-card);
-  box-shadow: 0 0 0 4px var(--you);
-}
-
-.g-bubble {
-  position: absolute;
-  top: -48px;
-  white-space: nowrap;
-}
-
-.g-bubble .chat-pill,
-.g-phrase .chat-pill {
-  background: var(--you-strong);
-  color: var(--text-on-color);
-}
-
-.g-phrase .chat-pill {
-  background: var(--you-mid);
-  color: var(--text-primary);
-}
-
-.g-letter {
-  position: absolute;
-  top: 128px;
-  right: 0;
 }
 
 .g-versus {
-  position: relative;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  width: 280px;
+  width: 272px;
 }
 
-.g-versus > span:not(.g-wait) {
+.g-versus > span {
   position: relative;
   display: flex;
-}
-
-.g-wait {
-  position: absolute;
-  left: 112px;
 }
 
 .g-synced {
@@ -1184,13 +1229,44 @@
   border-radius: 16px;
   background: var(--surface-inverse);
   color: var(--text-on-color);
+}
+
+.g-verdict {
+  display: flex;
+  align-items: center;
+  height: 56px;
+}
+
+.g-verifying {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--bg-card);
+  font-size: 13px;
   font-weight: 700;
+}
+
+.g-verifying i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--opp-mid);
+  border-top-color: var(--opp-strong);
+  border-radius: 50%;
+  animation: g-spin 0.8s linear infinite;
+}
+
+@keyframes g-spin {
+  to {
+    rotate: 360deg;
+  }
 }
 
 .g-won {
   color: var(--you-strong);
   font-family: var(--font-heading);
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 40px;
 }
@@ -1243,6 +1319,14 @@
   padding: 12px;
 }
 
+.guide-rules-page .g-key {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  margin-top: 40px;
+}
+
 .g-tips {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1252,6 +1336,7 @@
 .g-tip {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   padding: 12px;
   border-radius: 16px;
@@ -1270,6 +1355,11 @@
 
 .g-tip.is-3 {
   background: var(--opp-mid);
+}
+
+.g-tip .g-circle {
+  width: 40px;
+  height: 40px;
 }
 
 .g-tip b {
@@ -1326,15 +1416,6 @@
   line-height: 20px;
 }
 
-.g-rules .g-torty {
-  position: static;
-  padding-bottom: 8px;
-}
-
-.g-rules .g-torty p {
-  background: var(--you-soft);
-}
-
 /* "See full guide" on the quick sheets, and the sync labels that open it */
 .guide-link {
   min-height: 44px;
@@ -1358,14 +1439,29 @@
 }
 
 
+
 @media (prefers-reduced-motion: reduce) {
   .guide-stage *,
   .guide-rules-page * {
     animation: none !important;
   }
+}
 
-  .g-pulse,
-  .g-spill {
-    display: none;
-  }
+/* the copy's avatars carry none of the live hero's own sizing */
+.g-chat .hero {
+  width: auto;
+  overflow: visible;
+}
+
+.g-chat .hero-avatar {
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  translate: none;
+}
+
+.g-chat .hero-avatar::before,
+.g-chat .hero-avatar::after {
+  content: none;
 }

@@ -386,7 +386,7 @@ export function LiveScreen({
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 
         {takingOver && <Takeover time={slots[slot].time} onCovered={() => setActivated(true)} onDone={() => setTakingOver(false)} />}
-        <AnimatePresence>{guide && <Guide key="guide" from={guide} onClose={() => setGuide(undefined)} />}</AnimatePresence>
+        <AnimatePresence>{guide && <Guide key="guide" from={guide} summary={summary} chatStyle={chatStyle} onClose={() => setGuide(undefined)} />}</AnimatePresence>
       </div>
       </GuideContext.Provider>
     </ScrollRootContext.Provider>

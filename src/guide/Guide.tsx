@@ -4,7 +4,9 @@ import { guide as timing, instant } from '../motion';
 import { Pressable, StatusBar } from '../components/atoms';
 import { useTrap } from '../chat/Dock';
 import { tabs } from './content';
-import { Drift, Torty } from './kit';
+import { LiveLook } from './kit';
+import type { Style } from '../chat/useChat';
+import type { SummaryStyle } from '../screen/Content';
 import { scenes } from './scenes';
 import { Rules } from './scenes/Rules';
 import type { GuideAt } from './context';
@@ -41,7 +43,7 @@ function More({ label, lines }: { label: string; lines: string[] }) {
   );
 }
 
-export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void }) {
+export function Guide({ from, summary, chatStyle, onClose }: { from: GuideAt; summary: SummaryStyle; chatStyle: Style; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [{ index, dir }, setAt] = useState(() => ({ index: Math.max(0, pages.findIndex((p) => p.tab === from.tab && p.step === from.step)), dir: 1 }));
@@ -90,7 +92,7 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
     initial: 'in',
     animate: 'on',
     exit: 'out',
-    transition: { duration: 0.24 },
+    transition: { duration: timing.step },
   };
 
   return (
@@ -132,10 +134,10 @@ export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void })
             <div className={`guide-stage is-${tab.id}`}>
               <LayoutGroup>
                 <AnimatePresence initial={false}>
-                  <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>
-                    <Scene />
-                    <Drift chars={step.drift} />
-                    {step.torty && <Torty line={step.torty} />}
+                  <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: timing.enter }} exit={{ opacity: 0, transition: timing.exit }}>
+                    <LiveLook.Provider value={{ summary, chatStyle }}>
+                      <Scene />
+                    </LiveLook.Provider>
                   </motion.div>
                 </AnimatePresence>
               </LayoutGroup>
