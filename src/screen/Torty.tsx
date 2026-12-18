@@ -149,7 +149,7 @@ export function BottomBar({
           {waiting && <span className="torty-dot" />}
         </Pressable>
         <Pressable className="icon-button icon-button-chat-unread chat-button" aria-label={unread ? `Chat, ${unread} unread` : 'Chat'} onClick={onChat}>
-          <img src="/assets/icons/chat.svg" width={48} height={48} alt="" />
+          <motion.img key={`icon-${unread}`} src="/assets/icons/chat.svg" width={48} height={48} alt="" animate={unread ? { scale: [1, 1.1, 1] } : undefined} transition={chat.pulse} />
           {unread > 0 && (
             <motion.span key={unread} className="chat-badge" initial={{ scale: 1 }} animate={{ scale: [1, 1.12, 1] }} transition={chat.pulse}>
               {unread}

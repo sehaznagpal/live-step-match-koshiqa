@@ -8,7 +8,8 @@ import { leaderOf, type Snapshot } from './data';
 import { AvatarBadge, BarHighlight, type LiveBadge, type LiveHighlight } from './LiveHighlight';
 import { LeadCircle } from './LeadCircle';
 import { FlyingNumbers, type Jump } from './BigJump';
-import { HeroAvatar, type HeroChat } from '../chat/HeroChat';
+import { HeroAvatar } from '../chat/HeroChat';
+import type { Chat } from '../chat/useChat';
 
 const FOOT = 34;
 
@@ -56,10 +57,10 @@ function Player({
   badge,
   jump,
   height,
-  talk,
+  chat,
 }: {
   height: number;
-  talk: HeroChat;
+  chat: Chat;
 
   jump?: Jump;
   badge: LiveBadge;
@@ -71,6 +72,10 @@ function Player({
   hot?: LiveHighlight;
 }) {
   const reduced = useReducedMotion();
+
+  const arrival = chat.arrival?.side === side ? chat.arrival : undefined;
+  /* a bubble sits over the name while it's there */
+  const covered = !!arrival && arrival.phase !== 'leave' && (!arrival.emoji || arrival.phase === 'typing');
 
   const [delay] = useState(leader ? live.bar.leader : live.bar.other);
   const you = side === 'You';
@@ -84,7 +89,7 @@ function Player({
   return (
     <div className={`player ${sideClass(side)}${short ? ' is-short' : ''}`} style={{ left: COLUMN[side] }}>
       <motion.div
-        className="meta"
+        className={`meta${covered ? ' is-covered' : ''}`}
         initial={{ opacity: 0, y: reduced ? 0 : live.meta.distance }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: live.meta.duration, delay: reduced ? 0 : delay + live.meta.after, ease: live.meta.ease }}
@@ -109,7 +114,7 @@ function Player({
           opacity: { duration: live.avatar.opacity, delay: reduced ? 0 : delay + live.avatar.after },
         }}
       >
-        <HeroAvatar side={side} talk={talk}>
+        <HeroAvatar side={side} chat={chat} crowded={!!hot && badge === 'corner'}>
           <img src={`/assets/avatar-${you ? 'you' : 'opp'}.jpg`} alt="" />
         </HeroAvatar>
         {hot && <AvatarBadge kind={badge} />}
@@ -149,9 +154,9 @@ export function Hero({
   oppHot,
   badge,
   jumps,
-  talk,
+  chat,
 }: {
-  talk: HeroChat;
+  chat: Chat;
   jumps: Partial<Record<Side, Jump>>;
   badge: LiveBadge;
 
@@ -179,8 +184,8 @@ export function Hero({
 
       <div className="stage">
         <Marks base={view.base} scale={view.scale} />
-        <Player talk={talk} side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} jump={jumps.You} height={view.height(data.you.points)} />
-        <Player talk={talk} side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} height={view.height(data.opp.points)} />
+        <Player chat={chat} side="You" points={data.you.points} leader={leader === 'You'} onOpen={() => onOpen('You')} hot={youHot} badge={badge} jump={jumps.You} height={view.height(data.you.points)} />
+        <Player chat={chat} side="Opponent" points={data.opp.points} leader={leader === 'Opponent'} onOpen={() => onOpen('Opponent')} hot={oppHot} badge={badge} jump={jumps.Opponent} height={view.height(data.opp.points)} />
       </div>
 
       <div className="vs">

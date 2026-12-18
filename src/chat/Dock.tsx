@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
 import { Pressable } from '../components/atoms';
 import { emojis, fullSet, isEmoji, suggested, type MatchMood } from './data';
 import { clock, type Chat, type Who } from './useChat';
 import { Emoji } from './Emoji';
+import { spot } from './spot';
 
 export type Target = { id: number; n: number };
 
@@ -57,18 +58,15 @@ function ThreadEmoji({ char, from, chat }: { char: string; from: Who; chat: Chat
       ref={ref}
       type="button"
       className="chat-emoji-line"
-      aria-label={`${emojis[char]}. Play large`}
-      onClick={() => {
-        setPlay((n) => n + 1);
-        chat.play(char, from);
-      }}
+      aria-label={`Play ${emojis[char]}`}
+      onClick={(e) => chat.play(char, from, ...spot(e))}
     >
       <Emoji char={char} size={56} play={play} />
     </button>
   );
 }
 
-function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target; tall: boolean; onExpand: () => void }) {
+function Thread({ chat, target, tall, lift, onExpand }: { chat: Chat; target?: Target; tall: boolean; lift: RefObject<DOMRect | undefined>; onExpand: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const touch = useRef(0);
   const [newFrom] = useState(chat.firstUnread);
@@ -77,8 +75,14 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
   /* only what arrives from now on settles in */
   const [start] = useState(chat.messages[chat.messages.length - 1].id);
 
-  useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight });
+  const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    const thread = box.current!;
+    thread.scrollTo({ top: thread.scrollHeight });
+    const from = lift.current;
+    lift.current = undefined;
+    if (!from || reduced) return;
+    fly(thread, from);
   }, [chat.messages]);
 
   useEffect(() => {
@@ -93,8 +97,7 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
 
   const items = chat.messages;
   const mine = [...chat.messages].reverse().find((m) => m.from === 'me');
-  const under = [...items].reverse().find((i) => i.from === 'me')?.id;
-  const status = mine?.seenAt ? `Seen ${clock(mine.seenAt)}` : 'Saksham will see this when they open the app';
+  const under = mine?.seenAt ? mine.id : undefined;
   return (
     <div
       className={`chat-thread${scrolled ? ' is-scrolled' : ''}`}
@@ -119,7 +122,7 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
               {m.from === 'opp' && <span className="chat-face">{first && <img src="/assets/avatar-opp.jpg" width={24} height={24} alt="Saksham" />}</span>}
               {isEmoji(m.text) ? <ThreadEmoji char={m.text} from={m.from} chat={chat} /> : <p className="chat-pill">{m.text}</p>}
             </div>
-            {m.id === under && <p className="chat-status">{status}</p>}
+            {m.id === under && <p className="chat-status">Seen {clock(mine!.seenAt!)}</p>}
           </Fragment>
         );
       })}
@@ -127,7 +130,32 @@ function Thread({ chat, target, tall, onExpand }: { chat: Chat; target?: Target;
   );
 }
 
-function Chips({ chat, mood }: { chat: Chat; mood: MatchMood }) {
+/* a copy of the tapped chip rises into the thread and becomes my bubble */
+function fly(thread: HTMLElement, from: DOMRect) {
+  const row = [...thread.querySelectorAll<HTMLElement>('.chat-row.side-you')].pop();
+  const bubble = row?.querySelector<HTMLElement>('.chat-pill');
+  const dock = thread.parentElement!;
+  if (!row || !bubble) return;
+  row.style.animation = 'none';
+  const home = dock.getBoundingClientRect();
+  const to = bubble.getBoundingClientRect();
+  const k = home.width / dock.offsetWidth;
+  const copy = bubble.cloneNode(true) as HTMLElement;
+  copy.classList.add('chat-flying', 'side-you');
+  copy.style.left = `${(to.left - home.left) / k}px`;
+  copy.style.top = `${(to.top - home.top) / k}px`;
+  dock.append(copy);
+  bubble.style.visibility = 'hidden';
+  const dx = (from.left + from.width / 2 - to.left - to.width / 2) / k;
+  const dy = (from.top + from.height / 2 - to.top - to.height / 2) / k;
+  const done = () => {
+    bubble.style.visibility = '';
+    copy.remove();
+  };
+  copy.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: timing.send * 1000, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.then(done, done);
+}
+
+function Chips({ chat, mood, lift }: { chat: Chat; mood: MatchMood; lift: { current: DOMRect | undefined } }) {
   const [more, setMore] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   const sent = (text: string) => chat.used[text] ?? 0;
@@ -155,7 +183,10 @@ function Chips({ chat, mood }: { chat: Chat; mood: MatchMood }) {
         </Pressable>
       )}
       {list.map((text) => (
-        <Pressable key={text} className="chat-chip" disabled={chat.cooling} onClick={() => chat.send(text)}>
+        <Pressable key={text} className="chat-chip" disabled={chat.cooling} onClick={(e) => {
+          lift.current = e.currentTarget.firstElementChild!.getBoundingClientRect();
+          chat.send(text);
+        }}>
           <span>{text}</span>
         </Pressable>
       ))}
@@ -183,6 +214,7 @@ export function Dock({ chat, mood, target, onClose }: { chat: Chat; mood: MatchM
   const reduced = useReducedMotion();
   const [tall, setTall] = useState(false);
   const from = useRef(0);
+  const lift = useRef<DOMRect>(undefined);
   useTrap(ref, onClose);
   const drag = {
     onPointerDown: (e: PointerEvent) => (from.current = e.clientY),
@@ -222,9 +254,9 @@ export function Dock({ chat, mood, target, onClose }: { chat: Chat; mood: MatchM
           <img src="/assets/icons/close.svg" width={36} height={36} alt="" />
         </Pressable>
       </div>
-      <Thread chat={chat} target={target} tall={tall} onExpand={() => setTall(true)} />
+      <Thread chat={chat} target={target} tall={tall} lift={lift} onExpand={() => setTall(true)} />
       <div className="chat-composer">
-        <Chips chat={chat} mood={mood} />
+        <Chips chat={chat} mood={mood} lift={lift} />
         <div className="chat-emojis" role="group" aria-label="Emoji">
           {Object.entries(emojis).map(([emoji, name]) => (
             <Pressable key={emoji} className="chat-emoji" aria-label={name} onClick={() => chat.send(emoji)}>

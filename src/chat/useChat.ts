@@ -5,11 +5,13 @@ import { emojis, isEmoji, replyTo, type MatchMood } from './data';
 
 export type Who = 'me' | 'opp';
 export type Message = { id: number; from: Who; text: string; at: number; seenAt?: number };
-export type TextStyle = 'sweep' | 'drift' | 'edge';
-export type EmojiStyle = 'flip' | 'drift';
-type Line = { id: number; from: Who; text: string };
-export type Arrival = Line & { side: Side; emoji: boolean; kind: TextStyle | 'flip' };
-export type Big = { n: number; emoji: string; side: Side };
+export type Ends = 'fly' | 'shrink';
+export type Phase = 'typing' | 'speak' | 'flip' | 'leave';
+/* `typing` is how many seconds of dots come before it */
+type Line = { from: Who; text: string; id: number; typing?: number };
+export type Arrival = Line & { side: Side; emoji: boolean; phase: Phase };
+export type Spot = { x: number; y: number; left: number; top: number; size: number };
+export type Big = Spot & { n: number; emoji: string; side: Side; source: HTMLElement };
 
 export const clock = (m: number) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${m % 1440 >= 720 ? 'PM' : 'AM'}`;
 
@@ -25,86 +27,80 @@ const buzz = () => {
   if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(10);
 };
 
-/* seconds on screen, and seconds it takes to leave */
-const lasts = {
-  sweep: [timing.slide.duration + timing.hold, timing.out.duration],
-  edge: [timing.edge.bar + timing.slide.duration + timing.hold, timing.out.duration],
-  drift: [timing.drift.in.duration + timing.drift.hold, timing.drift.out],
-  flip: [timing.flip.turn + timing.flip.loop, timing.flip.turn],
-};
-
 /* one arrival at a time, the rest wait their turn */
-function useArrivals(styles: { text: TextStyle; emoji: EmojiStyle }, collapsed: boolean, muted: boolean, held: boolean) {
+function useArrivals(muted: boolean, held: boolean, arrive: (line: Line) => number) {
   const [queue, setQueue] = useState<Line[]>([]);
   const [current, setCurrent] = useState<Arrival>();
-  const [dots, setDots] = useState<Partial<Record<Side, Line>>>({});
-  const leaving = useRef(0);
-  const kindOf = (text: string) => (isEmoji(text) ? styles.emoji : styles.text);
-  /* only the edge cue has somewhere to go once the hero has scrolled away */
-  const hidden = (text: string) => muted || (collapsed && kindOf(text) !== 'edge');
+  const land = useRef(arrive);
+  land.current = arrive;
 
   useEffect(() => {
-    setQueue((all) => all.filter((l) => !hidden(l.text)));
-    setCurrent((now) => (now && hidden(now.text) ? undefined : now));
-    if (muted) setDots({});
-  }, [muted, collapsed]);
+    if (!muted) return;
+    /* whatever was still on its way goes straight to the thread */
+    /* whatever had not arrived yet goes straight to the thread */
+    if (current?.phase === 'typing') land.current(current);
+    for (const line of queue) if (line.from === 'opp') land.current(line);
+    setQueue([]);
+    setCurrent(undefined);
+  }, [muted]);
 
   useEffect(() => {
     if (current || held || !queue.length) return;
-    const timer = setTimeout(
-      () => {
-        const next = queue[0];
-        setQueue((all) => all.slice(1));
-        setCurrent({ ...next, side: sideOf[next.from], emoji: isEmoji(next.text), kind: kindOf(next.text) });
-      },
-      (leaving.current + timing.gap) * 1000,
-    );
+    const timer = setTimeout(() => {
+      const next = queue[0];
+      const emoji = isEmoji(next.text);
+      setQueue((all) => all.slice(1));
+      /* with no dots first, it lands as it starts */
+      const id = next.from === 'opp' && !next.typing ? land.current(next) : next.id;
+      setCurrent({ ...next, id, side: sideOf[next.from], emoji, phase: next.typing ? 'typing' : emoji ? 'flip' : 'speak' });
+    }, timing.gap * 1000);
     return () => clearTimeout(timer);
   }, [current, held, queue]);
 
   useEffect(() => {
     if (!current) return;
-    const [stay, out] = lasts[current.kind];
-    leaving.current = out;
+    const { phase, from, emoji } = current;
+    const seconds = {
+      typing: current.typing!,
+      speak: from === 'me' ? timing.speak.me : timing.speak.opp,
+      flip: timing.flip.turn + timing.flip.loop,
+      leave: emoji ? timing.flip.turn : timing.speak.leave,
+    }[phase];
     const timer = setTimeout(() => {
-      setCurrent(undefined);
-      if (current.kind === 'drift') setDots((all) => ({ ...all, [current.side]: current }));
-    }, stay * 1000);
+      if (phase === 'leave') return setCurrent(undefined);
+      if (phase !== 'typing') return setCurrent({ ...current, phase: 'leave' });
+      const id = land.current(current);
+      setCurrent({ ...current, id, phase: emoji ? 'flip' : 'speak' });
+    }, seconds * 1000);
     return () => clearTimeout(timer);
   }, [current]);
 
-  const undot = (side: Side) => setDots((all) => ({ ...all, [side]: undefined }));
   return {
     arrival: held ? undefined : current,
-    dots,
-    undot,
-    say: (line: Line) => !hidden(line.text) && setQueue((all) => [...all, line].slice(-6)),
-    replay: (side: Side) => {
-      const line = dots[side];
-      if (!line) return;
-      undot(side);
-      setQueue((all) => [line, ...all]);
+    say: (line: Line) => {
+      if (!muted) setQueue((all) => [...all, line].slice(-6));
+      else if (line.from === 'opp') land.current(line);
     },
   };
 }
 
-export function useChat({ mood, open, collapsed, held, demo, synced, styles }: { mood: MatchMood; open: boolean; collapsed: boolean; held: boolean; demo: boolean; synced: number; styles: { text: TextStyle; emoji: EmojiStyle } }) {
+export function useChat({ mood, open, held, demo, synced }: { mood: MatchMood; open: boolean; held: boolean; demo: boolean; synced: number }) {
   const [messages, setMessages] = useState(opening);
   const [muted, setMuted] = useState(false);
   /* the last message I've had on screen */
   const [read, setRead] = useState(2);
   const [big, setBig] = useState<Big>();
   const taps = useRef(0);
+  const [ticked, setTicked] = useState(0);
   const [cooling, setCooling] = useState(0);
   const [said, setSaid] = useState('');
   const [used, setUsed] = useState<Record<string, number>>({});
   const ids = useRef(10);
   const minutes = useRef(870);
-  const stage = useArrivals(styles, collapsed, muted, held);
   const replies = useRef(0);
   /* timers call these later, so they read the latest of everything */
-  const now = useRef({ mood, muted, say: stage.say });
-  now.current = { mood, muted, say: stage.say };
+  const now = useRef({ mood, muted });
+  now.current = { mood, muted };
 
   const newest = messages[messages.length - 1].id;
   useEffect(() => {
@@ -127,18 +123,35 @@ export function useChat({ mood, open, collapsed, held, demo, synced, styles }: {
   };
 
   /* Saksham opened the app: everything waiting is now seen */
+  const waiting = messages.some((m) => m.from === 'me' && !m.seenAt);
+  const pendingSeen = useRef(waiting);
+  pendingSeen.current = waiting;
   const opens = () => {
+    if (pendingSeen.current) setTicked((n) => n + 1);
+    pendingSeen.current = false;
     const at = stamp();
     setMessages((all) => all.map((m) => (m.from === 'me' && !m.seenAt ? { ...m, seenAt: at } : m)));
   };
+  const [tick, setTick] = useState(false);
+  useEffect(() => {
+    if (!ticked) return;
+    setTick(true);
+    const timer = setTimeout(() => setTick(false), timing.tick * 1000);
+    return () => clearTimeout(timer);
+  }, [ticked]);
 
-  const receive = (text: string) => {
+  /* his message reaches me */
+  const arrive = ({ text }: { text: string }) => {
     opens();
     const id = add('opp', text);
-    now.current.say({ id, from: 'opp', text });
     setSaid(isEmoji(text) ? `Saksham sent ${text} ${emojis[text]}` : `Saksham: ${text}`);
     if (!now.current.muted) buzz();
+    return id;
   };
+  const stage = useArrivals(muted, held, arrive);
+  const say = useRef(stage.say);
+  say.current = stage.say;
+  const receive = (text: string, typing: number) => say.current({ from: 'opp', text, id: (ids.current += 1), typing });
 
   /* one reply on its way at a time */
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -146,13 +159,14 @@ export function useChat({ mood, open, collapsed, held, demo, synced, styles }: {
   const answer = () => {
     if (pending.current) return;
     const { min, max } = timing.reply;
+    const dots = timing.typing.min + Math.random() * (timing.typing.max - timing.typing.min);
     pending.current = setTimeout(
       () => {
         pending.current = undefined;
         /* words and a single emoji in turn, so both arrivals get seen */
-        receive(replyTo(now.current.mood, (replies.current += 1) % 2 === 0));
+        receive(replyTo(now.current.mood, (replies.current += 1) % 2 === 0), dots);
       },
-      (min + Math.random() * (max - min)) * 1000,
+      (min + Math.random() * (max - min) - dots) * 1000,
     );
   };
 
@@ -179,22 +193,23 @@ export function useChat({ mood, open, collapsed, held, demo, synced, styles }: {
   later.current = receive;
   useEffect(() => {
     if (!demo) return;
-    const timers = ['Not over yet', '🎉'].map((text, i) => setTimeout(() => later.current(text), (timing.demo + i * 0.2) * 1000));
+    const timers = ['Not over yet', '🎉'].map((text, i) => setTimeout(() => later.current(text, i ? 0 : timing.typing.max), (timing.demo + i * 0.2) * 1000));
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  const unseen = messages.filter((m) => m.from === 'opp' && m.id > read);
+  /* the badge counts a message once it has landed */
+  const flying = stage.arrival?.from === 'opp' ? stage.arrival.id : undefined;
+  const unseen = messages.filter((m) => m.from === 'opp' && m.id > read && m.id !== flying);
 
   return {
     messages,
     unread: open ? 0 : unseen.length,
     firstUnread: unseen[0]?.id,
     arrival: stage.arrival,
-    dots: stage.dots,
-    undot: stage.undot,
-    replay: stage.replay,
+    /* what the envelope on his avatar says */
+    delivery: waiting ? ('waiting' as const) : tick ? ('seen' as const) : undefined,
     big,
-    play: (emoji: string, from: Who) => setBig({ n: (taps.current += 1), emoji, side: sideOf[from] }),
+    play: (emoji: string, from: Who, source: HTMLElement, spot: Spot) => setBig({ n: (taps.current += 1), emoji, side: sideOf[from], source, ...spot }),
     endBig: () => setBig(undefined),
     cooling: !!cooling,
     used,

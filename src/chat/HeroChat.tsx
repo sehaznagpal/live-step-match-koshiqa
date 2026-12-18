@@ -1,105 +1,68 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { chat as timing } from '../motion';
 import { sideClass, type Side } from '../components/atoms';
 import { Emoji } from './Emoji';
 import { emojis } from './data';
+import { spot } from './spot';
 import type { Chat } from './useChat';
 
-export type HeroChat = { chat: Chat; onOpen: (id: number) => void };
-
-/* everything that happens on one player's avatar: the flip, the drift and the dot it leaves */
-export function HeroAvatar({ side, talk, children }: { side: Side; talk: HeroChat; children: ReactNode }) {
-  const { chat, onOpen } = talk;
+/* the avatar nods as it speaks and turns over for an emoji; his carries the envelope */
+export function HeroAvatar({ side, chat, crowded, children }: { side: Side; chat: Chat; crowded: boolean; children: ReactNode }) {
   const reduced = useReducedMotion();
   const mine = chat.arrival?.side === side ? chat.arrival : undefined;
-  const flip = mine?.kind === 'flip' ? mine : undefined;
-  const drift = mine?.kind === 'drift' ? mine : undefined;
-  const dot = chat.dots[side];
-  const from = side === 'You' ? -1 : 1;
+  const flip = mine?.phase === 'flip' ? mine : undefined;
+  const speaking = mine?.phase === 'speak' && !mine.emoji;
   /* the back face keeps its emoji while it turns away */
   const [back, setBack] = useState(flip);
   if (flip && back?.id !== flip.id) setBack(flip);
   const turn = { duration: timing.flip.turn };
+  const delivery = side === 'Opponent' ? chat.delivery : undefined;
   return (
     <>
-      <motion.span
-        className="chat-flip"
-        initial={false}
-        animate={{ rotateY: flip && !reduced ? 180 : 0 }}
-        transition={turn}
-      >
-        <motion.span className="chat-front" initial={false} animate={{ opacity: flip && reduced ? 0 : 1 }} transition={turn}>
+      <motion.span className="chat-flip" initial={false} animate={{ rotateY: flip && !reduced ? 180 : 0 }} transition={turn}>
+        <motion.span
+          className="chat-front"
+          initial={false}
+          animate={{ opacity: flip && reduced ? 0 : 1, rotate: speaking && !reduced ? [0, side === 'You' ? -4 : 4, 0] : 0 }}
+          transition={{ opacity: turn, rotate: { duration: timing.nod } }}
+        >
           {children}
         </motion.span>
         {back && (
           <motion.button
             type="button"
             className={`chat-back ${sideClass(side)}${reduced ? '' : ' is-turned'}`}
-            aria-label={`Play ${emojis[back.text]} large`}
+            aria-label={`Play ${emojis[back.text]}`}
             disabled={!flip}
             initial={false}
             animate={{ opacity: reduced && !flip ? 0 : 1 }}
             transition={turn}
-            onClick={() => chat.play(back.text, back.from)}
+            onClick={(e) => chat.play(back.text, back.from, ...spot(e))}
           >
             <Emoji key={back.id} char={back.text} size={52} play={1} />
           </motion.button>
         )}
       </motion.span>
 
-      <span className={`chat-beside ${sideClass(side)}`}>
-        <AnimatePresence>
-          {drift && (
-            <motion.button
-              key={drift.id}
-              type="button"
-              className="chat-drift"
-              aria-label={drift.emoji ? `Play ${emojis[drift.text]} large` : `${drift.text}. Open in chat`}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, x: from * 96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.1, x: from * -32, transition: { duration: timing.drift.out } }}
-              transition={reduced ? { duration: 0.2 } : timing.drift.in}
-              onClick={() => (drift.emoji ? chat.play(drift.text, drift.from) : onOpen(drift.id))}
-            >
-              <motion.span
-                className={drift.emoji ? undefined : 'chat-note'}
-                animate={reduced ? undefined : { y: [0, -4, 0, 4, 0] }}
-                transition={{ duration: timing.drift.bob, ease: 'easeInOut', repeat: Infinity }}
-              >
-                {drift.emoji ? <Emoji char={drift.text} size={40} play={1} /> : drift.text}
-              </motion.span>
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </span>
-
-      <AnimatePresence>{dot && !drift && <Dot key={dot.id} side={side} onTap={() => chat.replay(side)} onGone={() => chat.undot(side)} />}</AnimatePresence>
+      <AnimatePresence mode="wait">
+        {delivery && (
+          <motion.span
+            key={delivery}
+            className={`chat-receipt${crowded ? ' is-left' : ''}`}
+            role="img"
+            aria-label={delivery === 'seen' ? 'Seen by Saksham' : 'Saksham has not opened the app yet'}
+            initial={{ opacity: 0, scale: reduced ? 1 : 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced || delivery === 'seen' ? { opacity: 0 } : { scale: [1, 1.2, 0], transition: { duration: 0.3 } }}
+            transition={reduced ? { duration: 0.2 } : timing.grow}
+          >
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              {delivery === 'seen' ? <path d="M5 12l5 5 9-10" /> : <path d="M3 6h18v12H3zM3 7l9 7 9-7" />}
+            </svg>
+          </motion.span>
+        )}
+      </AnimatePresence>
     </>
-  );
-}
-
-/* what is left of a drifting message, on the avatar's ring */
-function Dot({ side, onTap, onGone }: { side: Side; onTap: () => void; onGone: () => void }) {
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    const timer = setTimeout(onGone, timing.drift.dot * 1000);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <motion.button
-      type="button"
-      className={`chat-dot ${sideClass(side)}`}
-      aria-label="Replay message"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onTap}
-    >
-      <motion.span
-        animate={reduced ? undefined : { scale: [1, 1.5, 1], opacity: [1, 0.6, 1] }}
-        transition={{ duration: timing.drift.bob, ease: 'easeInOut', repeat: Infinity }}
-      />
-    </motion.button>
   );
 }

@@ -21,8 +21,8 @@ import { RewardSheet } from './Sheets';
 import { CapReached } from './CapReached';
 import { BottomBar, TortyBubble, useTortyTip } from './Torty';
 import { Dock } from '../chat/Dock';
-import { Arrivals } from '../chat/Arrivals';
-import { useChat, type EmojiStyle, type TextStyle } from '../chat/useChat';
+import { Speech } from '../chat/Speech';
+import { useChat, type Ends } from '../chat/useChat';
 import { moodOf } from '../chat/data';
 
 const HERO_HEIGHT = 470;
@@ -30,8 +30,7 @@ const COLLAPSED_HEIGHT = 118;
 
 export function LiveScreen({
   demo,
-  textStyle,
-  emojiStyle,
+  ends,
   oppShoe,
   emptyHours,
   bigJump,
@@ -51,8 +50,7 @@ export function LiveScreen({
   sheetStyle,
 }: {
   demo: boolean;
-  textStyle: TextStyle;
-  emojiStyle: EmojiStyle;
+  ends: Ends;
   sheetStyle: 'new' | 'current';
   capped: boolean;
   maxed: number;
@@ -143,11 +141,9 @@ export function LiveScreen({
   const chat = useChat({
     mood,
     open: chatOpen,
-    collapsed,
     held: (sheet !== 'closed' && sheet !== 'chat') || takingOver || popup || playing || !!celebrate,
     demo,
     synced,
-    styles: { text: textStyle, emoji: emojiStyle },
   });
   const openChat = () => {
     scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -255,7 +251,7 @@ export function LiveScreen({
     <ScrollRootContext.Provider value={scroller}>
       <div className="screen" ref={screen}>
         <div className="scroller" ref={scroller}>
-          <Hero talk={{ chat, onOpen: openAt }} onHelp={() => open('points')} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
+          <Hero chat={chat} onHelp={() => open('points')} badge={badge} youHot={boosted ? highlight : undefined} oppHot={oppLive ? highlight : undefined} jumps={jumps} onPrize={openPrize} data={board} onOpen={(side) => open(side === 'You' ? 'points' : 'opp')} />
           <div className="content">
             <SwipeHint onClick={scrollToStats} />
             <MatchSummary
@@ -308,7 +304,7 @@ export function LiveScreen({
 
         <div className="nav-fade" aria-hidden />
         <BottomBar docked={sheet === 'chat'} unread={chat.unread} onChat={openChat} shoesLeft={shoesLeft} shoeState={shoeState} onShoe={openShoe} waiting={tip.waiting} onTorty={tip.show} />
-        <TortyBubble open={tip.open && !toast && !playing && !popup} tip={theirs.tip} />
+        <TortyBubble open={tip.open && !toast && !playing && !popup && !(collapsed && chat.arrival)} tip={theirs.tip} />
 
         {sheet !== 'closed' && !infoKind && !chatOpen && <div className="sheet-outside" onClick={close} />}
         <AnimatePresence>
@@ -379,7 +375,7 @@ export function LiveScreen({
         )}
 
         <AnimatePresence>{chatOpen && <Dock key="dock" chat={chat} mood={mood} target={target} onClose={close} />}</AnimatePresence>
-        <Arrivals chat={chat} screen={screen} collapsed={collapsed} onOpen={openAt} />
+        <Speech chat={chat} screen={screen} collapsed={collapsed} docked={chatOpen} ends={ends} onOpen={openAt} />
 
         <AnimatePresence>{popup && <CapReached onClose={() => setPopup(false)} />}</AnimatePresence>
 

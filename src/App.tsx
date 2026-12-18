@@ -4,13 +4,13 @@ import type { LimitStyle } from './components/shoe';
 import type { EmptyHours } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
-import type { EmojiStyle, TextStyle } from './chat/useChat';
+import type { Ends } from './chat/useChat';
 import type { BigJumpStyle } from './screen/BigJump';
 import type { MyShoe, OppShoe } from './screen/data';
 import { LiveScreen } from './screen/LiveScreen';
 import type { ShoeSteps, SummaryStyle } from './screen/Content';
 import type { Reminder } from './screen/Alert';
-import { chatEmoji, chatText, colours, fromUrl, startingStates, toUrl } from './panel/options';
+import { chatEnds, colours, fromUrl, startingStates, toUrl } from './panel/options';
 import { OptionsPanel } from './panel/OptionsPanel';
 import { forgetTip } from './screen/Torty';
 import type { LiveBadge, LiveHighlight } from './screen/LiveHighlight';
@@ -64,8 +64,7 @@ export function App() {
               <LiveScreen
                 key={run}
                 demo={run > 0}
-                textStyle={selection[chatText.id] as TextStyle}
-                emojiStyle={selection[chatEmoji.id] as EmojiStyle}
+                ends={selection[chatEnds.id] as Ends}
                 highlight={selection['live-hero'] as LiveHighlight}
                 badge={selection['live-badge'] as LiveBadge}
                 myShoe={selection['my-shoe'] as MyShoe}
