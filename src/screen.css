@@ -911,8 +911,11 @@
 }
 
 .phone .swipe-hint {
+  position: relative;
+  z-index: 3;
   align-self: center;
-  margin: -8px 0;
+  /* the handle sits 8px under the lowest point of the hero's curve */
+  margin: -24.5px 0 -8px;
   padding: 8px 24px;
 }
 
@@ -1273,11 +1276,6 @@
 /* Table is on the page, so it keeps the sections' title-to-content gap */
 .sb-table .sb-head {
   margin-bottom: 16px;
-}
-
-/* the same 40px above, from the handle, as between the other sections */
-.content .summary.sb {
-  margin-top: 24px;
 }
 
 /* dividers are drawn over the row, so they add nothing to its height */
