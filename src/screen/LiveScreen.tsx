@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { bigJump as bigJumpMotion, collapse } from '../motion';
 import { ScrollRootContext, StatusBar, type Side } from '../components/atoms';
 import { SwipeHint } from '../components/molecules';
-import { ShoeSheet, ShoesCard, slots, type BarText, type LimitStyle, type ShoeSheetState, type Slot } from '../components/shoe';
+import { ShoeSheet, ShoesCard, slots, type BarText, type LimitStyle, type ShoeSheetState, type Slot, type CardStyle } from '../components/shoe';
 import { PointsOverview, type EmptyHours } from '../components/analytics';
 import { Collapsed } from './Collapsed';
 import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
@@ -39,11 +39,13 @@ export function LiveScreen({
   maxed,
   shoeSteps,
   barText,
+  cardStyle,
 }: {
   capped: boolean;
   maxed: number;
   shoeSteps: ShoeSteps;
   barText: BarText;
+  cardStyle: CardStyle;
   summary: SummaryStyle;
   reminder: Reminder;
   limit: LimitStyle;
@@ -206,7 +208,7 @@ export function LiveScreen({
                 if ((scroller.current?.scrollTop ?? 0) < 40) scrollToStats();
               }}
             >
-              <ShoesCard limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
+              <ShoesCard look={cardStyle} limit={{ style: limit, text: barText, walked, used, live: boosted, capped, below: limitBelow }} shoeState={shoeState} mine={mine} onActivate={() => openSlotPicker()} theirs={theirs.tiles} theirsLive={oppLive} onHelp={() => setSheet('steps')} />
             </div>
             <PointsOverview emptyHours={emptyHours} />
           </div>

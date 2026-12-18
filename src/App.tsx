@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig } from 'framer-motion';
-import type { BarText, LimitStyle } from './components/shoe';
+import type { BarText, LimitStyle, CardStyle } from './components/shoe';
 import type { EmptyHours } from './components/analytics';
 import { ShoeVariantContext, type ShoeVariants } from './components/variants';
 import { themeSwitch } from './motion';
@@ -76,6 +76,7 @@ export function App() {
                 summary={selection.summary as SummaryStyle}
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}
+                cardStyle={selection['card-style'] as CardStyle}
                 limitBelow={selection['limit-pos'] === 'below'}
               />
             </div>

@@ -16,7 +16,7 @@ function findTarget(screen: HTMLElement, shoe: number) {
   const top = box.top + (inert ? 60 : 118) * k;
   const bottom = box.bottom - 116 * k;
   const card = `[data-shoe="mine-${shoe}"]`;
-  const line = screen.querySelector<HTMLElement>(`${card} .shoe-tag[data-count]`) ?? screen.querySelector<HTMLElement>(`${card} .shoe-tile-body`);
+  const line = screen.querySelector<HTMLElement>(`${card} [data-count]`) ?? screen.querySelector<HTMLElement>(`${card} .shoe-tile-body`) ?? screen.querySelector<HTMLElement>(`${card} .shoe-tile-slot`);
   const seen = line?.getBoundingClientRect();
   if (line && seen && seen.top >= top && seen.bottom <= bottom) return { element: line, pulse: false };
   const score = screen.querySelector<HTMLElement>(inert ? '.scroller .player.side-you .score' : '.compact-player.side-you');

@@ -109,6 +109,12 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['one', 'One line'],
         ['two', 'Two lines'],
       ]),
+      group('card-style', 'Card style', 'simple', [
+        ['simple', 'Simple'],
+        ['title', 'Title row'],
+        ['first', 'Shoe first'],
+        ['current', 'Current'],
+      ]),
       group('limit-pos', 'Bar position', 'below', [
         ['below', 'Below cards'],
         ['above', 'Above cards'],
