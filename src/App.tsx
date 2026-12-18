@@ -78,8 +78,6 @@ export function App() {
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}
                 sheetStyle={selection.sheets as 'new' | 'current'}
-                pointsStyle={selection['points-sheet'] as 'bar' | 'vs'}
-                spreadStyle={selection['spread-sheet'] as 'day' | 'hour'}
               />
             </div>
           </div>

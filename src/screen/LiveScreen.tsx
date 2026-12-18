@@ -14,7 +14,7 @@ import type { LiveBadge, LiveHighlight } from './LiveHighlight';
 import { ShoeAlert, type Reminder } from './Alert';
 import { ShoeFinish } from './ShoeFinish';
 import { InfoSheet, type InfoSheetKind } from './InfoSheets';
-import { NewSheet, type PointsStyle, type SpreadStyle } from './NewSheets';
+import { NewSheet } from './NewSheets';
 import { Takeover } from './Takeover';
 import { RewardSheet } from './Sheets';
 import { CapReached } from './CapReached';
@@ -41,12 +41,8 @@ export function LiveScreen({
   maxed,
   shoeSteps,
   sheetStyle,
-  pointsStyle,
-  spreadStyle,
 }: {
   sheetStyle: 'new' | 'current';
-  pointsStyle: PointsStyle;
-  spreadStyle: SpreadStyle;
   capped: boolean;
   maxed: number;
   shoeSteps: ShoeSteps;
@@ -279,8 +275,6 @@ export function LiveScreen({
               <NewSheet
                 key={infoKind}
                 kind={infoKind}
-                pointsStyle={pointsStyle}
-                spreadStyle={spreadStyle}
                 you={split({ ...data.you, steps: walked + myBoost }, myBoost)}
                 opp={split(data.opp, oppBoost)}
                 spread={{ you: data.you.spread, opp: data.opp.spread }}

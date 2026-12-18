@@ -149,14 +149,6 @@ export const sections: { title: string; titleFrom?: string; groups: OptionGroup[
         ['new', 'New'],
         ['current', 'Current'],
       ]),
-      group('points-sheet', 'Step Match Points', 'bar', [
-        ['bar', 'Stacked bar'],
-        ['vs', 'You vs Saksham'],
-      ]),
-      group('spread-sheet', 'Spread Score', 'day', [
-        ['day', 'Your day'],
-        ['hour', 'Example hour'],
-      ]),
     ],
   },
   {
