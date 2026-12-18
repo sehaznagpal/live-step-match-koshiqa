@@ -719,20 +719,53 @@
 }
 
 .phone .sb.sb-rows .sb-row {
-  column-gap: 32px;
+  column-gap: 28px;
 }
 
 .phone .sb.sb-rows .sb-who {
   padding-left: 0;
 }
 
-/* the line height stays, so the rows keep their height */
-.phone .sb.sb-rows .value {
-  font-size: 28px;
+/* a bigger player block fills the row; the number columns stay as they are */
+.phone .sb.sb-rows .sb-row:not(.sb-head) {
+  height: 64px;
 }
 
-.phone .sb.sb-rows .sb-head .stat-label {
-  font-size: 14px;
+.phone .sb.sb-rows .sb-who {
+  gap: 12px;
+}
+
+.phone .sb.sb-rows .sb-who > img {
+  width: 48px;
+  height: 48px;
+}
+
+.phone .sb.sb-rows .sb-who > span {
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.phone .sb.sb-rows .sb-who b {
+  font-size: 17px;
+  line-height: 20px;
+}
+
+/* sync status as a pill: green while live, the sheets' amber once it is old */
+.phone .sb.sb-rows .sb-who .guide-sync-link {
+  height: 20px;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #e3f5ec;
+  color: #11704a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.phone .sb.sb-rows .sb-who.side-opp .guide-sync-link {
+  background: #fff4d6;
+  color: #8a5a00;
 }
 
 /* 2x Shoes */

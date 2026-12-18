@@ -1340,7 +1340,7 @@
 /* Players as rows: one grid for the header and both players, the last column ending at the margin */
 .sb.sb-rows .sb-body {
   grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 32px;
+  column-gap: 28px;
 }
 
 /* a long name gives way before it gets closer than 10px to the shoe */
