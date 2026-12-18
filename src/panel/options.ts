@@ -103,6 +103,10 @@ export const sections: { title: string; titleFrom?: string; groups: OptionGroup[
         ['tile', 'Tile'],
         ['none', 'Off'],
       ], '(your steps + steps from Shoes)'),
+      group('card-layout', 'Card layout', 'corner', [
+        ['corner', 'Corner pill'],
+        ['row', 'Row'],
+      ]),
       group('ready-shoe', 'Ready flame', 'dim', [
         ['dim', 'Dim'],
         ['full', 'Full'],

@@ -1328,9 +1328,9 @@
 
 /* Players as rows */
 .sb-rows .sb-row {
-  grid-template-columns: 104px 100px 108px;
-  /* the same gap between the three blocks, and after the last one */
-  column-gap: calc((100% - 312px) / 3);
+  /* fixed number columns against the page margin; the names get the rest */
+  grid-template-columns: minmax(0, 1fr) 80px 100px;
+  column-gap: 24px;
   height: 56px;
 }
 
@@ -1343,11 +1343,11 @@
 }
 
 .sb.sb-rows .stat-side {
-  align-items: center;
+  align-items: flex-end;
 }
 
 .sb-rows .stat-label {
-  justify-content: center;
+  justify-content: flex-end;
   color: var(--text-muted);
   font-size: 13px;
 }
@@ -2041,11 +2041,14 @@
   height: 32px;
 }
 
+.layout-row .row-top {
+  gap: 16px;
+}
+
 .row-top {
   display: flex;
   flex-shrink: 0;
   align-items: flex-end;
-  gap: 4px;
   height: 64px;
 }
 
@@ -2087,10 +2090,6 @@
   white-space: nowrap;
 }
 
-.row-line.is-blank {
-  visibility: hidden;
-}
-
 .row-line i {
   flex-shrink: 0;
   width: 6px;
@@ -2110,6 +2109,63 @@
 
 .row-line:is(.is-locked, .is-missed) {
   color: var(--text-muted);
+}
+
+/* Spread score reads as one centred column under its header */
+.sb.sb-rows .sb-row > :nth-child(3) {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Corner pill: shoe top left, pill top right, then the title and the button down the left edge */
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.layout-corner {
+  gap: 0;
+  height: 177px;
+  padding: 16px;
+}
+
+.phone .shoe-tiles.is-styled .shoe-tile.is-row.layout-corner.is-theirs {
+  height: 155px;
+}
+
+/* the shoe's body sits on the 16px padding line, its flame trailing into it; the title starts 10px under it */
+.layout-corner .row-top {
+  height: 79px;
+}
+
+.layout-corner .row-shoe {
+  width: 50px;
+  height: 79px;
+}
+
+.layout-corner .row-shoe .shoe-icon {
+  bottom: 3px;
+  left: -25px;
+}
+
+.layout-corner .row-line {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+}
+
+.phone .layout-corner .shoe-tile-title {
+  align-self: flex-start;
+  margin-top: -2px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.layout-corner .shoe-tile-slot {
+  align-self: stretch;
+  margin-top: 12px;
+}
+
+.layout-corner .shoe-when {
+  align-self: flex-start;
+  margin-top: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

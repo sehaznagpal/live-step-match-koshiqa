@@ -74,6 +74,7 @@ export function App() {
                 capped={selection['my-steps'] === 'cap'}
                 maxed={maxed}
                 shoeSteps={selection['shoe-steps'] as ShoeSteps}
+                cardLayout={selection['card-layout'] as 'corner' | 'row'}
                 summary={selection.summary as SummaryStyle}
                 reminder={selection.reminder as Reminder}
                 limit={selection.limit as LimitStyle}
