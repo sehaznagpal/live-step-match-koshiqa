@@ -106,7 +106,8 @@ const synced = { x: hourX(14.43), y: 29.5 };
 /* one gap between the plot, the hour squares, the time labels and the pill */
 const BASE = 118;
 const GAP = 8;
-const BOARD = { marks: BASE + GAP, axis: BASE + GAP + SQUARE + GAP, height: BASE + GAP + SQUARE + GAP + 13 };
+/* the time labels are trimmed to their capitals, 8px tall */
+const BOARD = { marks: BASE + GAP, axis: BASE + GAP + SQUARE + GAP, height: BASE + GAP + SQUARE + GAP + 8 };
 
 /* "7h left" sits in the middle of the time to come, or just left of the Now line when that is too narrow */
 const PLOT_TOP = 4;
@@ -214,7 +215,7 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
       {['12 AM', '6 AM', '12 PM', '6 PM', '12 AM'].map((label, i) => (
         <span
           key={i}
-          className={`chart-label${i === 0 ? '' : i === 4 ? ' label-end' : ' label-middle'}`}
+          className={`chart-label chart-time${i === 0 ? '' : i === 4 ? ' label-end' : ' label-middle'}`}
           style={at(hourX(i * 6), BOARD.axis)}
         >
           {label}
@@ -223,8 +224,8 @@ function DayChart({ empty, onHour }: { empty: EmptyHours; onHour: (hour: number)
       <span className={`chart-label chart-synced label-end label-centred${tag}`} style={at(synced.x - 9, synced.y)}>
         synced 2:26
       </span>
-      <span className={`chart-label chart-now label-middle${tag}`} style={at(now.x, -7)}>Now</span>
-      <span className={`chart-label chart-left ${fits ? 'label-middle' : 'label-end'}`} style={at(fits ? (now.x + W) / 2 : now.x - LEFT_PAD, (PLOT_TOP + BASE) / 2)}>
+      <span className={`chart-label chart-now label-middle${tag}`} style={at(now.x, -4)}>Now</span>
+      <span className={`chart-label chart-left ${fits ? 'label-middle' : 'label-end'}`} style={at(fits ? (now.x + W) / 2 : now.x - LEFT_PAD, (PLOT_TOP + BASE) / 2 - 7)}>
         7h left
       </span>
     </div>

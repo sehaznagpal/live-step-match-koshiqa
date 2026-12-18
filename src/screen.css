@@ -904,7 +904,6 @@
 }
 
 .phone .day-chart .chart-left {
-  margin-top: -7px;
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 400;

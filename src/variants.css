@@ -679,3 +679,161 @@
     transition: none;
   }
 }
+
+/* page rhythm, 4px grid: 40 between sections, 16 between groups, 8 inside a group, 12 to a section's link.
+   Headings and captions are trimmed to their letters, so each gap is the gap that is seen */
+.phone .content {
+  gap: 16px;
+}
+
+.phone .analytics-block {
+  gap: 40px;
+  margin-top: 24px;
+}
+
+.phone :is(.summary-heading, .shoes-header h3, .shoes-header .section-subtitle, .overview-header h3, .limit-value, .chart-time) {
+  text-box: trim-both cap alphabetic;
+}
+
+/* Scoreboard: 12 from the heading's baseline to the divider */
+.phone :is(.sb-table, .sb-rows) .sb-row.sb-head {
+  padding-bottom: 12px;
+}
+
+.phone :is(.sb-table, .sb-rows) .sb-head .stat-label {
+  height: auto;
+}
+
+.phone :is(.sb-table, .sb-rows) .sb-head .stat-label > span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+.phone .sb .sb-row {
+  column-gap: 8px;
+}
+
+.phone .sb-who {
+  gap: 8px;
+  padding-left: 4px;
+}
+
+/* 2x Shoes */
+.phone .shoes-card {
+  gap: 16px;
+}
+
+.phone .shoes-header > :first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phone .shoes-header .section-subtitle {
+  display: block;
+  margin: 0;
+}
+
+.phone .shoes-card .limit {
+  margin-block: 0;
+}
+
+.phone .limit .limit-zone,
+.phone .limit .limit-zone.is-bonus {
+  height: 6px;
+  margin: 0 0 8px;
+}
+
+/* the unused Shoe's dashes stay thin, in the middle of a full height bar */
+.phone .limit .limit-zone.is-bonus {
+  background-position: center;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+}
+
+/* room under the trimmed labels for their descenders, taken back from the link's gap */
+.phone .shoes-card .limit-seg {
+  padding-bottom: 4px;
+}
+
+.phone .shoes-card .shoe-help {
+  margin-top: -4px;
+}
+
+.phone .shoes-card .limit + .shoe-help {
+  margin-top: -8px;
+}
+
+.phone .shoes-card .shoe-help .button-text {
+  display: block;
+  padding-bottom: 4px;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Hourly Pace */
+.phone .points-overview {
+  gap: 16px;
+  padding-top: 0;
+}
+
+/* the toggle is taller than the heading's letters: take that hidden 9px out of the section gap */
+.phone .overview-header {
+  margin-top: -9px;
+}
+
+.phone .day-chart {
+  margin: -4px 0 0;
+}
+
+/* controls on the page: same heights, inner spacing on the grid */
+.phone :is(.shoes-header, .overview-header) .segmented {
+  gap: 4px;
+  padding: 4px;
+}
+
+.phone :is(.shoes-header, .overview-header) .segmented button {
+  padding-block: 4px;
+}
+
+.phone .shoe-tile .row-line {
+  gap: 4px;
+}
+
+.phone .shoe-tiles .shoe-tile .button {
+  gap: 4px;
+  padding-inline: 12px;
+}
+
+.phone .shoe-tile .shoe-tile-title {
+  margin-top: 0;
+}
+
+.phone .hour-box .heading-pills {
+  padding-inline: 12px;
+}
+
+.phone .day-chart .chart-tag {
+  padding-block: 0;
+  line-height: 16px;
+}
+
+.phone .hour-box .hourly {
+  margin-inline: 12px;
+}
+
+.phone .hour-box .hourly-inner {
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.phone .hour-box .hourly-footnote {
+  gap: 8px;
+}
+
+.phone .shoes-card .opp-dot {
+  margin-left: 4px;
+}
+
+.phone .shoe-tile .shoe-when {
+  margin-top: 8px;
+}
