@@ -1,5 +1,5 @@
 import { Opponents, Winner, Ways } from './Basics';
-import { Parts, Slider, Hours, Sum } from './Score';
+import { Parts, Cap as StepCap, Spread, Sum } from './Score';
 import { Meet, Slots, Cap, Theirs } from './Shoe';
 import { Sync, Pace, ChatScene, Results } from './Live';
 import { Tips, Fair } from './Rules';
@@ -9,8 +9,8 @@ export const scenes = {
   winner: Winner,
   ways: Ways,
   parts: Parts,
-  slider: Slider,
-  hourTaps: Hours,
+  slider: StepCap,
+  hourTaps: Spread,
   scoreboard: Sum,
   shoe: Meet,
   slots: Slots,

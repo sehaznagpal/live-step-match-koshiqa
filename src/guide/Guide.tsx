@@ -4,9 +4,7 @@ import { guide as timing, instant } from '../motion';
 import { Pressable, StatusBar } from '../components/atoms';
 import { useTrap } from '../chat/Dock';
 import { tabs } from './content';
-import { Faq, LiveLook } from './kit';
-import type { Style } from '../chat/useChat';
-import type { LiveHighlight } from '../screen/LiveHighlight';
+import { Faq } from './kit';
 import { scenes } from './scenes';
 import type { GuideAt } from './context';
 
@@ -19,7 +17,7 @@ const Arrow = ({ d }: { d: string }) => (
   </svg>
 );
 
-export function Guide({ from, chatStyle, highlight, onClose }: { from: GuideAt; chatStyle: Style; highlight: LiveHighlight; onClose: () => void }) {
+export function Guide({ from, onClose }: { from: GuideAt; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [{ index, dir }, setAt] = useState(() => ({ index: Math.max(0, pages.findIndex((p) => p.tab === from.tab && p.step === from.step)), dir: 1 }));
@@ -109,9 +107,7 @@ export function Guide({ from, chatStyle, highlight, onClose }: { from: GuideAt; 
           <LayoutGroup>
             <AnimatePresence initial={false}>
               <motion.div key={index} className="guide-frame" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: timing.enter }} exit={{ opacity: 0, transition: timing.exit }}>
-                <LiveLook.Provider value={{ chatStyle, highlight }}>
-                  <Scene />
-                </LiveLook.Provider>
+                <Scene />
               </motion.div>
             </AnimatePresence>
           </LayoutGroup>
@@ -119,9 +115,12 @@ export function Guide({ from, chatStyle, highlight, onClose }: { from: GuideAt; 
         <div className="guide-text">
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
             <motion.div key={index} {...words}>
+              <p className="guide-count">
+                {page.step + 1} of {count}
+              </p>
               <h2>{step.title}</h2>
               <p className="guide-body">{step.body}</p>
-              {step.faq && <Faq {...step.faq} float />}
+              {step.faq && <Faq {...step.faq} />}
             </motion.div>
           </AnimatePresence>
         </div>

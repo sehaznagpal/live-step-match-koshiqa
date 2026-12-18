@@ -1,11 +1,6 @@
-import { createContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { motion, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
 import { guide as timing } from '../motion';
-import type { Style } from '../chat/useChat';
-import type { LiveHighlight } from '../screen/LiveHighlight';
-
-/* what the live screen is showing right now, so the guide shows the same */
-export const LiveLook = createContext<{ chatStyle: Style; highlight: LiveHighlight }>({ chatStyle: 'speak', highlight: 'jitter' });
 
 export const fmt = (n: number) => n.toLocaleString('en-US');
 
@@ -23,10 +18,37 @@ export function useBeats(times: number[]) {
   return at;
 }
 
-/* one scene: every beat listed along the top, the picture centred under them */
+/* shrinks its content, never crops it, when the room runs out (an answer opening, say) */
+function Fit({ children }: { children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = outer.current!;
+    const content = inner.current!;
+    const fit = () => {
+      const room = box.clientHeight - 24;
+      content.style.transform = `scale(${Math.min(1, room / content.offsetHeight)})`;
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(box);
+    watch.observe(content);
+    fit();
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div className="g-graphic" ref={outer}>
+      <div className="g-art" ref={inner}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* one scene: the picture centred in the room there is, the beats in a line under it */
 export function Scene({ beats, at, className = '', children }: { beats?: string[]; at?: number; className?: string; children: ReactNode }) {
   return (
     <div className={`g-scene ${className}`}>
+      <Fit>{children}</Fit>
       {beats && (
         <ol className="g-beats">
           {beats.map((beat, i) => (
@@ -37,35 +59,29 @@ export function Scene({ beats, at, className = '', children }: { beats?: string[
           ))}
         </ol>
       )}
-      <div className={`g-body${beats ? '' : ' is-bare'}`}>{children}</div>
     </div>
   );
 }
 
 /* the one extra question a step answers */
-export function Faq({ q, lines, float, open: held, onToggle }: { q: string; lines: string[]; float?: boolean; open?: boolean; onToggle?: () => void }) {
-  const [own, setOwn] = useState(false);
-  const open = held ?? own;
+export function Faq({ q, lines }: { q: string; lines: string[] }) {
+  const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
   return (
-    <div className={`g-faq${float ? ' is-float' : ''}`}>
-      <button type="button" aria-expanded={open} onClick={onToggle ?? (() => setOwn((v) => !v))}>
+    <div className="g-faq">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span>{q}</span>
         <motion.span className="g-plus" initial={false} animate={{ rotate: open ? 45 : 0 }} transition={reduced ? { duration: 0 } : timing.spring}>
           <Icon d="plus" size={16} />
         </motion.span>
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div className="g-answer" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduced ? { duration: 0 } : timing.spring}>
-            <div>
-              {lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <motion.div className="g-answer" initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={timing.enter}>
+          {lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </motion.div>
+      )}
     </div>
   );
 }
@@ -125,10 +141,28 @@ export function KeyPoint({ line, show = true, delay = 0 }: { line: string; show?
   );
 }
 
-/* a tap, without a hand: a neutral circle that spreads and fades */
-export const Ripple = ({ x, y }: { x: number | string; y: number | string }) => (
-  <motion.span className="g-ripple" style={{ left: x, top: y }} initial={{ scale: 0.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />
-);
+/* part of a ring from "start" degrees (clockwise from the top), filled by "progress" (0 to 1). Each half
+   is a half ring turned into view behind a clip, so only transforms move */
+export function Ring({ size, thick, color, start = 0, sweep, progress }: { size: number; thick: number; color: string; start?: number; sweep: number; progress: MotionValue<number> }) {
+  const halves = Math.ceil(sweep / 180);
+  return (
+    <>
+      {Array.from({ length: halves }, (_, i) => (
+        <Half key={i} size={size} thick={thick} color={color} from={start + i * 180} span={Math.min(180, sweep - i * 180)} before={i * 180} sweep={sweep} progress={progress} />
+      ))}
+    </>
+  );
+}
+
+function Half({ size, thick, color, from, span, before, sweep, progress }: { size: number; thick: number; color: string; from: number; span: number; before: number; sweep: number; progress: MotionValue<number> }) {
+  const rotate = useTransform(progress, (p) => Math.max(0, Math.min(span, p * sweep - before)));
+  const opacity = useTransform(rotate, (r) => (r > 0 ? 1 : 0));
+  return (
+    <span className="g-half" style={{ width: size, height: size, rotate: `${from}deg` }}>
+      <motion.i style={{ rotate, opacity, borderWidth: thick, borderColor: color }} />
+    </span>
+  );
+}
 
 export const Face = ({ side, size = 64 }: { side: 'you' | 'opp'; size?: number }) => <img className={`g-face side-${side}`} src={`/assets/avatar-${side}.jpg`} width={size} height={size} alt="" />;
 
@@ -139,6 +173,8 @@ export const paths = {
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 3',
   calendar: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
   gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7.5 6 7.5 4.8S9 3 10 3.6 12 7 12 7s1-2.800 2-3.4 2.5 0 2.5 1.2S15 7 12 7z',
+  trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.500 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8 20h8M9.5 17h5',
+  equal: 'M6 9h12M6 15h12',
   eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   sync: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
   one: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1 6l2-1v8',

@@ -1,9 +1,7 @@
-import { useContext } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
 import { ShoeIcon } from '../../components/atoms';
-import { BarHighlight } from '../../screen/LiveHighlight';
-import { Face, Icon, KeyPoint, LiveLook, Pop, Scene, Tick, useBeats } from '../kit';
+import { Face, Icon, KeyPoint, Pop, Scene, Tick, useBeats } from '../kit';
 
 export function Meet() {
   const reduced = !!useReducedMotion();
@@ -21,51 +19,60 @@ export function Meet() {
         </motion.span>
       </div>
       <div className={`g-tokens${at >= 2 ? '' : ' is-waiting'}`}>
-        {[0, 1].map((i) => (
-          <motion.span key={i} initial={false} animate={{ y: at >= 2 ? 0 : 16 }} transition={{ ...timing.spring, delay: at >= 2 ? 0.2 + i * timing.stagger : 0 }}>
-            <ShoeIcon size={40} flame="live" />
-          </motion.span>
-        ))}
         <span>You get 2 per match</span>
+        <p>
+          {[0, 1].map((i) => (
+            <motion.span key={i} initial={false} animate={at >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ ...timing.enter, delay: at >= 2 ? 0.2 + i * 0.12 : 0 }}>
+              <ShoeIcon size={40} flame="live" />
+            </motion.span>
+          ))}
+        </p>
       </div>
     </Scene>
   );
 }
 
-const ribbon = ['6:30', '7:00', '7:30', '8:00', '8:30'];
+const times = ['6:30', '7:00', '7:30', '8:00', '8:30'];
+const options = [
+  { name: 'Start now', span: '7:05 – 7:30', length: '25 min' },
+  { name: 'Start next', span: '7:30 – 8:00', length: 'Full 30 min' },
+];
 
 export function Slots() {
-  const at = useBeats([1200, 1400, 1100]);
-  const slot = at >= 1 ? 2 : 1;
-  const open = at >= 2;
+  const at = useBeats([1500, 1500, 600]);
+  const picked = at >= 1 ? 1 : 0;
   return (
-    <Scene beats={['This slot', 'Or the next', 'Shoe 2 unlocks']} at={at}>
-      <div className="g-ribbon">
-        <span className="g-needle">
-          <b>Now 7:05 PM</b>
-        </span>
-        {ribbon.map((time, i) => (
-          <span key={time}>
-            {i === slot && <motion.em layoutId="slot" className="g-select" transition={timing.spring} />}
-            <b>{time}</b>
+    <Scene beats={['Start now', 'Or start next', 'Full 30 minutes']} at={at}>
+      <div className="g-timeline">
+        <div className="g-blocks">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} />
+          ))}
+          {/* what each choice would fill */}
+          <motion.i className="g-boost is-now" initial={{ scaleX: 0 }} animate={{ scaleX: 1, opacity: picked ? 0 : 1 }} transition={timing.enter} />
+          <motion.i className="g-boost is-next" initial={false} animate={{ scaleX: picked, opacity: picked }} transition={timing.enter} />
+          <span className="g-now">
+            <b>Now 7:05</b>
           </span>
+        </div>
+        <div className="g-times-row">
+          {times.map((time, i) => (
+            <small key={time} style={{ left: `${i * 25}%` }}>
+              {time}
+            </small>
+          ))}
+        </div>
+      </div>
+      <div className="g-options">
+        {options.map((option, i) => (
+          <div key={option.name} className={i === picked ? 'is-picked' : ''}>
+            <small>{option.name}</small>
+            <b>{option.span}</b>
+            <span>{option.length}</span>
+          </div>
         ))}
-        {/* over the chosen slot: it travels with the selection, then drops into it */}
-        <motion.span className="g-drop" initial={false} animate={{ x: slot === 2 ? '100%' : '0%', y: at >= 1 ? 0 : -48 }} transition={{ ...timing.spring, delay: at >= 1 ? 0.4 : 0 }}>
-          <motion.span layoutId="guide-shoe" transition={timing.spring}>
-            <ShoeIcon size={40} flame="live" />
-          </motion.span>
-        </motion.span>
       </div>
-      <p className="g-pick">{slot === 2 ? 'Next · 7:30 to 8:00' : 'Now · 7:00 to 7:30'}</p>
-      <div className="g-second">
-        <ShoeIcon size={48} owner={open ? 'You' : 'Locked'} flame={open ? 'live' : 'off'} />
-        <p>
-          <b>Shoe 2</b>
-          <span>{open ? 'Unlocked at 8:00' : 'Unlocks when Shoe 1 ends'}</span>
-        </p>
-        <Icon d={open ? 'unlock' : 'lock'} size={20} />
-      </div>
+      <p className={`g-note${at >= 3 ? '' : ' is-waiting'}`}>Shoe 2 unlocks when Shoe 1 ends</p>
     </Scene>
   );
 }
@@ -78,18 +85,9 @@ const share = (steps: number) => `${(steps / 17000) * 100}%`;
 
 export function Cap() {
   const reduced = !!useReducedMotion();
-  const { highlight } = useContext(LiveLook);
   const at = useBeats([1500, 1500, 1100]);
-  const bar = (from: number, to: number, className: string, delay = 0, children?: React.ReactNode) => (
-    <motion.i className={className} style={{ left: share(from), width: share(to - from) }} initial={{ scaleX: reduced ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ ...timing.enter, delay }}>
-      {children}
-    </motion.i>
-  );
-  /* the pattern a boosted podium runs, laid on its side */
-  const boost = (
-    <span className="g-boost side-you">
-      <BarHighlight kind={highlight} />
-    </span>
+  const bar = (from: number, to: number, className: string, delay = 0) => (
+    <motion.i className={className} style={{ left: share(from), width: share(to - from) }} initial={{ scaleX: reduced ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ ...timing.enter, delay }} />
   );
   return (
     <Scene beats={['Use early', 'Use late', 'Extra is lost']} at={at}>
@@ -110,8 +108,8 @@ export function Cap() {
               {on && (
                 <>
                   {bar(0, lane.walked, 'is-walked')}
-                  {bar(lane.walked, Math.min(end, 15000), 'is-boost', 0.4, boost)}
-                  {end > 15000 && bar(15000, end, 'is-boost', 0.7, boost)}
+                  {bar(lane.walked, Math.min(end, 15000), 'g-boost', 0.4)}
+                  {end > 15000 && bar(15000, end, 'g-boost', 0.7)}
                   {end > 15000 && at >= 2 && <motion.i className="is-over" style={{ left: share(15000), width: share(end - 15000) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} />}
                 </>
               )}
@@ -131,14 +129,16 @@ export function Theirs() {
   return (
     <Scene beats={['Their Shoe is live', 'What it added']} at={at}>
       <div className="g-card">
-        <Pop delay={0.4} className="g-toast" from={{ opacity: 0, y: -24 }}>
-          <ShoeIcon size={32} owner="Opponent" flame="live" />
+        <Pop delay={0.4} className="g-toast" from={{ opacity: 0, y: -8 }}>
+          <span>
+            <ShoeIcon size={24} owner="Opponent" flame="live" />
+          </span>
           Saksham’s Shoe is live
         </Pop>
         <div className="g-rival side-opp">
-          <Face side="opp" size={128} />
+          <Face side="opp" size={64} />
           <span>
-            <ShoeIcon size={56} owner="Opponent" flame="live" />
+            <ShoeIcon size={20} owner="Opponent" flame="live" />
           </span>
         </div>
         <p className={`g-added${at >= 1 ? '' : ' is-waiting'}`}>+{at >= 1 ? <Tick to={3421} /> : 0} steps</p>
