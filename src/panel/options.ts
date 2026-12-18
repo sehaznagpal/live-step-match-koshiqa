@@ -83,17 +83,16 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   {
     title: 'Scoreboard',
     groups: [
-      group('summary', 'Layout', 'scorecard', [
-        ['scorecard', 'Scorecard'],
-        ['rings', 'Player rings'],
-        ['stat-rings', 'Stat rings'],
-        ['single-ring', 'Single ring'],
+      group('summary', 'Layout', 'table', [
+        ['table', 'Table'],
+        ['centred', 'Centred'],
+        ['rows', 'Players as rows'],
       ]),
       group('shoe-steps', 'Shoe steps', 'both', [
         ['both', 'Both'],
         ['icon', 'Shoe icon'],
         ['total', 'Total steps'],
-      ], '(Scorecard only)'),
+      ]),
     ],
   },
   {
@@ -213,7 +212,6 @@ export const settle = (selection: Selection, changed?: string): Selection => {
   return next;
 };
 
-const renamed: Record<string, string> = { current: 'scorecard', classic: 'single-ring' };
 const oldBars: Record<string, string> = { hide: 'none', joined: 'tile' };
 
 export function fromUrl(): Selection {
@@ -221,7 +219,7 @@ export function fromUrl(): Selection {
   const asked = Object.fromEntries(
     groups.map((g) => {
       const raw = params.get(g.id);
-      const asked = g.id === 'summary' && raw ? (renamed[raw] ?? raw) : g.id === 'opp-shoe' && raw === 'ended' ? 'used' : g.id === 'limit' && raw ? (oldBars[raw] ?? raw) : raw;
+      const asked = g.id === 'opp-shoe' && raw === 'ended' ? 'used' : g.id === 'limit' && raw ? (oldBars[raw] ?? raw) : raw;
       return [g.id, g.options.some((o) => o.id === asked) ? asked! : g.recommended];
     }),
   );

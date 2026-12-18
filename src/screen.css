@@ -1,17 +1,6 @@
 .lead-circle,
-.stat > .side-you,
-.stat > .side-opp,
-.shoe-pill > span {
-  font-family: var(--font-heading);
-}
-
 .shoe-pill > span {
   line-height: 1.2;
-}
-
-.stat > .side-you,
-.stat > .side-opp {
-  line-height: 24px;
 }
 
 .hero {
@@ -256,28 +245,10 @@
 }
 
 
-.stat {
-  display: grid;
-  grid-template-columns: 1fr 120px 1fr;
-  align-items: center;
-}
-
-.stat {
-  align-items: start;
-}
-
 .stat-side {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.stat > .side-you,
-.stat > .side-opp {
-  color: var(--side-strong);
-  font-size: 21px;
-  font-weight: 800;
-  text-align: center;
 }
 
 .value {
@@ -1097,24 +1068,6 @@
   line-height: 1;
 }
 
-.stat-bonus {
-  color: var(--side-strong);
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 13px;
-  white-space: nowrap;
-}
-
-.summary:is(.summary-rings, .summary-stat-rings) {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-
-
-
 .phone .heading-pill img + img {
   margin-left: -12px;
 }
@@ -1133,22 +1086,6 @@
 
 
 
-.sync-foot {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 14px;
-}
-
-.sync-foot > span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .hit {
   position: relative;
 }
@@ -1163,37 +1100,6 @@
   content: '';
 }
 
-.summary-scorecard,
-.summary-single-ring {
-  padding-block: 14px;
-  gap: 10px;
-}
-
-.summary-scorecard .summary-heading,
-.summary-single-ring .summary-heading {
-  text-align: center;
-}
-
-.sync-pills {
-  display: flex;
-  justify-content: space-between;
-}
-
-.summary-scorecard .stat,
-.score-sync {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
-  column-gap: 4px;
-}
-
-.score-sync > span {
-  justify-self: center;
-}
-
-.score-sync > span:last-child {
-  grid-column: 3;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1203,316 +1109,194 @@
   white-space: nowrap;
 }
 
-.summary-scorecard .stat .value {
+/* ---------- Scoreboard: Table, Centred, Players as rows ---------- */
+
+.sb {
+  --row: 40px;
+  gap: 8px;
+}
+
+.sb .summary-heading {
+  text-align: left;
+}
+
+.sb-body {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
+  flex-direction: column;
+}
+
+.sb-row {
+  display: grid;
+  align-items: center;
+  height: var(--row);
+}
+
+.sb .value,
+.sb .stat-label {
+  white-space: nowrap;
+}
+
+.sb .stat-side {
+  color: var(--side-strong);
+}
+
+.sb .value {
+  display: flex;
+  font-family: var(--font-heading);
   font-size: 19px;
-  white-space: nowrap;
-}
-
-.summary-scorecard .stat-label {
-  white-space: nowrap;
-}
-
-.stat-bonus {
-  display: block;
-  font-size: 11px;
-}
-
-.sync-line {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 14px;
-  white-space: nowrap;
-}
-
-.sync-foot.is-coloured .sync-line {
-  color: var(--side-strong);
-}
-
-.side-you,
-.side-opp {
-  --ring-light: color-mix(in srgb, var(--side) 55%, var(--bg-card));
-}
-
-.player-rings {
-  display: grid;
-  grid-template-columns: 104px 1fr 104px;
-  gap: 8px;
-  align-items: start;
-}
-
-.player-ring {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-}
-
-.player-ring .stat-bonus {
-  color: var(--side-strong);
-}
-
-.ring-face {
-  position: relative;
-  width: 104px;
-  height: 104px;
-}
-
-.ring-face svg {
-  width: 100%;
-  height: 100%;
-}
-
-.ring-face > button {
-  position: absolute;
-  right: 18px;
-  left: 18px;
-  display: flex;
-  justify-content: center;
-  height: 40px;
-  color: var(--side-strong);
-  font-family: var(--font-heading);
-}
-
-.ring-face > .ring-steps {
-  top: 14px;
-  align-items: flex-end;
-  font-size: 21px;
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
+  line-height: 24px;
 }
 
-.ring-face > .ring-spread {
-  top: 55px;
-  align-items: flex-start;
-  font-size: 14px;
+.sb-player,
+.sb-who > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.sb-player b,
+.sb-who b {
+  color: var(--side-strong);
+  font-size: 13px;
   font-weight: 600;
+  line-height: 17px;
 }
 
-.ring-legend {
+.sb small,
+.sb-pill {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: 104px;
-}
-
-.legend-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 12px;
-  line-height: 15px;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 14px;
   white-space: nowrap;
 }
 
-.legend-row b {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-primary);
+/* Table: label about 40%, each player about 30%, flush right */
+.sb-table .sb-row {
+  grid-template-columns: 40% 30% 30%;
 }
 
-.legend-row small {
-  color: var(--text-muted);
-  font-size: 11px;
+.sb-table .sb-row + .sb-row {
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent);
 }
 
-.legend-row i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.sb-table .sb-head + .sb-row {
+  border-top-color: var(--border-subtle);
 }
 
-.swatch-steps {
-  background: var(--side);
+.sb-table .sb-player,
+.sb-table .stat-side {
+  align-items: flex-end;
 }
 
-.swatch-spread {
-  background: var(--ring-light);
+.sb-table .stat-label {
+  justify-content: flex-start;
 }
 
-.stat-rings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
+.sb-table .value-shoe,
+.sb-rows .value-shoe {
+  right: 100%;
+  left: auto;
+  translate: 1px -55%;
 }
 
-.stat-ring {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.ring-dial {
-  position: relative;
-  width: 107px;
-  height: 107px;
-}
-
-.ring-dial svg {
-  width: 100%;
-  height: 100%;
-}
-
-.ring-centre {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  color: var(--text-muted);
-}
-
-.ring-centre small {
-  font-size: 11px;
-}
-
-.ring-title {
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-}
-
-.ring-pills {
-  display: flex;
-  justify-content: center;
+/* Centred: equal outer columns, equal space between heading, rows and footer */
+.sb-centred .sb-body {
   gap: 8px;
-  margin-top: 6px;
 }
 
-.ring-pill {
-  min-width: 52px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 99px;
-  background: var(--side-soft);
-  color: var(--side-strong);
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 700;
+.sb-centred .sb-row {
+  --row: 32px;
+  grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
 }
 
-/* 8px gap between pills leaves 4px each for the hit area */
-.ring-pill.hit::after {
-  width: calc(100% + 8px);
-}
-
-.stat-ring .stat-bonus {
-  margin-top: 4px;
-  color: var(--side-strong);
-  line-height: 14px;
-}
-
-.classic-sync {
-  display: flex;
+.sb-centred .stat-side {
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+}
+
+.sb-centred .sb-foot {
+  position: relative;
+}
+
+.sb-foot::before {
+  position: absolute;
+  top: -4.5px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border-subtle);
+  content: '';
+}
+
+.sb-pill {
+  justify-self: center;
+  height: 24px;
+  padding: 0 10px;
   border-radius: 99px;
   background: var(--bg-sunken);
   color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 14px;
 }
 
-.classic-sync.is-live {
+.sb-pill.is-live {
   background: color-mix(in srgb, var(--status-live) 14%, var(--bg-card));
   color: var(--text-primary);
 }
 
-.classic-middle {
-  display: grid;
-  grid-template-columns: 76px 1fr 76px;
-  gap: 4px;
-  align-items: start;
+.sb-pill:last-child {
+  grid-column: 3;
 }
 
-.classic-ring {
+/* the shoe sits on the outer side, clear of the label and mirrored across the box */
+.sb-centred .side-you .value-shoe {
+  right: 100%;
+  left: auto;
+  translate: 2px -55%;
+}
+
+.sb-centred .side-opp .value-shoe {
+  translate: -2px -55%;
+}
+
+/* Players as rows */
+.sb-rows .sb-row {
+  grid-template-columns: 44% 28% 28%;
+}
+
+.sb-rows .sb-row + .sb-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sb-rows .stat-side {
+  align-items: flex-end;
+}
+
+.sb-rows .stat-label {
+  justify-content: flex-end;
+  gap: 3px;
+  font-size: 10.5px;
+}
+
+.sb-rows .stat-label img {
+  width: 12px;
+  height: 12px;
+}
+
+.sb-who {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  color: var(--text-muted);
-  font-size: 11px;
+  gap: 10px;
+  padding-left: 2px;
 }
 
-.classic-dial {
-  position: relative;
-  width: 76px;
-  height: 76px;
-}
-
-.classic-dial svg {
-  width: 100%;
-  height: 100%;
-}
-
-.classic-dial b {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  font-family: var(--font-heading);
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.classic-stats {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  justify-content: center;
-  gap: 12px;
-  height: 76px;
-}
-
-.classic-row {
-  display: grid;
-  grid-template-columns: 1fr 52px 1fr;
-  align-items: baseline;
-}
-
-.classic-row .stat-side {
-  font-family: var(--font-heading);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 22px;
-}
-
-.classic-row > .side-you {
-  color: var(--text-primary);
-}
-
-.classic-row > .side-opp {
-  color: var(--text-secondary);
-}
-
-.classic-label {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.classic-bonuses {
-  display: flex;
-  justify-content: space-between;
-}
-
-.classic-bonuses > span {
-  color: var(--side-strong);
-  line-height: 14px;
+.sb-who > img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--side);
 }
 
 /* section rhythm: 32 between sections, 12 inside */

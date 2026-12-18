@@ -42,7 +42,6 @@ export function OptionsPanel({
     <Group
       group={g}
       off={
-        (g.id === 'shoe-steps' && selection.summary !== 'scorecard') ||
         ((g.id === 'limit-pos' || g.id === 'bar-text') && (selection.limit === 'none' || selection.limit === 'tile'))
       }
       value={selection[g.id]}
