@@ -97,11 +97,11 @@ export function Cap() {
   );
 }
 
-const each = (f: (i: number) => number) => Array.from({ length: 16 }, (_, i) => f(i));
-/* the same 24 blocks both times; an hour only counts five */
+const columns = (f: (i: number) => number) => Array.from({ length: 12 }, (_, i) => f(i));
+/* the same 18 blocks both times; an hour only counts five */
 const cases = [
-  { name: 'Spread through the day', hours: each((i) => (i % 2) + 1), score: 24, points: 90, good: true },
-  { name: 'All at once', hours: each((i) => (i >= 4 && i <= 6 ? 8 : 0)), score: 15, points: 56, good: false },
+  { name: 'Spread through the day', hours: columns((i) => (i % 2) + 1), result: 'More Spread Points', good: true },
+  { name: 'All at once', hours: columns((i) => (i < 3 ? 6 : 0)), result: 'Fewer Spread Points', good: false },
 ];
 
 /* when each column starts: a shuffled order, each 40 to 80ms after the one before */
@@ -119,11 +119,11 @@ function shuffled(count: number) {
 export function Spread() {
   const reduced = !!useReducedMotion();
   const at = useBeats([1400, 1600, 900]);
-  const [delays] = useState(() => cases.map(() => shuffled(16)));
+  const [delays] = useState(() => cases.map(() => shuffled(12)));
   return (
     <Scene tip={{ line: 'Short walks every hour beat one long walk.', show: at === 3, delay: 0.2 }}>
       <div className="g-anchor is-head">
-        <Chip n={1} at={at} x={140} y={-4} tail="down">
+        <Chip n={1} at={at} x={140} y={-8} tail="down">
           Same steps
         </Chip>
       </div>
@@ -131,7 +131,6 @@ export function Spread() {
         <div key={c.name} className={`g-case${at >= n ? '' : ' is-waiting'}`}>
           <p>
             <b>{c.name}</b>
-            <span>10,000 steps</span>
           </p>
           <div className={`g-strip${c.good ? '' : ' is-tall'}`}>
             {c.hours.map((blocks, i) => (
@@ -145,14 +144,14 @@ export function Spread() {
               </span>
             ))}
             {!c.good && (
-              <Callout n={2} at={at} delay={1} from={[[112, 14]]} to={[134, 34]} tone="you">
-                Max 5 per hour
+              <Callout n={2} at={at} delay={1} from={[[61, 4]]} to={[164, 26]} bend="h" place="down" tone="you">
+                Too much at once doesn’t count
               </Callout>
             )}
           </div>
           <small>
             <Icon d={c.good ? 'check' : 'cross'} size={16} />
-            Spread Score {c.score} → {c.points} Spread Points
+            {c.result}
           </small>
         </div>
       ))}
@@ -168,7 +167,10 @@ export function Sum() {
   const row = (name: string, value: number, share: number, color: string, on: boolean) => (
     <div className={on ? '' : 'is-waiting'}>
       <p>
-        <span>{name}</span>
+        <span>
+          <u style={{ background: color }} />
+          {name}
+        </span>
         <b>{value}</b>
       </p>
       <i style={{ background: color, transform: `scaleX(${on ? share : 0})` }} />
@@ -183,7 +185,7 @@ export function Sum() {
         </motion.em>
         {row('Spread Points', 154, 0.154, 'var(--you-mid)', at >= 2)}
         <hr className={at >= 3 ? 'is-in' : ''} />
-        <p className={at >= 4 ? '' : 'is-waiting'}>
+        <p className={`g-total${at >= 4 ? '' : ' is-waiting'}`}>
           <span>Match Points</span>
           <b>{total}</b>
         </p>

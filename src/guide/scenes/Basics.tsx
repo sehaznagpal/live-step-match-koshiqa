@@ -20,14 +20,11 @@ export function Opponents() {
     return () => play.stop();
   }, [run]);
   const hand = useTransform(day, (p) => p * 360);
-  const first = useTransform(day, (p) => Math.min(1, p * 2));
-  const second = useTransform(day, (p) => Math.max(0, p * 2 - 1));
   return (
     <Scene>
       <div className="g-clock">
         <span className="g-rim" />
-        <Ring size={184} thick={8} color="var(--you)" sweep={180} progress={first} />
-        <Ring size={184} thick={8} color="var(--opp)" start={180} sweep={180} progress={second} />
+        <Ring size={184} thick={8} color="color-mix(in srgb, var(--text-primary) 60%, var(--bg-card))" sweep={360} progress={day} />
         {Array.from({ length: 24 }, (_, i) => (
           <span key={i} className={`g-tick${i % 6 ? '' : ' is-long'}`} style={{ rotate: `${i * 15}deg` }} />
         ))}
@@ -38,14 +35,14 @@ export function Opponents() {
         ))}
         <motion.span className="g-hand" style={{ rotate: hand }} />
         <span className="g-pin" />
-        <Marker n={1} at={at} x={176} y={10}>
+        <Callout n={1} at={at} from={[[119, 24]]} to={[146, -18]}>
           <Icon d="clock" size={16} />
           Starts 12 AM
-        </Marker>
-        <Marker n={3} at={at} x={51} y={10}>
+        </Callout>
+        <Callout n={3} at={at} from={[[113, 24]]} to={[86, -18]} place="left">
           <Icon d="clock" size={16} />
           Ends 11:59 PM
-        </Marker>
+        </Callout>
       </div>
       <div className="g-duo">
         {(['you', 'opp'] as const).map((side, i) => (
@@ -75,13 +72,14 @@ export function Winner() {
           <Player side="You" points={794} height={184} leader chat={quiet} badge="corner" onOpen={() => {}} />
           <Player side="Opponent" points={647} height={120} leader={false} chat={quiet} badge="corner" onOpen={() => {}} />
         </div>
-        <Callout n={1} at={at} delay={0.9} from={[[12, 128]]} to={[36, -42]} tone="you">
+        {/* from the top of each avatar and its name */}
+        <Callout n={1} at={at} from={[[62, -28], [218, 36]]} to={[140, -46]} place="up">
           Steps earn points
         </Callout>
-        <Callout n={2} at={at} from={[[112, 128]]} to={[140, 30]} tone="you">
+        <Callout n={2} at={at} from={[[112, 128]]} to={[156, 34]} place="up" tone="you">
           Taller is ahead
         </Callout>
-        <Callout n={3} at={at} from={[[124, 142], [156, 204]]} to={[140, 320]} bend="curve" place="down">
+        <Callout n={3} at={at} from={[[62, 299], [218, 299]]} to={[140, 317]} place="down">
           147 points apart
         </Callout>
       </div>

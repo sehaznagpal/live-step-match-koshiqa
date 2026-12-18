@@ -36,7 +36,7 @@ const rules = [
 
 export function Fair() {
   return (
-    <Scene tip={{ line: 'Only synced steps count.', show: true, delay: 0.5 }}>
+    <Scene tip={{ line: 'Be kind: cheer and tease, never insult.', show: true, delay: 0.5, big: true }}>
       <ul className="g-rules">
         {rules.map((rule, i) => (
           <li key={rule.line}>

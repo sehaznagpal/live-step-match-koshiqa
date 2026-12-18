@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect } from 'react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { guide as timing } from '../../motion';
 import { ShoeIcon } from '../../components/atoms';
 import { Callout } from '../callouts';
@@ -15,7 +16,7 @@ export function Meet() {
         <motion.div layoutId="guide-shoe" initial={reduced ? false : { scale: 0.6 }} animate={{ scale: 1 }} transition={timing.spring}>
           <ShoeIcon size={168} flame={at >= 1 || reduced ? 'live' : 'off'} />
         </motion.div>
-        <Callout n={1} at={at} delay={0.4} from={[[42, 108]]} to={[14, 166]} place="left" tone="you">
+        <Callout n={1} at={at} delay={0.4} from={[[64, 144]]} to={[40, 172]} place="left" tone="you">
           ×2 steps
         </Callout>
         <Callout n={2} at={at} delay={0.8} from={[[150, 70]]} to={[170, 22]} tone="you">
@@ -55,6 +56,15 @@ export function Slots() {
   const picked = at >= 1 ? 1 : 0;
   const forward = at >= 2;
   const open = at >= 3;
+  /* the chevrons run one tile (10px) every 1.2s, then ease to a stop from that same speed */
+  const reduced = useReducedMotion();
+  const flow = useMotionValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    const from = flow.get();
+    const run = animate(flow, from + 10, open ? { duration: 2.4, ease: [0.33, 0.67, 0.67, 1] } : { duration: 1.2, ease: 'linear', repeat: Infinity });
+    return () => run.stop();
+  }, [open]);
   return (
     <Scene>
       <div className="g-timeline">
@@ -63,8 +73,8 @@ export function Slots() {
             <span key={i} />
           ))}
           {/* what each choice would fill */}
-          <motion.i className="g-boost is-now" initial={{ scaleX: 0 }} animate={{ scaleX: 1, opacity: picked ? 0 : 1 }} transition={timing.enter} />
-          <motion.i className="g-boost is-next" initial={false} animate={{ scaleX: picked, opacity: picked }} transition={timing.enter} />
+          <motion.i className="g-boost is-now" style={{ backgroundPositionX: flow }} initial={{ scaleX: 0 }} animate={{ scaleX: 1, opacity: picked ? 0 : 1 }} transition={timing.enter} />
+          <motion.i className="g-boost is-next" style={{ backgroundPositionX: flow }} initial={false} animate={{ scaleX: picked, opacity: picked }} transition={timing.enter} />
           <span className={`g-now${forward ? ' is-forward' : ''}`}>
             <b>{forward ? 'Now 8:00' : 'Now 7:05'}</b>
           </span>

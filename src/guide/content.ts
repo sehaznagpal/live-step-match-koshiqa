@@ -34,8 +34,8 @@ export const tabs: { id: TabId; name: string; steps: Step[] }[] = [
       {
         scene: 'hourTaps',
         title: 'Spread beats one big walk',
-        body: 'Every 200 steps in an hour earns 1 Spread Score, up to 5 an hour. Your best 16 hours count.',
-        faq: { q: worked, lines: ['Spread Points = (Spread Score ÷ 80) × 300, which is 30% of your score.', 'More than 16 active hours brings a small penalty.', 'Steps still build Spread Score after the 15,000 cap.'] },
+        body: 'With the same steps, moving a little through the day earns more Spread Points than one big walk.',
+        faq: { q: worked, lines: ['Every 200 steps in an hour earns 1 Spread Score, up to 5 an hour. Your best 16 hours count.', 'Spread Points = (Spread Score ÷ 80) × 300, which is 30% of your score.', 'More than 16 active hours brings a small penalty.', 'Steps still build Spread Score after the 15,000 cap.'] },
       },
       { scene: 'scoreboard', title: 'How your score adds up', body: 'Match Points are your Step Points plus your Spread Points. Tap any number on the live screen to see this for yourself.' },
     ],

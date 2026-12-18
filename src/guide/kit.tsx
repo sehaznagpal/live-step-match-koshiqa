@@ -50,7 +50,7 @@ function Fit({ children }: { children: ReactNode }) {
 }
 
 /* one scene: the picture centred in the room there is, with Torty under it when there's a thing to remember */
-export function Scene({ className = '', tip, children }: { className?: string; tip?: { line: string; show: boolean; delay?: number }; children: ReactNode }) {
+export function Scene({ className = '', tip, children }: { className?: string; tip?: { line: string; show: boolean; delay?: number; big?: boolean }; children: ReactNode }) {
   return (
     <div className={`g-scene ${className}`}>
       <Fit>{children}</Fit>
@@ -61,13 +61,13 @@ export function Scene({ className = '', tip, children }: { className?: string; t
 
 /* the one thing to remember: Torty rises in, then the words grow out of the tail. Its room is kept from
    the start, so nothing shifts when it arrives */
-function Torty({ line, show, delay = 0 }: { line: string; show: boolean; delay?: number }) {
+function Torty({ line, show, delay = 0, big }: { line: string; show: boolean; delay?: number; big?: boolean }) {
   const reduced = useReducedMotion();
   return (
-    <div className="g-torty">
+    <div className={`g-torty${big ? ' is-big' : ''}`}>
       {show && (
         <>
-          <motion.img src="/assets/torty-face.png" width={56} height={56} alt="Torty" initial={reduced ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...timing.spring, delay }} />
+          <motion.img src="/assets/torty-face.png" width={big ? 64 : 56} height={big ? 64 : 56} alt="Torty" initial={reduced ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...timing.spring, delay }} />
           <motion.p initial={reduced ? false : { scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...timing.enter, duration: 0.2, delay: delay + 0.32 }}>
             {line}
           </motion.p>

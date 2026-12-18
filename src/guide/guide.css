@@ -539,7 +539,7 @@
   width: 232px;
   height: 232px;
   flex-shrink: 0;
-  margin-top: 8px;
+  margin-top: 40px;
 }
 
 .g-rim {
@@ -637,7 +637,7 @@
 
 .g-podiums {
   position: relative;
-  margin: 48px 0 48px;
+  margin: 72px 0 44px;
   flex-shrink: 0;
   width: 280px;
   height: 297px;
@@ -648,14 +648,14 @@
   bottom: 0;
 }
 
-/* the line both stand on, broken where the two pointers run down between them */
+/* the line both stand on */
 .g-podiums::after {
   position: absolute;
   right: 0;
   bottom: -2px;
   left: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--text-primary) 135px, transparent 135px 145px, var(--text-primary) 145px);
+  background: var(--text-primary);
   content: '';
 }
 
@@ -852,13 +852,13 @@
 .g-strip {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 3px;
   height: 24px;
 }
 
 .g-strip.is-tall {
-  height: 80px;
+  height: 60px;
 }
 
 .g-strip > span:not(.g-call) {
@@ -1752,4 +1752,84 @@
 /* 24px between the avatars, the pill and the outcomes */
 .g-verifying {
   margin-top: 8px;
+}
+
+/* a tag as wide as the two things it speaks for */
+.g-scene:has(.g-strip) .g-anchor.is-head .g-chip {
+  justify-content: center;
+  width: 280px;
+}
+
+/* the sum, on its own card */
+.g-sum {
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-card);
+}
+
+.g-sum p span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.g-sum u {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.g-sum em {
+  width: 28px;
+  height: 28px;
+  background: var(--you-soft);
+  color: var(--you-strong);
+}
+
+.g-sum p.g-total {
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--you-soft);
+}
+
+.g-sum p.g-total b {
+  color: var(--you-strong);
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.g-sync {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.g-sync .g-pulse {
+  top: 84px;
+  left: 248px;
+}
+
+.g-scene.is-results .g-art {
+  gap: 24px;
+}
+
+.g-scene.is-results .g-verifying {
+  margin-top: 0;
+}
+
+.g-scene.is-results .g-outcomes {
+  margin-top: 0;
+}
+
+.g-anchor.is-verified {
+  height: 24px;
+}
+
+.g-torty.is-big p {
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
 }

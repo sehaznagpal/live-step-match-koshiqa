@@ -14,6 +14,7 @@ export function Sync() {
   const theirs = fmt(useCount(jumped ? 15650 : 10650));
   return (
     <Scene tip={{ line: 'A quiet opponent isn’t always a slow one.', show: at === 3, delay: 0.3 }}>
+      <div className="g-sync">
       <div className="g-phones">
         {(['you', 'opp'] as const).map((side) => (
           <div key={side} className={`side-${side}`}>
@@ -26,8 +27,8 @@ export function Sync() {
             {side === 'opp' && (
               <>
                 <Marker n={1} at={at} x="50%" y={142}>
-                  <Icon d="clock" size={16} />
-                  Offline
+                  <Icon d={jumped ? 'sync' : 'clock'} size={16} />
+                  {jumped ? 'App open' : 'Offline'}
                 </Marker>
                 <Callout n={2} at={at} from={[[108, 156]]} to={[86, 180]} place="left" tone="opp">
                   Opens the app
@@ -37,7 +38,8 @@ export function Sync() {
           </div>
         ))}
       </div>
-      {at === 1 && <motion.span className="g-pulse" initial={{ x: 80, y: -56, opacity: 1 }} animate={{ x: 0, y: 24, opacity: [1, 1, 0] }} transition={{ duration: 0.6, delay: 0.7, ease: timing.enter.ease }} />}
+      {/* from his phone, past the pill, down to his row */}
+      {at === 1 && <motion.span className="g-pulse" initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: 0, y: 170, opacity: [0, 1, 1, 0] }} transition={{ duration: 0.6, delay: 0.7, ease: timing.enter.ease, opacity: { duration: 0.6, delay: 0.7, times: [0, 0.1, 0.85, 1] } }} />}
       <div className="g-mini">
         {(['you', 'opp'] as const).map((side) => (
           <p key={side} className={`side-${side}`}>
@@ -49,6 +51,7 @@ export function Sync() {
         <Callout n={3} at={at} delay={0.7} from={[[252, 62]]} to={[230, 96]} place="left" tone="opp">
           Score jumps
         </Callout>
+      </div>
       </div>
     </Scene>
   );
@@ -88,7 +91,7 @@ export function Pace() {
   );
 }
 
-/* emoji floating up out of each avatar in turn */
+/* emoji floating up out of each avatar in turn; the last one on each side stays */
 const floats = [
   ['😂', 'opp'],
   ['👏', 'you'],
@@ -100,8 +103,8 @@ const floats = [
 
 export function ChatScene() {
   const reduced = !!useReducedMotion();
-  /* the emoji, then each message after its typing dots */
-  const at = useBeats([2600, 800, 1100, 800]);
+  /* the emoji, each message after its typing dots, and only then the tags */
+  const at = useBeats([2400, 800, 900, 800, 900]);
   const messages = [
     { side: 'opp', text: 'Not over yet', from: 1 },
     { side: 'you', text: 'Catch me if you can', from: 3 },
@@ -115,13 +118,16 @@ export function ChatScene() {
             <b>{side === 'you' ? 'You' : 'Saksham'}</b>
           </div>
         ))}
-        {!reduced &&
-          floats.map(([char, side], i) => (
-            <motion.span key={i} className={`g-float is-${side}`} initial={{ opacity: 0, y: 0, x: ((i >> 1) - 1) * 16 }} animate={{ opacity: [0, 1, 1, 0], y: -56 }} transition={{ duration: 1.1, delay: i * 0.2, ease: timing.enter.ease }}>
+        {floats.map(([char, side], i) => {
+          const stays = i >= floats.length - 2;
+          if (reduced && !stays) return null;
+          return (
+            <motion.span key={i} className={`g-float is-${side}`} initial={reduced ? false : { opacity: 0, y: 0, x: stays ? 0 : ((i >> 1) - 0.5) * 24 }} animate={reduced ? { y: -32 } : stays ? { opacity: 1, y: -32 } : { opacity: [0, 1, 1, 0], y: -56 }} transition={{ duration: 1.1, delay: i * 0.2, ease: timing.enter.ease }}>
               <Emoji char={char} size={20} play={1} />
             </motion.span>
-          ))}
-        <Chip n={1} at={at} delay={2.1} x={172} y={-28} tail="down">
+          );
+        })}
+        <Chip n={6} at={at} delay={0.3} x={204} y={-22} tail="down">
           Reactions
         </Chip>
       </div>
@@ -145,7 +151,7 @@ export function ChatScene() {
         ))}
       </div>
       <div className="g-anchor is-head">
-        <Chip n={3} at={at} delay={0.3} x={72} y={8} tail="up">
+        <Chip n={6} at={at} delay={0.3} x={72} y={8} tail="up">
           Quick chat
         </Chip>
       </div>
@@ -160,9 +166,9 @@ const outcomes = [
 ] as const;
 
 export function Results() {
-  const at = useBeats([1000, 1400, 1300, 1100]);
+  const at = useBeats([1000, 1400, 1600, 1100]);
   return (
-    <Scene>
+    <Scene className="is-results">
       <div className="g-versus">
         {(['you', 'opp'] as const).map((side, i) => (
           <span key={side} className={`g-racer side-${side}`}>
@@ -181,15 +187,15 @@ export function Results() {
       <p className="g-verifying">
         <i />
         Verifying step count
-        <span className="g-mid">
-          <Callout n={3} at={at} delay={0.3} from={[[0, 0]]} to={[0, -48]} place="up">
-            Steps verified
-          </Callout>
-        </span>
       </p>
+      <div className="g-anchor is-verified">
+        <Callout n={3} at={at} delay={0.3} from={[[104, -24]]} to={[122, 12]}>
+          Steps verified
+        </Callout>
+      </div>
       <div className="g-outcomes">
         {outcomes.map(([name, icon], i) => (
-          <motion.div key={name} initial={false} animate={at >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ ...timing.enter, delay: at >= 2 ? i * 0.12 : 0 }}>
+          <motion.div key={name} initial={false} animate={at >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ ...timing.enter, delay: at >= 2 ? 0.8 + i * 0.12 : 0 }}>
             <Icon d={icon} />
             {name}
           </motion.div>
