@@ -608,8 +608,9 @@
 /* one grey box: the header row stays put, the list drops out of its bottom edge */
 .phone .hour-box {
   overflow: hidden;
-  border-radius: 18px;
-  background: var(--bg-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-card);
   color: var(--side-strong);
 }
 
@@ -620,8 +621,8 @@
 .phone .hour-box .heading-pills {
   justify-content: flex-start;
   width: 100%;
-  min-height: 42px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 11px;
 }
 
 .phone .hour-box .heading-pill {
@@ -648,7 +649,7 @@
 }
 
 .hour-box .hourly {
-  margin: 0 12px;
+  margin: 0 11px;
 }
 
 .hour-box .hourly-inner {

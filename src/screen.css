@@ -839,7 +839,7 @@
 @keyframes row-flash {
   0%,
   77% {
-    background: var(--bg-card);
+    background: var(--bg-sunken);
   }
   100% {
     background: transparent;
