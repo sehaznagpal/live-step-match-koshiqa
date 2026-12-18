@@ -407,8 +407,10 @@
 }
 
 .phone .shoe-help .button-text {
-  text-decoration: underline;
-  text-underline-position: from-font;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
 }
 
 .phone .shoe-sheet.is-use {

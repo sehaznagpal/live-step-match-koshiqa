@@ -8,6 +8,7 @@ import { PointsOverview, type EmptyHours } from '../components/analytics';
 import { Collapsed } from './Collapsed';
 import { MatchSummary, type ShoeSteps, type SummaryStyle } from './Content';
 import { jumpPoints, oppSecondShoeBonus, oppShoeBonus, missed, myBothUsed, mySecondShoe, oppShoes, secondShoeBonus, shoeBonus, snapshot, stepCap, withBonus, scored, split, liveBonus, oppLiveBonus, myLive, type MyShoe, type OppShoe } from './data';
+import { activation } from '../panel/options';
 import { Hero } from './Hero';
 import { celebrateFrom, JumpOverlay, type BigJumpStyle, type Jump } from './BigJump';
 import type { LiveBadge, LiveHighlight } from './LiveHighlight';
@@ -28,6 +29,7 @@ export function LiveScreen({
   emptyHours,
   bigJump,
   jump,
+  preview,
   myShoe,
   finish,
   highlight,
@@ -58,6 +60,7 @@ export function LiveScreen({
   bigJump: BigJumpStyle;
 
   jump: { side: Side; n: number } | null;
+  preview: { id: string; n: number } | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [activated, setActivated] = useState(false);
@@ -177,6 +180,28 @@ export function LiveScreen({
   const open = (kind: InfoSheetKind) =>
     setSheet(sheetStyle !== 'current' ? kind : kind === 'oppSteps' || kind === 'oppSpread' ? 'opp' : kind === 'shoe' || kind === 'oppShoe' ? 'steps' : kind);
   const close = () => setSheet('closed');
+
+  /* a panel option was picked: put what it changes in front of the viewer */
+  const shown = useRef(0);
+  useEffect(() => {
+    if (!preview || preview.n === shown.current) return;
+    shown.current = preview.n;
+    const { id } = preview;
+    if (activation.includes(id)) {
+      setActivated(false);
+      setTakingOver(false);
+      openSlotPicker();
+      return;
+    }
+    if (id === 'sheets') return open('points');
+    close();
+    const el = scroller.current;
+    if (!el) return;
+    if (['live-hero', 'live-badge', 'summary', 'shoe-steps'].includes(id)) el.scrollTo({ top: 0, behavior: 'smooth' });
+    const section = ['limit', 'card-layout', 'ready-shoe'].includes(id) ? '.shoes-card' : id === 'empty-hours' ? '.points-overview' : null;
+    const target = section && el.querySelector<HTMLElement>(section);
+    if (target) el.scrollTo({ top: target.offsetTop - 132, behavior: 'smooth' });
+  }, [preview]);
   const openPrize = () => setSheet('reward');
   const shoeState = boosted ? 'Live' : 'Ready';
 

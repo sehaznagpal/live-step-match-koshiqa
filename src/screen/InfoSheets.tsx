@@ -357,7 +357,7 @@ export function InfoSheet({ kind: asked, you, opp, youBonus, onClose }: { youBon
           {kind === 'opp' ? (
             <p className="info-sync">
               <Glyph icon="Refresh" />
-              Based on Saksham's last sync, 2h ago
+              Synced 2h ago
             </p>
           ) : (
             <p>{subtitles[kind]}</p>

@@ -38,13 +38,13 @@ const group = (
 export const states: OptionGroup[] = [
   group('my-shoe', 'My Shoe', 'ready', [
     ['ready', 'Ready'],
-    ['live', 'Live'],
+    ['live', 'Shoe 1 live'],
     ['used', 'Shoe 1 used'],
     ['both', 'Both used'],
   ]),
   group('opp-shoe', 'Saksham’s Shoe', 'unused', [
-    ['unused', 'Unused'],
-    ['live', 'Live'],
+    ['unused', 'Ready'],
+    ['live', 'Shoe 1 live'],
     ['used', 'Shoe 1 used'],
     ['both', 'Both used'],
   ]),
@@ -54,8 +54,8 @@ export const states: OptionGroup[] = [
   ]),
   group('reminder', 'Shoe reminder toast', 'off', [
     ['off', 'Off'],
-    ['walk', '3-4k steps'],
-    ['late', '10k steps'],
+    ['walk', 'At 3-4k steps'],
+    ['late', 'At 10k steps'],
   ]),
 ];
 
@@ -69,29 +69,29 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['chevrons', 'Chevrons'],
         ['zigzag', 'Zigzag'],
         ['footprints', 'Footprints'],
-      ], '(seen when a Shoe is live)'),
+      ]),
       group('live-badge', '2× label', 'corner', [
         ['corner', 'Corner'],
         ['text', 'Text'],
-      ], '(seen when a Shoe is live)'),
+      ]),
       group('big-jump', 'New steps animation', 'fly', [
         ['fly', 'Flying numbers'],
         ['overlay', 'Celebration'],
-      ], '(seen when new steps sync)'),
+      ]),
     ],
   },
   {
     title: 'Scoreboard',
     groups: [
       group('summary', 'Layout', 'rows', [
+        ['rows', 'Players as rows'],
         ['table', 'Table'],
         ['centred', 'Centred'],
-        ['rows', 'Players as rows'],
       ]),
       group('shoe-steps', 'Shoe steps', 'both', [
-        ['both', 'Both'],
-        ['icon', 'Shoe icon'],
-        ['total', 'Total steps'],
+        ['both', 'Icon + label'],
+        ['icon', 'Icon only'],
+        ['total', 'Label only'],
       ]),
     ],
   },
@@ -112,8 +112,8 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['full', 'Full'],
       ], '(before activation)'),
       group('shoe-button', 'Activate by', 'swipe', [
-        ['swipe', 'Swipe'],
-        ['tap', 'Tap'],
+        ['swipe', 'Swipe to activate'],
+        ['tap', 'Tap to activate'],
       ]),
       group('takeover', 'Activation animation', 'surge', [
         ['surge', 'Embers'],
@@ -122,8 +122,8 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
         ['matchstick', 'Matchstick'],
       ]),
       group('takeover-from', 'Animation starts from', 'sheet', [
-        ['sheet', 'Morph'],
-        ['centre', 'Center'],
+        ['sheet', 'From the button'],
+        ['centre', 'From the centre'],
       ]),
     ],
   },
@@ -158,6 +158,10 @@ export const sections: { title: string; groups: OptionGroup[] }[] = [
   },
 ];
 
+/* picking one of these shows it straight away */
+export const activation = ['shoe-button', 'takeover', 'takeover-from'];
+export const previewed = ['live-hero', 'live-badge', 'big-jump', 'shoe-steps', ...activation, 'sheets'];
+
 const groups = [...states, ...sections.flatMap((section) => section.groups)];
 
 export type Selection = Record<string, string>;
@@ -182,6 +186,9 @@ export const settle = (selection: Selection, changed?: string): Selection => {
     next['opp-shoe'] !== 'live'
   )
     next['my-shoe'] = 'live';
+  if (changed === 'shoe-steps' && !['my-shoe', 'opp-shoe'].some((id) => ['used', 'both'].includes(next[id])))
+    next['my-shoe'] = 'used';
+  if (changed && activation.includes(changed)) next['my-shoe'] = 'ready';
   if (next.takeover === 'matchstick' && next['shoe-button'] !== 'swipe') {
     if (changed === 'shoe-button') next.takeover = 'surge';
     else next['shoe-button'] = 'swipe';

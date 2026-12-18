@@ -35,6 +35,7 @@ export function App() {
   const [selection, setSelection] = useState(fromUrl);
   const [run, setRun] = useState(0);
   const [jump, setJump] = useState<{ side: 'You' | 'Opponent'; n: number } | null>(null);
+  const [preview, setPreview] = useState<{ id: string; n: number } | null>(null);
   const [finish, setFinish] = useState(0);
   const [maxed, setMaxed] = useState(0);
   const scale = usePhoneScale();
@@ -68,6 +69,7 @@ export function App() {
                 emptyHours={selection['empty-hours'] as EmptyHours}
                 bigJump={selection['big-jump'] as BigJumpStyle}
                 jump={jump}
+                preview={preview}
                 finish={finish}
                 capped={selection['my-steps'] === 'cap'}
                 maxed={maxed}
@@ -84,11 +86,13 @@ export function App() {
           <OptionsPanel
             selection={selection}
             onChange={setSelection}
+            onPreview={(id) => setPreview((last) => ({ id, n: (last?.n ?? 0) + 1 }))}
             onFinish={() => setFinish((n) => n + 1)}
             onMaxed={() => setMaxed((n) => n + 1)}
             onResetDemo={() => {
               forgetTip();
               setJump(null);
+              setPreview(null);
               setSelection(startingStates);
               setRun(run + 1);
             }}

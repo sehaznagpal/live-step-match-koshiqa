@@ -57,7 +57,7 @@ function Head({ art, plain, title, line, side, onClose }: { art: ReactNode; plai
       {side === 'Opponent' && (
         <p className="info-sync">
           <Glyph icon="Refresh" />
-          Saksham synced 2h ago
+          Synced 2h ago
         </p>
       )}
     </div>

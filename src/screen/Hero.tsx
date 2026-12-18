@@ -76,7 +76,7 @@ function Player({
   const short = height < HOLDS;
   const room = short ? LABEL_ROOM : 0;
   const status = you ? 'Live' : 'Stale';
-  const label = you ? 'live now' : 'synced 2h ago';
+  const label = you ? 'Live' : 'Synced 2h ago';
 
   return (
     <div className={`player ${sideClass(side)}${short ? ' is-short' : ''}`} style={{ left: COLUMN[side] }}>

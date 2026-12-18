@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Pressable } from '../components/atoms';
-import { colours, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
+import { colours, previewed, sections, settle, states, type OptionGroup, type Selection, variantDefaults } from './options';
 
 function Group({ group, value, onPick, off }: { group: OptionGroup; value: string; onPick: (id: string) => void; off?: boolean }) {
   return (
@@ -9,6 +9,7 @@ function Group({ group, value, onPick, off }: { group: OptionGroup; value: strin
         {group.label}
         {group.hint && <span className="options-hint"> {group.hint}</span>}
       </p>
+      {previewed.includes(group.id) && <p className="options-preview">Previews when selected</p>}
       <div className={`options-chips${group.id === colours.id || group.id === 'summary' ? ' is-grid' : ''}`}>
         {group.options.map(({ id, label }) => (
           <Pressable key={id} className="options-chip" aria-pressed={value === id} disabled={off} onClick={() => onPick(id)}>
@@ -29,7 +30,9 @@ export function OptionsPanel({
   onResetDemo,
   onFinish,
   onMaxed,
+  onPreview,
 }: {
+  onPreview: (id: string) => void;
   onMaxed: () => void;
   onFinish: () => void;
   onResetDemo: () => void;
@@ -44,6 +47,10 @@ export function OptionsPanel({
       value={selection[g.id]}
       onPick={(id) => {
         onChange(settle({ ...selection, [g.id]: id }, g.id));
+        onPreview(g.id);
+        /* on a narrow screen the panel covers the phone */
+        if (previewed.includes(g.id)) setOpen(false);
+        if (g.id === 'big-jump') onJump('You');
         if (g.id === 'my-shoe' && (id === 'used' || id === 'both')) {
           setOpen(false);
           onFinish();
@@ -110,10 +117,10 @@ export function OptionsPanel({
         </div>
         <div className="options-foot">
           <Pressable className="control" onClick={() => onChange(variantDefaults(selection))}>
-            Reset to defaults
+            Reset design options
           </Pressable>
           <Pressable className="control control-reset" onClick={onResetDemo}>
-            Reset demo
+            Replay demo
           </Pressable>
         </div>
       </aside>
