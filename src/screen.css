@@ -1127,12 +1127,28 @@
 /* ---------- Scoreboard: Table, Centred, Players as rows ---------- */
 
 .sb {
-  --row: 40px;
-  gap: 8px;
+  gap: 12px;
+}
+
+/* Table and Players as rows sit straight on the page; Centred is the one boxed layout */
+.sb-table,
+.sb-rows {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .sb .summary-heading {
   text-align: left;
+}
+
+.sb-centred {
+  gap: 8px;
+}
+
+.sb.sb-centred .summary-heading {
+  text-align: center;
 }
 
 .sb-body {
@@ -1143,12 +1159,6 @@
 .sb-row {
   display: grid;
   align-items: center;
-  height: var(--row);
-}
-
-.sb .value,
-.sb .stat-label {
-  white-space: nowrap;
 }
 
 .sb .stat-side {
@@ -1158,10 +1168,29 @@
 .sb .value {
   display: flex;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 24px;
+  white-space: nowrap;
+}
+
+.sb .stat-label {
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.sb .stat-label > span {
+  text-decoration: none;
+}
+
+.stat-info {
+  flex-shrink: 0;
+  color: var(--text-muted);
 }
 
 .sb-player,
@@ -1184,26 +1213,41 @@
   align-items: center;
   gap: 4px;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 17px;
   white-space: nowrap;
 }
 
-/* Table: label about 40%, each player about 30%, flush right */
-.sb-table .sb-row {
-  grid-template-columns: 40% 30% 30%;
-}
-
-.sb-table .sb-row + .sb-row {
+/* hairlines from margin to margin: darker under the header, lighter between rows */
+:is(.sb-table, .sb-rows) .sb-row + .sb-row {
   border-top: 1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent);
 }
 
-.sb-table .sb-head + .sb-row {
+:is(.sb-table, .sb-rows) .sb-head + .sb-row {
   border-top-color: var(--border-subtle);
 }
 
-.sb-table .sb-player,
-.sb-table .stat-side {
+:is(.sb-table, .sb-rows) .sb-head {
+  height: 44px;
+}
+
+:is(.sb-table, .sb-rows) .stat-side {
+  align-items: flex-end;
+}
+
+:is(.sb-table, .sb-rows) .value-shoe {
+  right: 100%;
+  left: auto;
+  translate: 1px -55%;
+}
+
+.sb-table .sb-row {
+  grid-template-columns: minmax(0, 1fr) 108px 108px;
+  height: 52px;
+}
+
+.sb-table .sb-player {
   align-items: flex-end;
 }
 
@@ -1211,25 +1255,24 @@
   justify-content: flex-start;
 }
 
-.sb-table .value-shoe,
-.sb-rows .value-shoe {
-  right: 100%;
-  left: auto;
-  translate: 1px -55%;
-}
-
-/* Centred: equal outer columns, equal space between heading, rows and footer */
+/* Centred: three equal columns, equal space between heading, rows and footer */
 .sb-centred .sb-body {
   gap: 8px;
 }
 
 .sb-centred .sb-row {
-  --row: 32px;
-  grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 32px;
 }
 
 .sb-centred .stat-side {
   align-items: center;
+}
+
+/* a long label may spill a little into the outer columns, staying centred */
+.sb-centred .stat-label {
+  justify-self: center;
+  width: max-content;
 }
 
 .sb-centred .sb-foot {
@@ -1268,35 +1311,27 @@
 .sb-centred .side-you .value-shoe {
   right: 100%;
   left: auto;
-  translate: 2px -55%;
+  translate: 3px -55%;
 }
 
 .sb-centred .side-opp .value-shoe {
-  translate: -2px -55%;
+  translate: -3px -55%;
 }
 
 /* Players as rows */
 .sb-rows .sb-row {
-  grid-template-columns: 44% 28% 28%;
+  grid-template-columns: minmax(0, 1fr) 112px 136px;
+  height: 56px;
 }
 
-.sb-rows .sb-row + .sb-row {
-  border-top: 1px solid var(--border-subtle);
-}
-
-.sb-rows .stat-side {
-  align-items: flex-end;
+.sb-rows .sb-head {
+  height: 44px;
 }
 
 .sb-rows .stat-label {
   justify-content: flex-end;
-  gap: 3px;
-  font-size: 10.5px;
-}
-
-.sb-rows .stat-label img {
-  width: 12px;
-  height: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .sb-who {
@@ -1307,8 +1342,8 @@
 }
 
 .sb-who > img {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 2px var(--side);

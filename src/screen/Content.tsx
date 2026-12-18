@@ -54,7 +54,7 @@ function Value({ kind, side, props, onPop }: { kind: Kind; side: 'you' | 'opp'; 
           <CountUp value={value} />
           {shoe && props.shoeSteps !== 'total' && (
             <span className="value-shoe" aria-hidden>
-              <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={props.variant === 'table' ? 28 : 24} flame="off" />
+              <ShoeIcon owner={side === 'you' ? 'You' : 'Opponent'} size={props.variant === 'centred' ? 24 : 28} flame="off" />
             </span>
           )}
         </span>
@@ -66,8 +66,12 @@ function Value({ kind, side, props, onPop }: { kind: Kind; side: 'you' | 'opp'; 
 function Label({ kind, onOpen, text = names[kind] }: { kind: Kind; onOpen: Open; text?: string }) {
   return (
     <Press className="stat-label hit" aria-label={`How ${names[kind]} points are worked out`} onClick={() => onOpen(kind)}>
-      <img src={`/assets/${kind}.svg`} width={18} height={18} alt="" />
+      <img src={`/assets/${kind}.svg`} width={16} height={16} alt="" />
       <span>{text}</span>
+      <svg className="stat-info" viewBox="0 0 14 14" width="14" height="14" aria-hidden>
+        <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M7 6.3v3.9M7 3.9v.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
     </Press>
   );
 }
